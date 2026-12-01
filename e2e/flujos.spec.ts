@@ -404,3 +404,32 @@ test('el aviso de apunte duplicado sale una vez y no vuelve al recargar', async 
   await expect(app.getByLabel('Añadir gasto a Supermercado')).toBeVisible()
   await expect(app.getByText(/¿Duplicado\?/)).toHaveCount(0)
 })
+
+test('apuntar un ingreso desde el panel rápido: sumar a la nómina y crear uno nuevo', async ({ app }) => {
+  const abrir = async () => {
+    await app.goto('/#/')
+    if (esMovil(app)) await app.locator('nav[aria-label="Secciones"]').getByRole('button', { name: 'Apuntar un gasto' }).click()
+    else await app.getByRole('button', { name: 'Apuntar gasto' }).click()
+    await app.getByRole('tab', { name: 'Ingreso' }).click()
+  }
+  const teclear = async (teclas: string[]) => { for (const t of teclas) await app.getByRole('button', { name: t, exact: true }).click() }
+  await app.goto('/#/')
+  const antes = await guardado(app)
+  const mesId = [...antes.months].sort((a, b) => a.fecha.localeCompare(b.fecha)).at(-1)!.id
+  const nomina = antes.incomes.find((x) => x.month_id === mesId)!
+
+  await abrir()
+  await app.getByRole('radio', { name: nomina.concepto }).click()
+  await teclear(['1', '0', '0'])
+  await app.getByRole('button', { name: nomina.importe > 0 ? `Sumar 100,00 € a ${nomina.concepto}` : `Apuntar 100,00 € en ${nomina.concepto}` }).click()
+  await expect.poll(async () => (await guardado(app)).incomes.find((x) => x.id === nomina.id)!.importe).toBe(nomina.importe + 10000)
+
+  await abrir()
+  await app.getByRole('radio', { name: '+ Nuevo' }).click()
+  await teclear(['5', '0'])
+  await expect(app.getByRole('button', { name: 'Escribe el nombre del ingreso' })).toBeDisabled()
+  await app.getByLabel('Nombre del ingreso').fill('Bizum')
+  await app.getByRole('button', { name: 'Añadir ingreso de 50,00 €' }).click()
+  await expect(app.getByText('Añadido el ingreso Bizum de 50,00 €.')).toBeVisible()
+  await expect.poll(async () => (await guardado(app)).incomes.find((x) => x.concepto === 'Bizum')).toMatchObject({ month_id: mesId, importe: 5000 })
+})
