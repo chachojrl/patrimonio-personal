@@ -391,3 +391,16 @@ test('Saldo real de la cuenta remunerada: ajusta lo calculado', async ({ app }) 
     expect(await app.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(app.viewportSize()!.width)
   }
 })
+
+test('el aviso de apunte duplicado sale una vez y no vuelve al recargar', async ({ app }) => {
+  await app.goto('/#/mes/2026-11')
+  const casilla = app.getByLabel('Añadir gasto a Supermercado')
+  for (let i = 0; i < 2; i++) {
+    await casilla.fill('17')
+    await casilla.press('Enter')
+  }
+  await expect(app.getByText(/¿Duplicado\? Dos apuntes de 17,00/)).toBeVisible()
+  await app.reload()
+  await expect(app.getByLabel('Añadir gasto a Supermercado')).toBeVisible()
+  await expect(app.getByText(/¿Duplicado\?/)).toHaveCount(0)
+})
