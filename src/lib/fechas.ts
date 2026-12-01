@@ -65,3 +65,12 @@ export function mesLargo(fecha: string): string {
   const { anio, mes } = partes(fecha)
   return `${MESES[mes - 1].toLowerCase()} de ${anio}`
 }
+
+/** Meses que se pueden elegir como primer mes: de tres años atrás a uno adelante (y el actual elegido, si queda fuera). Del más reciente al más antiguo. */
+export function opcionesMesInicio(elegido?: string): string[] {
+  const hoy = indiceMes(mesActual())
+  const out: string[] = []
+  for (let i = hoy + 12; i >= hoy - 36; i--) out.push(fechaDesdeIndice(i))
+  if (elegido && !out.includes(elegido)) out.push(elegido)
+  return out.sort().reverse()
+}
