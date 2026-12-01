@@ -1,20 +1,22 @@
-// Panel rápido para apuntar un gasto desde cualquier pantalla (botón «+» de la barra inferior).
+// Panel rápido para apuntar un gasto o un ingreso desde cualquier pantalla (botón «+» de la barra inferior).
 // Sube desde abajo en el móvil; en pantallas anchas es una ventana centrada.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../data/store'
 import { useCuentas } from '../data/cuentas'
-import { anadirGasto, deshacerApunte, estadoPresupuesto, mesesOrdenados } from '../lib/operaciones'
+import { anadirGasto, deshacerApunte, estadoPresupuesto, mesesOrdenados, uid } from '../lib/operaciones'
 import { aCentimos, conceptosFrecuentes, teclear } from '../lib/apuntar'
 import { useEur } from '../lib/discreto'
 import { MESES, partes } from '../lib/fechas'
 import { Icono } from './ios'
 import { cx } from './ui'
+import type { Ingreso } from '../lib/tipos'
 
 const TECLAS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫']
+const NUEVO = 'nuevo'
 
 export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
-  const { datos, aplicar, actualizar, repo, obtener, avisar } = useStore()
+  const { datos, aplicar, actualizar, insertar, borrar, repo, obtener, avisar } = useStore()
   const { activa } = useCuentas()
   const eur = useEur()
   const mes = mesesOrdenados(datos).filter((m) => m.estado === 'Abierto').at(-1)
@@ -31,6 +33,16 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
   const importe = aCentimos(texto)
   const elegido = gastosMes.find((g) => g.id === gastoId)
   const panel = useRef<HTMLDivElement>(null)
+
+  // Ingresos: los del mes (sin las aportaciones automáticas) o uno nuevo con el nombre que escribas
+  const [tipo, setTipo] = useState<'gasto' | 'ingreso'>('gasto')
+  const ingresosMes = mes ? datos.incomes.filter((x) => x.month_id === mes.id && !x.aportacion_de).sort((a, b) => a.orden - b.orden) : []
+  const [ingresoId, setIngresoId] = useState(() => ingresosMes[0]?.id ?? NUEVO)
+  const [nombreNuevo, setNombreNuevo] = useState('')
+  const ingreso = ingresosMes.find((x) => x.id === ingresoId)
+  const esNuevo = !ingreso
+  const conceptoIngreso = ingreso?.concepto ?? nombreNuevo.trim()
+  const listo = tipo === 'gasto' ? !!elegido && importe !== null : importe !== null && !!conceptoIngreso
 
   // Teclado físico (ordenador): números, coma, borrar, Enter y Escape
   useEffect(() => {
@@ -54,7 +66,31 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
     }
   }, [])
 
+  function apuntarIngreso() {
+    if (!mes || importe === null || !conceptoIngreso) return
+    if (ingreso) {
+      const antes = ingreso.importe
+      actualizar('incomes', ingreso.id, { importe: antes + importe })
+      avisar({
+        texto: antes > 0 ? `Sumado ${eur(importe)} a ${ingreso.concepto}: ahora ${eur(antes + importe)}.` : `Apuntado ${eur(importe)} en ${ingreso.concepto}.`,
+        tipo: 'ok',
+        accion: { texto: 'Deshacer', fn: () => actualizar('incomes', ingreso.id, { importe: antes }) },
+      })
+    } else {
+      const orden = datos.incomes.filter((x) => x.month_id === mes.id).reduce((m, x) => Math.max(m, x.orden), -1) + 1
+      const fila: Ingreso = { id: uid(), month_id: mes.id, concepto: conceptoIngreso, importe, orden }
+      insertar('incomes', fila)
+      avisar({
+        texto: `Añadido el ingreso ${conceptoIngreso} de ${eur(importe)}.`,
+        tipo: 'ok',
+        accion: { texto: 'Deshacer', fn: () => borrar('incomes', fila.id) },
+      })
+    }
+    onCerrar()
+  }
+
   function apuntar() {
+    if (tipo === 'ingreso') return apuntarIngreso()
     if (!mes || !elegido || importe === null) return
     const n = nota.trim() || null
     const r = anadirGasto(obtener(), elegido.id, importe, undefined, n)
@@ -92,16 +128,35 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
         <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-slate-300 dark:bg-slate-600 md:hidden" aria-hidden />
         <div className="flex items-center justify-between px-4 pb-1 pt-2">
           <button type="button" onClick={onCerrar} className="min-h-11 pr-3 text-[17px] text-marino dark:text-sky-300">Cancelar</button>
-          <h2 id="titulo-apuntar" className="text-[17px] font-semibold text-slate-900 dark:text-white">Apuntar gasto</h2>
+          <h2 id="titulo-apuntar" className="text-[17px] font-semibold text-slate-900 dark:text-white">{tipo === 'gasto' ? 'Apuntar gasto' : 'Apuntar ingreso'}</h2>
           <span className="w-[74px]" />
         </div>
 
+        {mes && (
+          <div className="mx-4 mb-1.5 grid grid-cols-2 rounded-[9px] bg-slate-200/80 p-0.5 dark:bg-white/10" role="tablist" aria-label="Qué apuntas">
+            {(['gasto', 'ingreso'] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                aria-selected={tipo === t}
+                onClick={() => setTipo(t)}
+                className={cx(
+                  'min-h-8 rounded-[7px] text-[14px] font-semibold transition-colors',
+                  tipo === t ? 'bg-white text-slate-900 shadow-sm dark:bg-[#636366] dark:text-white' : 'text-slate-600 dark:text-slate-300',
+                )}
+              >
+                {t === 'gasto' ? 'Gasto' : 'Ingreso'}
+              </button>
+            ))}
+          </div>
+        )}
         {!mes ? (
           <div className="m-4 rounded-xl bg-white p-4 text-[15px] dark:bg-[#2c2c2e]">
             No hay ningún mes abierto.{' '}
             <Link to="/" onClick={onCerrar} className="font-medium text-marino underline dark:text-sky-300">Crea el mes</Link> y vuelve a intentarlo.
           </div>
-        ) : gastosMes.length === 0 ? (
+        ) : tipo === 'gasto' && gastosMes.length === 0 ? (
           <div className="m-4 rounded-xl bg-white p-4 text-[15px] dark:bg-[#2c2c2e]">
             {MESES[m - 1]} no tiene filas de gasto.{' '}
             <Link to={`/mes/${mes.fecha.slice(0, 7)}`} onClick={onCerrar} className="font-medium text-marino underline dark:text-sky-300">Añade una en el mes</Link>.
@@ -119,6 +174,8 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
             </output>
 
             <div className="px-4">
+              {tipo === 'gasto' ? (
+                <>
               {/* Una sola fila que se desliza de lado: lo más usado primero */}
               <div className="sin-barra -mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="radiogroup" aria-label="Concepto">
                 {frecuentes.map((g) => (
@@ -156,6 +213,50 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
                   className="min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-slate-400"
                 />
               </label>
+                </>
+              ) : (
+              <>
+                <div className="sin-barra -mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="radiogroup" aria-label="Ingreso">
+                  {[...ingresosMes.map((x) => ({ id: x.id, texto: x.concepto })), { id: NUEVO, texto: '+ Nuevo' }].map((o) => {
+                    const activo = o.id === NUEVO ? esNuevo : o.id === ingresoId
+                    return (
+                      <button
+                        key={o.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={activo}
+                        onClick={() => setIngresoId(o.id)}
+                        className={cx(
+                          'min-h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-[15px] font-medium transition-colors',
+                          activo ? 'bg-emerald-700 text-white' : 'bg-white text-slate-800 dark:bg-[#2c2c2e] dark:text-slate-100',
+                        )}
+                      >
+                        {o.texto}
+                      </button>
+                    )
+                  })}
+                </div>
+                <p className="mt-1.5 min-h-[18px] text-center text-[13px] text-slate-500 dark:text-slate-400">
+                  {ingreso
+                    ? ingreso.importe > 0 ? `Llevas ${eur(ingreso.importe)} en ${ingreso.concepto} este mes: se suma` : ''
+                    : 'Se añade como un ingreso nuevo de este mes'}
+                </p>
+                {esNuevo && (
+                  <label className="mt-1.5 flex h-11 items-center gap-2 rounded-[10px] bg-white px-3 dark:bg-[#2c2c2e]">
+                    <Icono nombre="lapiz" className="h-4 w-4 shrink-0 text-slate-400" />
+                    <input
+                      value={nombreNuevo}
+                      onChange={(e) => setNombreNuevo(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && apuntar()}
+                      placeholder="Nombre: paga extra, Bizum, venta…"
+                      aria-label="Nombre del ingreso"
+                      maxLength={80}
+                      className="min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-slate-400"
+                    />
+                  </label>
+                )}
+              </>
+              )}
             </div>
 
             <div className="mt-2.5 grid grid-cols-3 gap-1.5 px-4" aria-label="Teclado numérico">
@@ -178,10 +279,15 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
                 type="button"
                 data-apuntar
                 onClick={apuntar}
-                disabled={!elegido || importe === null}
-                className="min-h-[50px] w-full rounded-[12px] bg-marino px-4 text-[17px] font-semibold text-white transition active:scale-[0.99] disabled:opacity-40 dark:bg-sky-700"
+                disabled={!listo}
+                className={cx('min-h-[50px] w-full rounded-[12px] px-4 text-[17px] font-semibold text-white transition active:scale-[0.99] disabled:opacity-40', tipo === 'ingreso' ? 'bg-emerald-700' : 'bg-marino dark:bg-sky-700')}
               >
-                {importe !== null && elegido ? `Apuntar ${eur(importe)} en ${elegido.concepto}` : 'Escribe el importe'}
+                {importe === null
+                  ? 'Escribe el importe'
+                  : tipo === 'gasto'
+                    ? elegido ? `Apuntar ${eur(importe)} en ${elegido.concepto}` : 'Escribe el importe'
+                    : !conceptoIngreso ? 'Escribe el nombre del ingreso'
+                      : ingreso ? (ingreso.importe > 0 ? `Sumar ${eur(importe)} a ${ingreso.concepto}` : `Apuntar ${eur(importe)} en ${ingreso.concepto}`) : `Añadir ingreso de ${eur(importe)}`}
               </button>
             </div>
           </>
