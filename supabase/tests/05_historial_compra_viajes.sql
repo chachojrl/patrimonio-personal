@@ -5,6 +5,7 @@
 \echo '--- Preparación: cuenta compartida «Hogar» con un mes'
 set role authenticated; select pruebas.como('yo');
 select crear_cuenta_compartida('Hogar', 'Rodrigo', 'pareja@ejemplo.com', 'Ana') as hogar \gset
+update config set mes_inicio = '2026-11-01' where cuenta_id = :'hogar'; -- por defecto es el mes actual
 select pruebas.como('pareja'); select mis_cuentas() is not null;
 -- Ana tiene noviembre abierto en su cuenta personal, con su nómina (para las aportaciones)
 select insertar_mes(mi_cuenta_personal(), '{"id":"f0000000-0000-0000-0000-0000000000a1","fecha":"2026-11-01"}', '[{"id":"f0000000-1111-0000-0000-0000000000a1","concepto":"Nomina","orden":0}]', '[]', null);

@@ -9,6 +9,8 @@ test('todas las pantallas se abren sin errores', async ({ app }) => {
 })
 
 test('Inicio: patrimonio, mes en curso y aviso de mes sin cerrar', async ({ app }) => {
+  // Los datos de ejemplo acaban en noviembre de 2026: el aviso depende del mes en que estemos
+  await app.clock.setFixedTime(new Date('2026-11-15T12:00:00'))
   await app.goto('/#/')
   await expect(app.getByRole('heading', { name: 'Patrimonio' })).toBeVisible()
   await expect(app.getByText('Octubre 2026 sigue abierto')).toBeVisible()

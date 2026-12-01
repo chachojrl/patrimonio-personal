@@ -12,6 +12,7 @@ select pruebas.ok((select count(*) from config where clasificacion ? 'restaurant
 \echo '--- Reparto por concepto en una cuenta compartida'
 select pruebas.como('yo');
 select crear_cuenta_compartida('Piso', 'Rodrigo', 'pareja@ejemplo.com', 'Ana') as piso \gset
+update config set mes_inicio = '2026-11-01' where cuenta_id = :'piso'; -- por defecto es el mes actual
 select pruebas.como('pareja'); select mis_cuentas() is not null;
 select pruebas.como('yo');
 select insertar_mes(:'piso', '{"id":"a1000000-0000-0000-0000-000000000001","fecha":"2026-11-01","titulo":"Piso"}', '[]', '[]', null);

@@ -15,7 +15,8 @@ select pruebas.ok((select count(*) from debts) = :deudas_antes + 1, 'una versió
 select pruebas.como('pareja');
 select pruebas.ok(jsonb_array_length(mis_cuentas()) = 1, 'pareja: se le crea su cuenta personal');
 select pruebas.ok((select count(*) from months) + (select count(*) from incomes) + (select count(*) from debts) = 0, 'pareja: no ve nada de mi cuenta');
-insert into config (cuenta_id) values (mi_cuenta_personal());
+-- Mes de inicio fijo: por defecto es el mes actual y las pruebas crean noviembre de 2026
+insert into config (cuenta_id, mes_inicio) values (mi_cuenta_personal(), '2026-11-01');
 
 \echo '--- 3. Intruso (no está en app_owner)'
 select pruebas.como('intruso');
@@ -25,6 +26,7 @@ select pruebas.ok((select count(*) from months) = 0 and (select count(*) from cu
 \echo '--- 4. Crear cuenta compartida (aportaciones apagadas)'
 select pruebas.como('yo');
 select crear_cuenta_compartida('Casa', 'Rodrigo', 'Pareja@Ejemplo.com', 'Ana') as compartida \gset
+update config set mes_inicio = '2026-11-01' where cuenta_id = :'compartida';
 select pruebas.ok(jsonb_array_length(mis_cuentas()) = 2, 'yo: ahora tengo 2 cuentas');
 select pruebas.ok((select aportacion_activa from cuentas where id = :'compartida') = false, 'aportaciones apagadas por defecto');
 select pruebas.como('pareja');
