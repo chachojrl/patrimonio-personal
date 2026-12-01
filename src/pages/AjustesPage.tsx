@@ -20,7 +20,7 @@ import { useBloqueo } from '../components/useBloqueo'
 import { bloquearAhora } from '../components/Bloqueo'
 import { MINUTOS_EN_SEGUNDO_PLANO } from '../lib/bloqueo'
 import { NOMBRE_TEMA, useTema, type Tema } from '../lib/tema'
-import { MESES, MESES_CORTOS, fechaDesdeIndice, indiceMes, mesActual, mesLargo, nombreMes, partes } from '../lib/fechas'
+import { MESES, MESES_CORTOS, fechaDesdeIndice, indiceMes, mesActual, mesLargo, nombreMes, opcionesMesInicio, partes } from '../lib/fechas'
 import { Avatar, BotonGrande, COLOR, Fila, FilaCampo, FilaLibre, Grupo, Icono, IconoApp, Interruptor, claseCampoIos, type NombreIcono } from '../components/ios'
 import type { Config, Datos, TramoTae } from '../lib/tipos'
 import { GUIA, textoFicha } from '../components/guiaUso'
@@ -623,13 +623,18 @@ function PartidaDetalle() {
     <>
       <Grupo pie={conMeses ? 'Solo se puede cambiar cuando todavía no hay meses.' : 'El primer mes del historial.'}>
         <FilaCampo etiqueta="Mes de inicio">
-          <input
-            type="month"
-            className={cx(claseCampoIos, 'w-auto')}
-            value={cfg.mes_inicio.slice(0, 7)}
-            disabled={conMeses}
-            onChange={(e) => e.target.value && actualizarConfig({ mes_inicio: `${e.target.value}-01` })}
-          />
+          {conMeses ? (
+            <span className="text-[17px] text-slate-500 dark:text-slate-400">{mesLargo(cfg.mes_inicio)}</span>
+          ) : (
+            <select
+              aria-label="Mes de inicio"
+              className={cx(claseCampoIos, 'w-auto cursor-pointer text-[#007AFF]! dark:text-[#0A84FF]!')}
+              value={cfg.mes_inicio}
+              onChange={(e) => actualizarConfig({ mes_inicio: e.target.value })}
+            >
+              {opcionesMesInicio(cfg.mes_inicio).map((m) => <option key={m} value={m}>{MESES[partes(m).mes - 1]} {partes(m).anio}</option>)}
+            </select>
+          )}
         </FilaCampo>
       </Grupo>
       <Grupo

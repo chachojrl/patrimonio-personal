@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../data/store'
 import { fechaMesNuevo, ultimoMes } from '../lib/operaciones'
-import { nombreMes } from '../lib/fechas'
+import { MESES, nombreMes, opcionesMesInicio, partes } from '../lib/fechas'
 import { Boton, Modal } from './ui'
 import { CierreMes } from './CierreMes'
 import { Icono } from './ios'
@@ -13,7 +13,7 @@ import { Icono } from './ios'
  * y, al confirmarlo, cierra el anterior y crea el nuevo; "No" crea el nuevo y deja el anterior abierto.
  */
 export function CrearMesBoton({ className }: { className?: string }) {
-  const { datos, crearMes, avisar } = useStore()
+  const { datos, crearMes, avisar, actualizarConfig } = useStore()
   const navigate = useNavigate()
   const [paso, setPaso] = useState<'pregunta' | 'repaso' | null>(null)
   const [ocupado, setOcupado] = useState(false)
@@ -77,9 +77,23 @@ export function CrearMesBoton({ className }: { className?: string }) {
           )
         }
       >
-        <p>
-          Se creará el mes <strong>{nombre}</strong>.
-        </p>
+        {anterior ? (
+          <p>
+            Se creará el mes <strong>{nombre}</strong>.
+          </p>
+        ) : (
+          <label className="block">
+            <span className="font-medium">¿Con qué mes empiezas?</span>
+            <select
+              aria-label="Primer mes"
+              className="campo mt-1 cursor-pointer"
+              value={fecha}
+              onChange={(e) => actualizarConfig({ mes_inicio: e.target.value })}
+            >
+              {opcionesMesInicio(fecha).map((m) => <option key={m} value={m}>{MESES[partes(m).mes - 1]} {partes(m).anio}</option>)}
+            </select>
+          </label>
+        )}
         <p className="text-slate-500 dark:text-slate-400">
           {anterior
             ? 'Se copiarán los conceptos de ingresos y gastos del mes anterior con importe 0.'
