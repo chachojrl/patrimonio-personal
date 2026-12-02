@@ -14,6 +14,9 @@ describe('Historial: frases', () => {
     [cambio({ detalle: { nombre: 'Supermercado', mes: '2026-11-01', cambios: { importe: [300, 345.5] } } }), 'cambió «Supermercado»: 300,00 € → 345,50 € en Noviembre-2026'],
     [cambio({ detalle: { nombre: 'Luz', cambios: { concepto: ['Luz', 'Luz y agua'] } } }), 'renombró «Luz» a «Luz y agua»'],
     [cambio({ tabla: 'expense_entries', accion: 'alta', detalle: { nombre: 'Luz', importe: 12.5, nota: 'factura' } }), 'sumó 12,50 € a «Luz» (factura)'],
+    [cambio({ tabla: 'expense_entries', accion: 'alta', detalle: { nombre: 'Casa', importe: 300, nota: 'Mesa', pagado_por: 'u2' } }), 'sumó 300,00 € a «Casa» (Mesa), pagado de su bolsillo'],
+    [cambio({ tabla: 'expense_entries', accion: 'cambio', detalle: { nombre: 'Casa', cambios: { saldado: [null, 'cuenta'] } } }), 'devolvió desde la cuenta común un pago de su bolsillo en «Casa»'],
+    [cambio({ tabla: 'expense_entries', accion: 'cambio', detalle: { nombre: 'Casa', cambios: { saldado: ['fuera', null] } } }), 'volvió a poner como pendiente un pago de su bolsillo en «Casa»'],
     [cambio({ tabla: 'incomes', accion: 'baja', detalle: { nombre: 'Extra' } }), 'borró el ingreso «Extra»'],
     [cambio({ tabla: 'debts', accion: 'alta', detalle: { nombre: 'Juan', importe: 30, concepto: 'cena' } }), 'apuntó que Juan debe 30,00 € (cena)'],
     [cambio({ tabla: 'debts', detalle: { nombre: 'Juan', cambios: { devuelto_en: [null, '2026-11-20'] } } }), 'marcó como devuelto lo de Juan'],
@@ -49,7 +52,7 @@ describe('Historial: segunda persona', () => {
     expect(enSegundaPersona('puso el saldo real')).toBe('pusiste el saldo real')
   })
   it('todas las frases empiezan por un verbo que sabe conjugar', () => {
-    const frases = ['creó', 'borró', 'cerró', 'reabrió', 'actualizó', 'quitó', 'puso', 'cambió', 'modificó', 'añadió', 'renombró', 'marcó', 'sumó', 'deshizo', 'apuntó', 'volvió', 'hizo']
+    const frases = ['creó', 'borró', 'cerró', 'reabrió', 'actualizó', 'quitó', 'puso', 'cambió', 'modificó', 'añadió', 'renombró', 'marcó', 'sumó', 'deshizo', 'devolvió', 'apuntó', 'volvió', 'hizo']
     for (const v of frases) expect(enSegundaPersona(`${v} algo`)).not.toBe(`${v} algo`)
   })
 })

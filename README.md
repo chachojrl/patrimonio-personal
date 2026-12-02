@@ -296,6 +296,7 @@ vez** en *Supabase → SQL Editor*, en orden. Se pueden repetir sin problema.
 | `0018_saldo_real_remunerada.sql` | Saldo real de la cuenta remunerada en cada mes (ajusta la diferencia con lo calculado) |
 | `0019_futuro_planes.sql` | Más ajustes de Futuro (subida del ahorro, comisiones, impuestos, altibajos), año de nacimiento y tus planes |
 | `0020_inversion_mensual.sql` | Lo que inviertes al mes, si lo escribes tú en Futuro |
+| `0021_pagado_de_su_bolsillo.sql` | Cuenta compartida: gastos que alguien paga de su bolsillo y su devolución |
 
 ## Cuenta compartida (opcional)
 
@@ -331,6 +332,19 @@ uno aporta ese porcentaje de **todos** sus ingresos del mes:
 - esas filas no se pueden editar a mano (llevan la marca «Automático»).
 - si se borra un mes de la cuenta compartida, desaparece la aportación de **ese mes** en la cuenta
   personal de cada uno (salvo que su mes personal esté cerrado).
+
+**Pagado de su bolsillo (excepción):** lo normal es pagar con la tarjeta de la cuenta común. Si alguien
+paga algo con su dinero (una mesa, por ejemplo), al apuntarlo con el botón «+» elige *Lo pagó → Yo* (o el
+nombre de la otra persona). Necesita la migración `0021_pagado_de_su_bolsillo.sql`.
+
+- Cuenta como gasto de la cuenta compartida, pero **no baja su saldo** (el dinero no salió de ahí).
+- La tarjeta «Pagado de su bolsillo» de la pantalla del mes dice cuánto se le debe a cada uno y cuánto
+  le toca a cada persona: **en proporción a las aportaciones** de ese mes si las aportaciones
+  automáticas están activadas, y **a medias** si no. Si el gasto tiene un reparto elegido («A medias»
+  o «Lo paga entero…»), se usa ese; si es «Lo paga entero» quien lo pagó, no se le debe nada.
+- Para saldarlo: *Devolver desde la cuenta común* (le paga todo desde la cuenta; baja el saldo del
+  último mes abierto sin contar otra vez como gasto) o *Ya le ha pagado su parte* (lo arreglasteis
+  entre vosotros; la cuenta común no se toca). Se puede saldar aunque el mes del gasto esté cerrado.
 
 **Borrar la cuenta compartida:** *Ajustes* (dentro de la compartida) → *Zona peligrosa*. Hay que
 marcar que lo entiendes y escribir el nombre de la cuenta; la base de datos también comprueba el

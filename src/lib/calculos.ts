@@ -3,6 +3,7 @@
 import type { Cents } from './money'
 import type { Ahorro, Config, CuentaDinero, Datos, Mes } from './tipos'
 import { fechaDesdeIndice, indiceMes, nombreMes, partes } from './fechas'
+import { adelantosPorMes } from './adelantos'
 
 const suma = (xs: Cents[]) => xs.reduce((a, b) => a + b, 0)
 
@@ -54,6 +55,13 @@ export interface MesCalculado {
   ctaRemMes: Cents
   /** Neto que entra en la cuenta de gastos desde las otras cuentas (negativo si sale). */
   traspasoGastos: Cents
+  /**
+   * Cuenta compartida: lo que pagaron los miembros de su bolsillo en los gastos de este mes. Cuenta como
+   * gasto pero no salió de la cuenta, así que entra en los ingresos (como si lo hubieran aportado).
+   */
+  adelantos: Cents
+  /** Cuenta compartida: lo que se les devolvió este mes desde la cuenta común (resta de los ingresos). */
+  devolucionesAdelantos: Cents
   /**
    * Intereses netos que se suman este mes a la cuenta remunerada: los que paga el banco este mes
    * (los reales si se escribieron; si no, estimados con la TAE). Con el pago el día 1 del mes
@@ -129,6 +137,7 @@ export function calcular(d: Datos): Calculo {
   const ingresosPorMes = agrupar(d.incomes, (x) => x.month_id)
   const gastosPorMes = agrupar(d.expenses, (x) => x.month_id)
   const ahorrosPorMes = agrupar(d.savings, (x) => x.month_id)
+  const bolsillo = adelantosPorMes(d)
 
   const resultado: MesCalculado[] = []
   let anterior = cfg.ajuste_cuenta_gastos_inicial
@@ -153,14 +162,16 @@ export function calcular(d: Datos): Calculo {
     // Como en el Excel: cuenta rem. acumulada = anterior + ctaRemMes − invDesdeCtaRem
     const ctaRemMes = netoCtaRem + invDesdeCtaRem
     const traspasoGastos = netoCuenta(aho, 'gastos')
+    const adelantos = bolsillo.adelantos.get(mes.id) ?? 0
+    const devolucionesAdelantos = bolsillo.devoluciones.get(mes.id) ?? 0
 
     // 4.1
-    const saldoCalculado = anterior + sumIngresos - sumGastos + traspasoGastos
+    const saldoCalculado = anterior + sumIngresos + adelantos - devolucionesAdelantos - sumGastos + traspasoGastos
     const ajuste = mes.saldo_real_cuenta === null ? 0 : mes.saldo_real_cuenta - saldoCalculado
-    const ingresosTotales = sumIngresos + Math.max(0, ajuste)
+    const ingresosTotales = sumIngresos + adelantos - devolucionesAdelantos + Math.max(0, ajuste)
     const gastosTotales = sumGastos + Math.max(0, -ajuste)
     const saldoDisponible = saldoCalculado + ajuste
-    const pctGastado = ingresosTotales === 0 ? 0 : Math.min(gastosTotales / ingresosTotales, 1)
+    const pctGastado = ingresosTotales <= 0 ? 0 : Math.min(gastosTotales / ingresosTotales, 1)
 
     // 4.2 Inversiones acumuladas: la valoración real sustituye a la estimación.
     if (mes.valor_real_inversiones !== null) invEstimada = mes.valor_real_inversiones
@@ -197,14 +208,14 @@ export function calcular(d: Datos): Calculo {
     resultado.push({
       mes,
       nombre: nombreMes(mes.fecha),
-      sumIngresos, sumGastos, ahorroTotal, invDesdeCtaRem, invMes, ctaRemMes, traspasoGastos,
+      sumIngresos, sumGastos, ahorroTotal, invDesdeCtaRem, invMes, ctaRemMes, traspasoGastos, adelantos, devolucionesAdelantos,
       interesesCtaRem, interesesGenerados, interesesReales, tae, taeMes, ajusteCtaRem, cuentaRemCalculada,
       anterior, saldoCalculado, ajuste, ingresosTotales, gastosTotales, saldoDisponible,
       pctGastado, pctDisponible: 1 - pctGastado,
       neto: ingresosTotales - gastosTotales,
       inversionesAcum, cuentaRemAcum, ahorroAcumulado, dineroTotal,
       ahorroDesdeIngresos,
-      pctAhorro: ingresosTotales === 0 ? null : ahorroDesdeIngresos / ingresosTotales,
+      pctAhorro: ingresosTotales <= 0 ? null : ahorroDesdeIngresos / ingresosTotales,
       conMovimientos: ingresosTotales + gastosTotales !== 0 || aho.some((x) => x.importe !== 0),
     })
     anterior = saldoDisponible

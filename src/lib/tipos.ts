@@ -119,6 +119,14 @@ export interface ApunteGasto {
   importe: Cents
   creado_en: string
   nota: string | null
+  /** Cuenta compartida: quién lo pagó de su bolsillo (null / sin poner = la cuenta común, lo normal). */
+  pagado_por?: string | null
+  /** Cómo se le devolvió: desde la cuenta común, por fuera, o null = pendiente. */
+  saldado?: 'cuenta' | 'fuera' | null
+  /** Mes de la cuenta compartida del que salió la devolución (con saldado = 'cuenta'). */
+  devuelto_mes?: string | null
+  /** Día en que se saldó. */
+  saldado_en?: string | null
 }
 
 export interface Ahorro {

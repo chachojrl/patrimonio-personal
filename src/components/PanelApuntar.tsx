@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../data/store'
-import { useCuentas } from '../data/cuentas'
+import { nombreMiembro, useCuentas } from '../data/cuentas'
 import { anadirGasto, deshacerApunte, estadoPresupuesto, mesesOrdenados, uid } from '../lib/operaciones'
 import { aCentimos, conceptosFrecuentes, teclear } from '../lib/apuntar'
 import { useEur } from '../lib/discreto'
@@ -17,7 +17,11 @@ const NUEVO = 'nuevo'
 
 export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
   const { datos, aplicar, actualizar, insertar, borrar, repo, obtener, avisar } = useStore()
-  const { activa } = useCuentas()
+  const { activa, userId } = useCuentas()
+  // Cuenta compartida: lo normal es pagar con la cuenta común; como excepción, alguien lo paga de su bolsillo
+  const miembros = activa?.tipo === 'compartida' ? activa.miembros.filter((m) => m.user_id) : []
+  const [pagadoPor, setPagadoPor] = useState<string | null>(null)
+  const nombreDe = (uid: string) => nombreMiembro(miembros.find((m) => m.user_id === uid) ?? { nombre: '', email: 'alguien' })
   const eur = useEur()
   const mes = mesesOrdenados(datos).filter((m) => m.estado === 'Abierto').at(-1)
   const gastosMes = useMemo(
@@ -93,13 +97,13 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
     if (tipo === 'ingreso') return apuntarIngreso()
     if (!mes || !elegido || importe === null) return
     const n = nota.trim() || null
-    const r = anadirGasto(obtener(), elegido.id, importe, undefined, n)
+    const r = anadirGasto(obtener(), elegido.id, importe, undefined, n, pagadoPor)
     aplicar(r.datos, [() => repo.insertar('expense_entries', [r.apunte])], mes.id)
     actualizar('expenses', elegido.id, { importe: r.gasto.importe })
     const e = estadoPresupuesto(r.gasto)
     const aviso = e && e.exceso > 0 ? ` Te has pasado del presupuesto en ${eur(e.exceso)}.` : ''
     avisar({
-      texto: `Apuntado ${eur(importe)} en ${elegido.concepto}${n ? ` («${n}»)` : ''}.${aviso}`,
+      texto: `Apuntado ${eur(importe)} en ${elegido.concepto}${n ? ` («${n}»)` : ''}${pagadoPor ? `, ${pagadoPor === userId ? 'pagado de tu bolsillo' : `pagado por ${nombreDe(pagadoPor)}`}` : ''}.${aviso}`,
       tipo: aviso ? 'error' : 'ok',
       accion: {
         texto: 'Deshacer',
@@ -213,6 +217,37 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
                   className="min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-slate-400"
                 />
               </label>
+              {miembros.length > 1 && (
+                <div className="mt-1.5">
+                  <div className="flex items-center gap-2 rounded-[10px] bg-white px-3 py-1.5 dark:bg-[#2c2c2e]">
+                    <span className="shrink-0 text-[13px] text-slate-500 dark:text-slate-400">Lo pagó</span>
+                    <div className="sin-barra flex min-w-0 flex-1 gap-1.5 overflow-x-auto" role="radiogroup" aria-label="Quién lo pagó">
+                      {[{ id: null, texto: 'Cuenta común' }, ...miembros.map((m) => ({ id: m.user_id, texto: m.user_id === userId ? 'Yo' : nombreMiembro(m) }))].map((o) => (
+                        <button
+                          key={o.id ?? 'comun'}
+                          type="button"
+                          role="radio"
+                          aria-checked={pagadoPor === o.id}
+                          onClick={() => setPagadoPor(o.id)}
+                          className={cx(
+                            'min-h-8 shrink-0 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors',
+                            pagadoPor === o.id
+                              ? o.id ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-900 dark:bg-[#636366] dark:text-white'
+                              : 'text-slate-600 dark:text-slate-300',
+                          )}
+                        >
+                          {o.texto}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {pagadoPor && (
+                    <p className="mt-1 text-center text-[12px] text-amber-700 dark:text-amber-400">
+                      No baja el saldo de la cuenta común: queda pendiente devolvérselo a {pagadoPor === userId ? 'ti' : nombreDe(pagadoPor)}.
+                    </p>
+                  )}
+                </div>
+              )}
                 </>
               ) : (
               <>

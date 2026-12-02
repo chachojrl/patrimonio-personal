@@ -16,7 +16,7 @@ const COLUMNAS: Record<Tabla, string[]> = {
   months: ['id', 'fecha', 'titulo', 'estado', 'ultimo_cambio', 'saldo_real_cuenta', 'valor_real_inversiones', 'intereses_cuenta_rem', 'saldo_real_remunerada'],
   incomes: ['id', 'month_id', 'concepto', 'importe', 'orden'],
   expenses: ['id', 'month_id', 'concepto', 'fecha_vencimiento', 'importe', 'orden', 'fijo', 'presupuesto', 'reparto'],
-  expense_entries: ['id', 'expense_id', 'importe', 'creado_en', 'nota'],
+  expense_entries: ['id', 'expense_id', 'importe', 'creado_en', 'nota', 'pagado_por', 'saldado', 'devuelto_mes', 'saldado_en'],
   savings: ['id', 'month_id', 'fecha', 'importe', 'tipo', 'origen'],
   debts: ['id', 'persona', 'concepto', 'importe', 'fecha', 'devuelto_en'],
   lista_compra: ['id', 'texto', 'hecho', 'orden', 'creado_en'],
@@ -167,7 +167,11 @@ export const MAPEOS: { [T in Tabla]: (x: Fila) => Datos[T][number] } = {
     aportacion_de: (x.aportacion_de as string) ?? null,
   }),
   expenses: mapGasto,
-  expense_entries: (x): ApunteGasto => ({ id: x.id as string, expense_id: x.expense_id as string, importe: toCents(x.importe as string), creado_en: x.creado_en as string, nota: (x.nota as string) ?? null }),
+  expense_entries: (x): ApunteGasto => ({
+    id: x.id as string, expense_id: x.expense_id as string, importe: toCents(x.importe as string), creado_en: x.creado_en as string, nota: (x.nota as string) ?? null,
+    pagado_por: (x.pagado_por as string) ?? null, saldado: (x.saldado as ApunteGasto['saldado']) ?? null,
+    devuelto_mes: (x.devuelto_mes as string) ?? null, saldado_en: (x.saldado_en as string) ?? null,
+  }),
   savings: (x): Ahorro => ({
     id: x.id as string, month_id: x.month_id as string, fecha: (x.fecha as string) ?? null, importe: toCents(x.importe as string),
     tipo: x.tipo as Ahorro['tipo'], origen: x.origen as Ahorro['origen'],
