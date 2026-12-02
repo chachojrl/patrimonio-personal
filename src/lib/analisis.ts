@@ -4,6 +4,7 @@ import type { Calculo } from './calculos'
 import type { Clase, Datos, Gasto } from './tipos'
 import { normalizar } from './buscar'
 import { detectarSuscripciones } from './suscripciones'
+import { propiosYaPagados } from './adelantos'
 
 const suma = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 
@@ -161,7 +162,8 @@ export function repartoCompartida(d: Datos, monthId: string, miembros: string[])
   const lista: RepartoMiembro[] = miembros.map((u, i) => {
     // Reparto exacto en céntimos: el resto de dividir va a los primeros
     const parte = Math.floor(totalMitad / n) + (i < totalMitad % n ? 1 : 0)
-    const propios = suma(gastos.filter((g) => g.reparto === `u:${u}`).map((g) => g.importe))
+    // Lo que pagó de su bolsillo en sus propios gastos ya está puesto: no lo tiene que meter en la cuenta
+    const propios = suma(gastos.filter((g) => g.reparto === `u:${u}`).map((g) => g.importe)) - propiosYaPagados(d, monthId, u)
     const aportacion = suma(d.incomes.filter((x) => x.month_id === monthId && x.aportacion_de === u).map((x) => x.importe))
     return { user_id: u, aportacion, aMedias: parte, propios, extra: parte + propios }
   })

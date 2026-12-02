@@ -916,6 +916,24 @@ export const GUIA: GrupoGuia[] = [
         ],
       },
       {
+        titulo: 'Pagado de su bolsillo',
+        icono: 'balanza',
+        color: COLOR.marron,
+        resumen: 'Cuando alguien paga un gasto de la casa con su dinero y no con la cuenta común.',
+        nube: true,
+        secciones: [
+          {
+            pasos: [
+              'Al apuntar con «+» en la cuenta compartida, en «Lo pagó» elige «Yo» (o el nombre de la otra persona). Lo normal, «Cuenta común», viene marcado.',
+              'Cuenta como gasto, pero no baja el saldo de la cuenta común: el dinero no salió de ahí.',
+              'La tarjeta «Pagado de su bolsillo» del mes dice cuánto se le debe y cuánto le toca a cada uno: en proporción a las aportaciones si están activadas, y a medias si no.',
+              'Sáldalo con «Devolver desde la cuenta común» (sale de la cuenta en el último mes abierto) o con «Ya le ha pagado su parte» si lo arreglasteis entre vosotros.',
+            ],
+          },
+        ],
+        consejo: 'Se puede saldar aunque el mes del gasto ya esté cerrado.',
+      },
+      {
         titulo: 'Borrar una cuenta compartida',
         icono: 'papelera',
         color: COLOR.rojo,

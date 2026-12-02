@@ -10,6 +10,7 @@ import { Reparto503020Card } from '../components/Reparto503020Card'
 import { GastosRaros } from '../components/GastosRaros'
 import { CierreMes } from '../components/CierreMes'
 import { RepartoCompartidaCard } from '../components/RepartoCompartidaCard'
+import { AdelantosCard } from '../components/AdelantosCard'
 import { MESES, MESES_CORTOS, formatFechaHora, indiceMes, nombreMes, hoyISO, partes } from '../lib/fechas'
 import { cuentaDestino, cuentaOrigen, type MesCalculado } from '../lib/calculos'
 import { anadirGasto, borrarCreaHueco, deshacerApunte, estadoPresupuesto, mesesOrdenados, reordenar, separarImporteNota, uid } from '../lib/operaciones'
@@ -103,6 +104,12 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
             <FilaResumen titulo="Gastos" c={c.gastosTotales} />
             <FilaResumen titulo="Ahorro y traspasos" c={c.ahorroTotal} />
           </div>
+          {(c.adelantos > 0 || c.devolucionesAdelantos > 0) && (
+            <p className="mt-2 text-[13px] text-slate-500 dark:text-slate-400">
+              {c.adelantos > 0 && <>Los ingresos incluyen <Dinero c={c.adelantos} dash={false} /> pagados de su bolsillo (no salieron de la cuenta). </>}
+              {c.devolucionesAdelantos > 0 && <>Restan <Dinero c={c.devolucionesAdelantos} dash={false} /> devueltos desde la cuenta común.</>}
+            </p>
+          )}
         </section>
 
         <section aria-labelledby="titulo-cuadrar" className="min-w-0">
@@ -173,6 +180,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
 
       {!compartida && <Reparto503020Card monthId={mes.id} cerrado={cerrado} />}
       {compartida && <RepartoCompartidaCard monthId={mes.id} />}
+      {compartida && <AdelantosCard />}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <TablaIngresos mes={mes} cerrado={cerrado} />
@@ -399,6 +407,7 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
       </div>
       {filas.map((g, i) => {
         const apuntes = datos.expense_entries.filter((a) => a.expense_id === g.id)
+        const bolsillo = apuntes.reduce((t, a) => t + (a.pagado_por ? a.importe : 0), 0)
         const auto = !!g.aportacion_cuenta
         const bloqueada = cerrado || auto
         return (
@@ -418,6 +427,11 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
                   {g.reparto && (
                     <span className="rounded bg-violet-100 px-1.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-900/50 dark:text-violet-300" title="Cómo se reparte este gasto">
                       {g.reparto === 'mitad' ? 'A medias' : `Lo paga ${nombreDe(g.reparto.slice(2))}`}
+                    </span>
+                  )}
+                  {bolsillo > 0 && (
+                    <span className="rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-900/50 dark:text-amber-300" title="Parte de este gasto la pagó alguien de su bolsillo: no salió de la cuenta común">
+                      {eur(bolsillo, { dash: false })} de su bolsillo
                     </span>
                   )}
                   {apuntes.length > 0 && (
@@ -545,7 +559,15 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
               .map((a) => (
                 <li key={a.id} className="flex items-center gap-2 py-1.5">
                   <span className="min-w-0 flex-1">
-                    <span className="block text-xs text-slate-500">{formatFechaHora(a.creado_en)}</span>
+                    <span className="block text-xs text-slate-500">
+                      {formatFechaHora(a.creado_en)}
+                      {a.pagado_por && (
+                        <span className="ml-1.5 font-semibold text-amber-700 dark:text-amber-400">
+                          · {a.pagado_por === userId ? 'lo pagaste tú' : `lo pagó ${nombreDe(a.pagado_por)}`}
+                          {a.saldado === 'cuenta' && a.devuelto_mes ? ', ya devuelto' : a.saldado === 'fuera' ? ', ya saldado' : ''}
+                        </span>
+                      )}
+                    </span>
                     <CeldaTexto
                       ariaLabel={`Nota del apunte de ${formatFechaHora(a.creado_en)}`}
                       valor={a.nota ?? ''}

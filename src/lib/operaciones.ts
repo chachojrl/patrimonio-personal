@@ -121,12 +121,16 @@ export function separarImporteNota(texto: string): { importe: Cents | null; nota
   return { importe: parseImporte(m[1]), nota: nota === '' ? null : nota }
 }
 
-export function anadirGasto(d: Datos, expenseId: string, importe: Cents, ahora = new Date().toISOString(), nota: string | null = null): { datos: Datos; apunte: ApunteGasto; gasto: Gasto } {
+/**
+ * `pagadoPor`: en una cuenta compartida, el miembro que lo pagó de su bolsillo (sin poner = la cuenta común).
+ * Solo se añade al apunte si se indica: así apuntar sigue funcionando sin la migración 0021.
+ */
+export function anadirGasto(d: Datos, expenseId: string, importe: Cents, ahora = new Date().toISOString(), nota: string | null = null, pagadoPor: string | null = null): { datos: Datos; apunte: ApunteGasto; gasto: Gasto } {
   if (!Number.isInteger(importe) || importe <= 0) throw new Error('Introduce un importe numérico.')
   const g = d.expenses.find((x) => x.id === expenseId)
   if (!g) throw new Error('Gasto no encontrado')
   const gasto = { ...g, importe: g.importe + importe }
-  const apunte: ApunteGasto = { id: uid(), expense_id: expenseId, importe, creado_en: ahora, nota }
+  const apunte: ApunteGasto = { id: uid(), expense_id: expenseId, importe, creado_en: ahora, nota, ...(pagadoPor ? { pagado_por: pagadoPor } : {}) }
   return {
     datos: {
       ...d,

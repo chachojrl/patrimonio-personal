@@ -13,6 +13,7 @@ export interface Cambio {
     importe?: number | null
     nota?: string | null
     concepto?: string | null
+    pagado_por?: string | null
     cambios?: Record<string, [unknown, unknown]>
   }
   creado_en: string
@@ -67,8 +68,16 @@ export function describir(c: Cambio, eur: FormatoEur): string {
     }
     case 'expense_entries': {
       const nota = d.nota ? ` (${d.nota})` : ''
-      if (c.accion === 'alta') return `sumó ${eur(cent(d.importe))} a ${nombre}${nota}${enMes(c)}`
+      if (c.accion === 'alta') return `sumó ${eur(cent(d.importe))} a ${nombre}${nota}${d.pagado_por ? ', pagado de su bolsillo' : ''}${enMes(c)}`
       if (c.accion === 'baja') return `deshizo un apunte de ${eur(cent(d.importe))} en ${nombre}${enMes(c)}`
+      if (campos.includes('saldado')) {
+        const forma = a('saldado')
+        return forma === 'cuenta'
+          ? `devolvió desde la cuenta común un pago de su bolsillo en ${nombre}`
+          : forma === 'fuera'
+            ? `marcó como saldado un pago de su bolsillo en ${nombre}`
+            : `volvió a poner como pendiente un pago de su bolsillo en ${nombre}`
+      }
       if (campos.includes('nota')) return a('nota') ? `puso la nota «${a('nota')}» a un apunte de ${nombre}` : `quitó la nota de un apunte de ${nombre}`
       return `modificó un apunte de ${nombre}`
     }
@@ -130,7 +139,7 @@ export function etiquetaDia(iso: string, ahora = new Date()): string {
 const SEGUNDA: Record<string, string> = {
   creó: 'creaste', borró: 'borraste', cerró: 'cerraste', reabrió: 'reabriste', actualizó: 'actualizaste', quitó: 'quitaste',
   puso: 'pusiste', cambió: 'cambiaste', modificó: 'modificaste', añadió: 'añadiste', renombró: 'renombraste', marcó: 'marcaste',
-  sumó: 'sumaste', deshizo: 'deshiciste', apuntó: 'apuntaste', volvió: 'volviste', hizo: 'hiciste',
+  sumó: 'sumaste', deshizo: 'deshiciste', devolvió: 'devolviste', apuntó: 'apuntaste', volvió: 'volviste', hizo: 'hiciste',
 }
 
 /** «cambió «Super»…» → «cambiaste «Super»…» (para los cambios hechos por ti). */
