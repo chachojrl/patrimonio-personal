@@ -79,10 +79,23 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
         </div>
       </div>
 
-      {exceso > 0 && (
+      {exceso > 0 && (cerrado || c.saldoDisponible < 0) && (
         <div role="alert" className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 text-[15px] dark:bg-[#1c1c1e]">
           <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-[#FF3B30] text-white"><Icono nombre="alerta" className="h-[18px] w-[18px]" /></span>
-          <span><strong>Has gastado más de lo que ha entrado:</strong> {eur(exceso)} de más.</span>
+          <span>
+            <strong>{c.saldoDisponible < 0 ? 'Te has quedado en negativo:' : 'Has gastado más de lo que ha entrado:'}</strong>{' '}
+            {c.saldoDisponible < 0 ? <>te faltan {eur(-c.saldoDisponible, { dash: false })} en la cuenta.</> : <>{eur(exceso)} de más.</>}
+          </span>
+        </div>
+      )}
+      {/* Mes abierto: si aún no has cobrado, tiras de lo que sobró del mes anterior. No es una alarma. */}
+      {exceso > 0 && !cerrado && c.saldoDisponible >= 0 && (
+        <div role="status" className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 text-[15px] dark:bg-[#1c1c1e]">
+          <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-marino text-white dark:bg-sky-500"><Icono nombre="billete" className="h-[18px] w-[18px]" /></span>
+          <span>
+            Llevas {eur(exceso, { dash: false })} más gastado que ingresado este mes, pero lo cubres con lo que te sobró del anterior.
+            Te quedan <strong>{eur(c.saldoDisponible, { dash: false })}</strong>.
+          </span>
         </div>
       )}
 
