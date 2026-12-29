@@ -483,3 +483,33 @@ test('Mes: un concepto sin gasto ocupa una línea en el móvil y «+ € nota» 
   if (esMovil(app)) await expect(casilla).toBeHidden()
   else await expect(casilla).toBeVisible()
 })
+
+test('cambiar de página: empieza arriba, al volver recuerda la altura y no deja restos de la animación', async ({ app }) => {
+  await app.goto('/#/ajustes')
+  await expect(app.getByRole('heading', { name: 'Ajustes' })).toBeVisible()
+  // Bajar hasta el enlace antes de medir: si no, el clic baja solo y la altura sería otra
+  const enlace = app.getByRole('link', { name: /Apariencia/ })
+  await enlace.evaluate((e) => e.scrollIntoView({ block: 'center' }))
+  const altura = await app.evaluate(() => window.scrollY)
+  if (esMovil(app)) expect(altura).toBeGreaterThan(0)
+  await enlace.click()
+  await expect(app).toHaveURL(/ajustes\/apariencia/)
+  await expect.poll(() => app.evaluate(() => window.scrollY)).toBe(0)
+  await app.goBack()
+  await expect.poll(() => app.evaluate(() => window.scrollY)).toBe(altura)
+  await expect.poll(() => app.evaluate(() => document.documentElement.dataset.paso ?? 'nada')).toBe('nada')
+})
+
+test('con «Reducir movimiento» las páginas cambian sin animación', async ({ app }) => {
+  await app.emulateMedia({ reducedMotion: 'reduce' })
+  await app.goto('/#/')
+  await app.evaluate(() => {
+    const w = window as unknown as { veces: number }
+    w.veces = 0
+    const original = document.startViewTransition?.bind(document)
+    if (original) document.startViewTransition = ((f: () => void) => { w.veces++; return original(f) }) as typeof document.startViewTransition
+  })
+  await app.getByRole('link', { name: 'Resumen', exact: true }).filter({ visible: true }).first().click()
+  await expect(app.getByRole('heading', { name: 'Resumen 2026' })).toBeVisible()
+  expect(await app.evaluate(() => (window as unknown as { veces: number }).veces)).toBe(0)
+})

@@ -167,3 +167,56 @@ body.fondo-ios { background-color: #eef1f5; }
 @media (prefers-reduced-motion: reduce) {
   .anim-historia { animation: none; }
 }
+
+/* ---- Movimiento: corto, sin rebotes y apagado con «Reducir movimiento» ---- */
+:root { --curva: cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* Solo durante el cambio: con nombre, la página quedaría siempre por debajo de la barra, y sus ventanas también */
+[data-paso] .vt-pagina { view-transition-name: pagina; }
+[data-paso] .vt-cabecera { view-transition-name: cabecera; }
+[data-paso] .vt-barra { view-transition-name: barra; }
+[data-paso] .vt-lateral { view-transition-name: lateral; }
+[data-paso] .vt-avisos { view-transition-name: avisos; }
+[data-paso] .vt-recorrido { view-transition-name: recorrido; }
+/* Se puede seguir tocando durante el cambio */
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 0.28s; animation-timing-function: var(--curva); }
+/* Lo que no se mueve: la versión nueva, sin fundido. Va por encima de la página. */
+::view-transition-group(cabecera), ::view-transition-group(barra), ::view-transition-group(lateral), ::view-transition-group(avisos), ::view-transition-group(recorrido) { animation: none; z-index: 2; }
+::view-transition-old(cabecera), ::view-transition-old(barra), ::view-transition-old(lateral), ::view-transition-old(avisos), ::view-transition-old(recorrido), ::view-transition-old(root) { display: none; }
+::view-transition-new(cabecera), ::view-transition-new(barra), ::view-transition-new(lateral), ::view-transition-new(avisos), ::view-transition-new(recorrido), ::view-transition-new(root) { animation: none; }
+/* La página: cada una con su alto, sin estirarse */
+::view-transition-group(pagina) { animation: none; }
+::view-transition-old(pagina), ::view-transition-new(pagina) { height: auto; width: 100%; mix-blend-mode: normal; }
+/* Si se había bajado, la página que se va sigue a la altura a la que estaba */
+::view-transition-old(pagina) { top: var(--salto, 0px); }
+@keyframes pagina-sale { to { opacity: 0; } }
+@keyframes pagina-entra { from { opacity: 0; transform: translateY(6px); } }
+::view-transition-old(pagina) { animation: pagina-sale 0.12s ease-out both; }
+::view-transition-new(pagina) { animation: pagina-entra 0.26s var(--curva) 0.05s both; }
+@media (max-width: 767px) {
+  @keyframes desde-derecha { from { transform: translateX(100%); } }
+  @keyframes hacia-izquierda { to { transform: translateX(-28%); opacity: 0; } }
+  @keyframes desde-izquierda { from { transform: translateX(-28%); opacity: 0; } }
+  @keyframes hacia-derecha { to { transform: translateX(100%); } }
+  /* Con fondo: la página de encima tapa a la de debajo */
+  [data-paso='entrar']::view-transition-new(pagina), [data-paso='volver']::view-transition-old(pagina) { background: #eef1f5; min-height: 100vh; }
+  .dark[data-paso='entrar']::view-transition-new(pagina), .dark[data-paso='volver']::view-transition-old(pagina) { background: #000; }
+  [data-paso='entrar']::view-transition-old(pagina) { animation: hacia-izquierda 0.32s var(--curva) both; }
+  [data-paso='entrar']::view-transition-new(pagina) { animation: desde-derecha 0.32s var(--curva) both; }
+  [data-paso='volver']::view-transition-old(pagina) { animation: hacia-derecha 0.32s var(--curva) both; z-index: 1; }
+  [data-paso='volver']::view-transition-new(pagina) { animation: desde-izquierda 0.32s var(--curva) both; }
+}
+.deslizar { transition: transform 0.28s var(--curva), opacity 0.2s; }
+.desplegable { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.28s var(--curva), opacity 0.2s; }
+.desplegable-abierto { grid-template-rows: 1fr; opacity: 1; }
+/* Gráficas: se descubren de izquierda a derecha */
+@keyframes trazar { from { clip-path: inset(-8px 100% -8px -8px); } to { clip-path: inset(-8px -8px -8px -8px); } }
+.anim-trazar, .trazar-linea .recharts-line { animation: trazar 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both; }
+@keyframes crecer { from { transform: scaleX(0); } }
+.anim-crecer { transform-origin: left; animation: crecer 0.6s var(--curva) 0.1s both; }
+.barra-viva { transition: width 0.6s var(--curva); }
+@media (prefers-reduced-motion: reduce) {
+  .deslizar, .desplegable, .barra-viva { transition: none; }
+  .anim-trazar, .trazar-linea .recharts-line, .anim-crecer { animation: none; }
+  ::view-transition-old(pagina), ::view-transition-new(pagina) { animation: none; }
+}

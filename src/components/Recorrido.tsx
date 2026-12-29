@@ -82,7 +82,7 @@ export function Recorrido() {
   const horizontal = rect && ancho >= 640 ? { left: Math.min(Math.max(16, rect.left), ancho - 400), right: 'auto', margin: 0, width: 384 } : {}
 
   return (
-    <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-labelledby="titulo-recorrido">
+    <div className="vt-recorrido fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-labelledby="titulo-recorrido">
       {rect ? (
         <div
           className="pointer-events-none absolute rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.6)] ring-2 ring-white transition-all duration-300 motion-reduce:transition-none"

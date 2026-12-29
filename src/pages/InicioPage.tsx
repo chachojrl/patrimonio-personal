@@ -12,6 +12,7 @@ import { OCULTO, useDiscreto, useEur } from '../lib/discreto'
 import { formatEUR, formatTae, type Cents } from '../lib/money'
 import { MESES, MESES_CORTOS } from '../lib/fechas'
 import type { ReactNode } from 'react'
+import { Segmentos, useContar, usePrimeraVez } from '../components/movimiento'
 import { useCuentas } from '../data/cuentas'
 import { UltimosCambios } from './ActividadPage'
 import { ColchonCard } from '../components/ColchonCard'
@@ -235,25 +236,7 @@ export function InicioPage() {
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-0.5">
           <h2 id="titulo-hojas" className="text-[15px] font-semibold text-slate-900 dark:text-white">Meses y resúmenes</h2>
           {anios.length > 1 && (
-            <div className="flex flex-wrap gap-0.5 rounded-lg bg-[#dfe4eb] p-0.5 dark:bg-[#1c1c1e]" role="tablist" aria-label="Año">
-              {anios.map((a) => (
-                <button
-                  key={a}
-                  type="button"
-                  role="tab"
-                  aria-selected={a === anioVisible}
-                  onClick={() => elegirAnio(a)}
-                  className={cx(
-                    'rounded-md px-3 py-1 text-[13px] font-medium transition-colors',
-                    a === anioVisible
-                      ? 'bg-white text-slate-900 shadow-sm dark:bg-[#636366] dark:text-white'
-                      : 'text-slate-700 dark:text-slate-300',
-                  )}
-                >
-                  {a}
-                </button>
-              ))}
-            </div>
+            <Segmentos etiqueta="Año" opciones={anios} valor={anioVisible} onCambio={elegirAnio} fondo="bg-[#dfe4eb] dark:bg-[#1c1c1e]" />
           )}
         </div>
         <Card className="overflow-hidden p-0 sm:p-0">
@@ -350,8 +333,9 @@ const Chevron = () => (
 function CifraGrande({ c }: { c: Cents }) {
   const discreto = useDiscreto()
   const { redondear } = usePreferencias()
+  const visto = useContar(c)
   if (discreto) return <p className="num mt-0.5 text-[40px] font-bold leading-tight tracking-tight text-slate-400" aria-label="Importe oculto">{OCULTO}</p>
-  const texto = formatEUR(c, { dash: false, redondear })
+  const texto = formatEUR(visto, { dash: false, redondear })
   const [euros, centimos] = texto.replace(' €', '').split(',')
   return (
     <p className={cx('num mt-0.5 flex items-baseline leading-tight', c < 0 && 'text-red-600 dark:text-red-400')}>
@@ -369,10 +353,11 @@ function Evolucion({ valores, meses }: { valores: number[]; meses: number }) {
   const W = 300
   const H = 60
   const pts = valores.map((v, i) => [(i / (valores.length - 1)) * W, 6 + (1 - (v - min) / rango) * (H - 12)] as const)
+  const primera = usePrimeraVez('evolucion')
   const sube = valores[valores.length - 1] >= valores[0]
   return (
     <Link to="/historial" className="mt-3 block" aria-label={`Evolución en los últimos ${meses} meses: ${sube ? 'al alza' : 'a la baja'}. Ver el historial.`}>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-16 w-full overflow-visible text-marino dark:text-sky-300" aria-hidden>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={cx('h-16 w-full overflow-visible text-marino dark:text-sky-300', primera && 'anim-trazar')} aria-hidden>
         <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
     </Link>
@@ -387,9 +372,10 @@ const Marca = ({ n }: { n: number }) => <span className={cx('h-2.5 w-2.5 rounded
 function Reparto({ partes: valores }: { partes: number[] }) {
   const pos = valores.map((v) => Math.max(0, v))
   const total = pos.reduce((a, b) => a + b, 0)
+  const primera = usePrimeraVez('reparto')
   if (total <= 0) return null
   return (
-    <div className="mx-4 mb-2 mt-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+    <div className={cx('mx-4 mb-2 mt-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full', primera && 'anim-crecer')} aria-hidden>
       {pos.map((v, i) => v > 0 && <div key={i} className={TONOS[i]} style={{ flexGrow: v }} />)}
     </div>
   )

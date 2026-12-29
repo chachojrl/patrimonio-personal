@@ -1,4 +1,5 @@
 // Futuro: cuánto podrías tener si sigues así, y cuándo podrías vivir de tus ahorros.
+import { Segmentos } from '../components/movimiento'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../data/store'
@@ -139,8 +140,6 @@ export function FuturoPage() {
   const llega90 = llegadaPercentil(sim, 0.9)
   const fechaEn = (t: number) => normal[t].fecha
 
-  const segmento = (activo: boolean) => cx('rounded-md px-1 py-1 text-[13px] font-medium', activo ? 'bg-white text-slate-900 shadow-sm dark:bg-[#636366] dark:text-white' : 'text-slate-700 dark:text-slate-300')
-
   return (
     <div className="space-y-6">
       <div>
@@ -151,13 +150,7 @@ export function FuturoPage() {
       </div>
 
       <Card titulo="Tu patrimonio">
-        <div className="mb-3 grid grid-cols-4 gap-0.5 rounded-lg bg-[#dfe4eb] p-0.5 dark:bg-white/10" role="tablist" aria-label="Plazo">
-          {PLAZOS.map((a) => (
-            <button key={a} type="button" role="tab" aria-selected={a === anios} onClick={() => setAnios(a)} className={segmento(a === anios)}>
-              {a} años
-            </button>
-          ))}
-        </div>
+        <Segmentos className="mb-3" etiqueta="Plazo" opciones={PLAZOS} valor={anios} onCambio={setAnios} texto={(a) => `${a} años`} claseOpcion="min-h-8 px-1 py-1 text-[13px] font-medium" />
         <p className="text-[15px]">
           En {anios} años ({mesLargo(fin.fecha)}{edadFin !== null ? `, con ${edadFin} años` : ''}) tendrías unos{' '}
           <strong className="text-[22px] font-bold tracking-tight"><Dinero c={valor(fin)} dash={false} /></strong>
@@ -173,10 +166,7 @@ export function FuturoPage() {
           {deHoy ? ` (${eur(fin.total - imp(fin), { dash: false })} en euros de entonces)` : ''}.
         </p>
 
-        <div className="mt-3 grid max-w-xs grid-cols-2 gap-0.5 rounded-lg bg-[#dfe4eb] p-0.5 dark:bg-white/10" role="tablist" aria-label="Tipo de gráfica">
-          <button type="button" role="tab" aria-selected={modo === 'escenarios'} onClick={() => setModo('escenarios')} className={segmento(modo === 'escenarios')}>Escenarios</button>
-          <button type="button" role="tab" aria-selected={modo === 'desglose'} onClick={() => setModo('desglose')} className={segmento(modo === 'desglose')}>De dónde sale</button>
-        </div>
+        <Segmentos className="mt-3 max-w-xs" etiqueta="Tipo de gráfica" opciones={['escenarios', 'desglose'] as const} valor={modo} onCambio={setModo} texto={(m) => (m === 'escenarios' ? 'Escenarios' : 'De dónde sale')} claseOpcion="min-h-8 px-1 py-1 text-[13px] font-medium" />
         <div className="mt-2"><LineaProyeccion datos={datosGrafica} modo={modo} meta={!compartida && libertad ? libertad.numero : null} /></div>
         <p className="mt-1 text-xs text-slate-500">Toca o pasa por encima de la gráfica para ver cada momento por cuentas y cuánto es tuyo y cuánto rentabilidad.</p>
         <div className="mt-2 space-y-2">

@@ -145,6 +145,8 @@ export function Layout() {
   // Móvil: Inicio, Mes, Apuntar, Resumen y «Más» (el resto, en una hoja que sube desde abajo)
   const enMas = [historial, ajustes, ...extras]
   const masActivo = enMas.some((e) => pathname.startsWith(e.to))
+  // Posición de la marca de la barra inferior (la 2 es el botón +)
+  const pestana = masAbierto || masActivo ? 4 : pathname === '/' ? 0 : pathname.startsWith('/mes') ? 1 : pathname.startsWith('/resumen') || pathname.startsWith('/anio') ? 3 : -1
   const claseTab = (activo: boolean) => cx('flex flex-col items-center gap-0.5 pt-2 text-[11px] font-medium', activo ? 'text-marino dark:text-sky-300' : 'text-slate-500 dark:text-slate-400')
   const claseEnlace = ({ isActive }: { isActive: boolean }) =>
     cx('flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium', isActive ? 'bg-marino text-white dark:bg-sky-800' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800')
@@ -152,7 +154,7 @@ export function Layout() {
   return (
     <div className="min-h-screen pb-[calc(env(safe-area-inset-bottom)+5rem)] md:pb-0 md:pl-56">
       {/* Barra lateral (escritorio) */}
-      <aside className="fixed inset-y-0 left-0 hidden w-56 flex-col border-r border-[var(--borde)] bg-white px-3 py-5 dark:bg-[#1c1c1e] md:flex">
+      <aside className="vt-lateral fixed inset-y-0 left-0 hidden w-56 flex-col border-r border-[var(--borde)] bg-white px-3 py-5 dark:bg-[#1c1c1e] md:flex">
         <div className="mb-6 flex items-center gap-2 px-2">
           <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-8 w-8" />
           <span className="font-semibold text-marino dark:text-sky-300">Presupuesto</span>
@@ -199,7 +201,7 @@ export function Layout() {
       </aside>
 
       {/* Cabecera móvil */}
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--borde)] bg-white/95 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] backdrop-blur dark:bg-black/85 md:hidden">
+      <header className="vt-cabecera sticky top-0 z-20 flex items-center justify-between border-b border-[var(--borde)] bg-white/95 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] backdrop-blur dark:bg-black/85 md:hidden">
         <div className="flex items-center gap-2">
           <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-7 w-7" />
           <span className="font-semibold text-marino dark:text-sky-300">Presupuesto</span>
@@ -228,7 +230,7 @@ export function Layout() {
       )}
 
       <AvisoLogros />
-      <main className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
+      <main className="vt-pagina mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
         <Suspense fallback={<CargandoPantalla />}>
           <Outlet />
         </Suspense>
@@ -236,7 +238,12 @@ export function Layout() {
 
       {/* Navegación inferior (móvil) */}
       {masAbierto && <HojaMas enlaces={enMas} onCerrar={cerrarMas} />}
-      <nav aria-label="Secciones" className="fixed inset-x-0 bottom-0 z-50 grid h-[calc(env(safe-area-inset-bottom)+3.5rem)] grid-cols-5 border-t border-[var(--borde)] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:bg-[#161617]/95 md:hidden">
+      <nav aria-label="Secciones" className="vt-barra fixed inset-x-0 bottom-0 z-50 grid h-[calc(env(safe-area-inset-bottom)+3.5rem)] grid-cols-5 border-t border-[var(--borde)] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:bg-[#161617]/95 md:hidden">
+        {pestana >= 0 && (
+          <span aria-hidden className="deslizar pointer-events-none absolute left-0 top-0 flex w-1/5 justify-center" style={{ transform: `translateX(${pestana * 100}%)` }}>
+            <span className="h-[3px] w-8 rounded-b-full bg-marino dark:bg-sky-300" />
+          </span>
+        )}
         {[inicio, mes].map((e) => (
           <NavLink key={e.txt} to={e.to} end={e.end} onClick={cerrarMas} data-guia={e.guia} className={({ isActive }) => claseTab(isActive && !masAbierto)}>
             <Icono nombre={e.icono} className="h-[26px] w-[26px]" />
@@ -262,7 +269,7 @@ export function Layout() {
       {recorrido && <Recorrido />}
 
       {/* Avisos */}
-      <div className="fixed inset-x-0 bottom-20 z-50 flex flex-col items-center gap-2 px-4 md:bottom-6">
+      <div className="vt-avisos fixed inset-x-0 bottom-20 z-50 flex flex-col items-center gap-2 px-4 md:bottom-6">
         {toasts.map((t) => (
           <div
             key={t.id}

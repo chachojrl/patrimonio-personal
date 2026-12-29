@@ -101,6 +101,9 @@ Debe responder `OK` en todas las tablas: sin sesión no se lee nada y el registr
   **Más** (Historial, Huchas, Futuro, Logros, Lista de la compra, Buscar, Viajes, Te deben, «¿Me lo puedo permitir?»,
   Actividad y Ajustes). Arriba, la lupa abre Buscar y el ojo, el modo discreto.
 - **Ordenador y tablet:** barra lateral con todas las secciones y el botón **Apuntar gasto**.
+- **Movimiento:** las páginas cambian con una transición corta (iOS 18 o posterior; en versiones anteriores, de golpe),
+  las cifras principales cuentan al cambiar y las gráficas se dibujan la primera vez. Se apaga con «Reducir
+  movimiento» en los ajustes del dispositivo. Está en `src/lib/transicion.ts` y `src/components/movimiento.tsx`.
 - **Inicio:** patrimonio con su evolución, el mes en curso, dónde está tu dinero (disponible, cuenta
   remunerada e inversiones), colchón de emergencia, «Te deben» y los meses y resúmenes de cada año.
 

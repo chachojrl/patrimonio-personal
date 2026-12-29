@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../data/store'
 import { Card, cx } from './ui'
+import { Desplegable, usePrimeraVez } from './movimiento'
 import { Icono } from './ios'
 import { BarrasMeses } from './Graficos'
 import { useEur } from '../lib/discreto'
@@ -15,6 +16,7 @@ export function GastosPorConcepto({ anio }: { anio: number }) {
   const eur = useEur()
   const r = useMemo(() => gastosPorConceptoAnio(datos, calc, anio), [datos, calc, anio])
   const [abierto, setAbierto] = useState<string | null>(null)
+  const primera = usePrimeraVez('gastos')
   const [todos, setTodos] = useState(false)
   if (r.conceptos.length === 0) return null
   const max = r.conceptos[0].total
@@ -33,15 +35,15 @@ export function GastosPorConcepto({ anio }: { anio: number }) {
                   <span className="num shrink-0 font-semibold">{eur(x.total, { dash: false })}</span>
                 </span>
                 <span className="mt-1 flex items-center gap-2" aria-hidden>
-                  <span className="h-2 flex-1"><span className="block h-full rounded-r-[4px]" style={{ width: `${Math.max(0.5, (x.total / max) * 100)}%`, background: 'var(--series-1)' }} /></span>
-                  <Icono nombre="siguiente" className={cx('h-4 w-4 shrink-0 text-slate-400 transition-transform', activo && 'rotate-90')} grosor={2.2} />
+                  <span className="h-2 flex-1"><span className={cx('barra-viva block h-full rounded-r-[4px]', primera && 'anim-crecer')} style={{ width: `${Math.max(0.5, (x.total / max) * 100)}%`, background: 'var(--series-1)' }} /></span>
+                  <Icono nombre="siguiente" className={cx('h-4 w-4 shrink-0 text-slate-400 transition-transform duration-300', activo && 'rotate-90')} grosor={2.2} />
                 </span>
                 <span className="mt-1 flex flex-wrap justify-between gap-x-2 text-[13px] text-slate-500 dark:text-slate-400">
                   <span className="num">{eur(x.media, { dash: false })} al mes · {x.parte < 0.01 ? '<1' : Math.round(x.parte * 100)} %</span>
                   <Comparacion x={x} anio={anio} />
                 </span>
               </button>
-              {activo && (
+              <Desplegable abierto={activo}>
                 <div className="px-2 pb-3">
                   <BarrasMeses nombre={x.concepto} datos={x.meses.map((v, i) => ({ mes: MESES_CORTOS[i], valor: v }))} />
                   <table className="sr-only">
@@ -49,7 +51,7 @@ export function GastosPorConcepto({ anio }: { anio: number }) {
                     <tbody>{x.meses.map((v, i) => v !== null && <tr key={i}><th scope="row">{MESES[i]}</th><td>{eur(v, { dash: false })}</td></tr>)}</tbody>
                   </table>
                 </div>
-              )}
+              </Desplegable>
             </li>
           )
         })}

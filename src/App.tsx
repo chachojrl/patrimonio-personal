@@ -1,4 +1,4 @@
-import { lazy, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase, urlDeLaApp, vieneDeRecuperacion } from './data/supabase'
@@ -8,6 +8,8 @@ import { NoAutorizadoError, type Repo } from './data/repo'
 import { StoreProvider } from './data/store'
 import type { Cuenta, Datos } from './lib/tipos'
 import { CuentasProvider, cuentaGuardada, guardarCuenta, type CuentasCtx } from './data/cuentas'
+import { perezosa, precargar } from './lib/perezosa'
+import { useLocationSuave } from './lib/transicion'
 import { Layout } from './components/Layout'
 import { Boton, Spinner } from './components/ui'
 import { Bloqueo } from './components/Bloqueo'
@@ -16,22 +18,22 @@ import { InicioPage } from './pages/InicioPage'
 import { MesPage } from './pages/MesPage'
 // Inicio y Mes van en el paquete principal (son lo que más se abre). El resto, y con ellas las
 // gráficas, se descarga la primera vez que se visitan: así la app arranca antes en el móvil.
-const HuchasPage = lazy(() => import('./pages/HuchasPage').then((m) => ({ default: m.HuchasPage })))
-const HuchaPage = lazy(() => import('./pages/HuchasPage').then((m) => ({ default: m.HuchaPage })))
-const FuturoPage = lazy(() => import('./pages/FuturoPage').then((m) => ({ default: m.FuturoPage })))
-const LogrosPage = lazy(() => import('./pages/LogrosPage').then((m) => ({ default: m.LogrosPage })))
-const HistorialPage = lazy(() => import('./pages/HistorialPage').then((m) => ({ default: m.HistorialPage })))
-const ResumenPage = lazy(() => import('./pages/ResumenPage').then((m) => ({ default: m.ResumenPage })))
-const AjustesPage = lazy(() => import('./pages/AjustesPage').then((m) => ({ default: m.AjustesPage })))
-const BuscarPage = lazy(() => import('./pages/BuscarPage').then((m) => ({ default: m.BuscarPage })))
-const TeDebenPage = lazy(() => import('./pages/TeDebenPage').then((m) => ({ default: m.TeDebenPage })))
-const ActividadPage = lazy(() => import('./pages/ActividadPage').then((m) => ({ default: m.ActividadPage })))
-const CompraPage = lazy(() => import('./pages/CompraPage').then((m) => ({ default: m.CompraPage })))
-const ViajesPage = lazy(() => import('./pages/ViajesPage').then((m) => ({ default: m.ViajesPage })))
-const ViajePage = lazy(() => import('./pages/ViajePage').then((m) => ({ default: m.ViajePage })))
-const PermitirPage = lazy(() => import('./pages/PermitirPage').then((m) => ({ default: m.PermitirPage })))
-const AnioEnCifrasPage = lazy(() => import('./pages/AnioEnCifrasPage').then((m) => ({ default: m.AnioEnCifrasPage })))
-const ApuntarPage = lazy(() => import('./pages/ApuntarPage').then((m) => ({ default: m.ApuntarPage })))
+const HuchasPage = perezosa(() => import('./pages/HuchasPage').then((m) => m.HuchasPage))
+const HuchaPage = perezosa(() => import('./pages/HuchasPage').then((m) => m.HuchaPage))
+const FuturoPage = perezosa(() => import('./pages/FuturoPage').then((m) => m.FuturoPage))
+const LogrosPage = perezosa(() => import('./pages/LogrosPage').then((m) => m.LogrosPage))
+const HistorialPage = perezosa(() => import('./pages/HistorialPage').then((m) => m.HistorialPage))
+const ResumenPage = perezosa(() => import('./pages/ResumenPage').then((m) => m.ResumenPage))
+const AjustesPage = perezosa(() => import('./pages/AjustesPage').then((m) => m.AjustesPage))
+const BuscarPage = perezosa(() => import('./pages/BuscarPage').then((m) => m.BuscarPage))
+const TeDebenPage = perezosa(() => import('./pages/TeDebenPage').then((m) => m.TeDebenPage))
+const ActividadPage = perezosa(() => import('./pages/ActividadPage').then((m) => m.ActividadPage))
+const CompraPage = perezosa(() => import('./pages/CompraPage').then((m) => m.CompraPage))
+const ViajesPage = perezosa(() => import('./pages/ViajesPage').then((m) => m.ViajesPage))
+const ViajePage = perezosa(() => import('./pages/ViajePage').then((m) => m.ViajePage))
+const PermitirPage = perezosa(() => import('./pages/PermitirPage').then((m) => m.PermitirPage))
+const AnioEnCifrasPage = perezosa(() => import('./pages/AnioEnCifrasPage').then((m) => m.AnioEnCifrasPage))
+const ApuntarPage = perezosa(() => import('./pages/ApuntarPage').then((m) => m.ApuntarPage))
 
 export default function App() {
   return supabase ? <ConLogin /> : <ConLocal />
@@ -43,34 +45,42 @@ function ConLocal() {
 }
 
 function Rutas() {
+  useEffect(precargar, [])
   return (
     <HashRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<InicioPage />} />
-          <Route path="mes/:ym" element={<MesPage />} />
-          <Route path="historial" element={<HistorialPage />} />
-          <Route path="resumen" element={<ResumenPage />} />
-          <Route path="resumen/:anio" element={<ResumenPage />} />
-          <Route path="buscar" element={<BuscarPage />} />
-          <Route path="te-deben" element={<TeDebenPage />} />
-          <Route path="actividad" element={<ActividadPage />} />
-          <Route path="compra" element={<CompraPage />} />
-          <Route path="viajes" element={<ViajesPage />} />
-          <Route path="viajes/:id" element={<ViajePage />} />
-          <Route path="huchas" element={<HuchasPage />} />
-          <Route path="futuro" element={<FuturoPage />} />
-          <Route path="logros" element={<LogrosPage />} />
-          <Route path="huchas/:id" element={<HuchaPage />} />
-          <Route path="apuntar" element={<ApuntarPage />} />
-          <Route path="permitir" element={<PermitirPage />} />
-          <Route path="anio/:anio" element={<AnioEnCifrasPage />} />
-          <Route path="ajustes" element={<AjustesPage />} />
-          <Route path="ajustes/:seccion" element={<AjustesPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
+      <Paginas />
     </HashRouter>
+  )
+}
+
+function Paginas() {
+  const mostrada = useLocationSuave()
+  return (
+    <Routes location={mostrada}>
+      <Route element={<Layout />}>
+        <Route index element={<InicioPage />} />
+        <Route path="mes/:ym" element={<MesPage />} />
+        <Route path="historial" element={<HistorialPage />} />
+        <Route path="resumen" element={<ResumenPage />} />
+        <Route path="resumen/:anio" element={<ResumenPage />} />
+        <Route path="buscar" element={<BuscarPage />} />
+        <Route path="te-deben" element={<TeDebenPage />} />
+        <Route path="actividad" element={<ActividadPage />} />
+        <Route path="compra" element={<CompraPage />} />
+        <Route path="viajes" element={<ViajesPage />} />
+        <Route path="viajes/:id" element={<ViajePage />} />
+        <Route path="huchas" element={<HuchasPage />} />
+        <Route path="futuro" element={<FuturoPage />} />
+        <Route path="logros" element={<LogrosPage />} />
+        <Route path="huchas/:id" element={<HuchaPage />} />
+        <Route path="apuntar" element={<ApuntarPage />} />
+        <Route path="permitir" element={<PermitirPage />} />
+        <Route path="anio/:anio" element={<AnioEnCifrasPage />} />
+        <Route path="ajustes" element={<AjustesPage />} />
+        <Route path="ajustes/:seccion" element={<AjustesPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   )
 }
 

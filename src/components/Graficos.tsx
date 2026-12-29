@@ -1,3 +1,5 @@
+import { cx } from './ui'
+import { usePrimeraVez } from './movimiento'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatEUR } from '../lib/money'
 import { OCULTO, useDiscreto } from '../lib/discreto'
@@ -96,8 +98,9 @@ export function BarrasMeses({ nombre, datos }: { nombre: string; datos: { mes: s
 /** Línea: Dinero total por mes */
 export function LineaDineroTotal({ datos }: { datos: { mes: string; valor: number }[] }) {
   const f = useFormatos()
+  const primera = usePrimeraVez('dinero-total')
   return (
-    <div className="h-64 w-full">
+    <div className={cx('h-64 w-full', primera && 'trazar-linea')}>
       <ResponsiveContainer>
         <LineChart data={datos} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke="var(--grid)" />

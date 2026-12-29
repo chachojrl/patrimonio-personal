@@ -1,3 +1,4 @@
+import { Desplegable, useContar } from '../components/movimiento'
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useStore } from '../data/store'
@@ -49,6 +50,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
   const exceso = c.gastosTotales - c.ingresosTotales
 
   const [cuadrar, setCuadrar] = useState(false)
+  const saldo = useContar(c.saldoDisponible)
   const pct = Math.round(c.pctGastado * 100)
   return (
     <div className="space-y-6">
@@ -107,12 +109,12 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
           <div className="md:grid md:grid-cols-2 md:items-center md:gap-6">
           <div>
           <h2 id="titulo-saldo" className="text-[15px] text-slate-500 dark:text-slate-400">Saldo disponible</h2>
-          <p className="mt-0.5 text-[34px] font-bold leading-tight tracking-tight"><Dinero c={c.saldoDisponible} dash={false} /></p>
+          <p className="mt-0.5 text-[34px] font-bold leading-tight tracking-tight"><Dinero c={saldo} dash={false} /></p>
           <p className="mt-3 text-[15px]">
             {c.ingresosTotales > 0 ? <>Has gastado el <strong>{pct} %</strong> de lo que ha entrado.</> : 'Todavía no hay ingresos este mes.'}
           </p>
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" role="meter" aria-label="Porcentaje de los ingresos gastado" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-            <div className={cx('h-full rounded-full', pct >= 100 ? 'bg-red-500' : pct >= 90 ? 'bg-amber-500' : 'bg-marino dark:bg-sky-400')} style={{ width: `${Math.min(100, pct)}%` }} />
+            <div className={cx('barra-viva h-full rounded-full', pct >= 100 ? 'bg-red-500' : pct >= 90 ? 'bg-amber-500' : 'bg-marino dark:bg-sky-400')} style={{ width: `${Math.min(100, pct)}%` }} />
           </div>
           </div>
           <div className="mt-4 overflow-hidden md:mt-0 rounded-lg border border-slate-100 dark:border-white/10">
@@ -147,7 +149,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
               type="button"
               aria-expanded={cuadrar}
               onClick={() => setCuadrar(!cuadrar)}
-              className={cx('flex w-full items-center gap-3 tarjeta px-4 py-3 text-left', cuadrar && 'mb-3')}
+              className={cx('mb-3 flex w-full items-center gap-3 tarjeta px-4 py-3 text-left')}
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-[17px] font-semibold">Cuadrar con el banco</span>
@@ -158,7 +160,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
               <Icono nombre="siguiente" className={cx('h-5 w-5 shrink-0 text-slate-400 transition-transform', cuadrar && 'rotate-90')} grosor={2.2} />
             </button>
           </h2>
-          {cuadrar && (<>
+          <Desplegable abierto={cuadrar}>
           <div className="overflow-hidden tarjeta">
             <FilaCampo etiqueta="Saldo real en cuenta">
               <CeldaImporte
@@ -220,7 +222,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
             Si escribes el saldo real, la diferencia con el calculado cuenta como ingreso extra o como gasto no apuntado.
             {!compartida && ' El valor real de las inversiones sustituye a la estimación en este mes y los siguientes. Los intereses que escribas sustituyen a los estimados con la TAE. Si escribes el saldo real de la cuenta remunerada, la diferencia se ajusta sola y los meses siguientes parten de esa cifra.'}
           </p>
-          </>)}
+          </Desplegable>
         </section>
 
       <EstadoMes mes={mes} />
