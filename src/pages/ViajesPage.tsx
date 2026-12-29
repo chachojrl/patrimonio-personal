@@ -17,7 +17,7 @@ export function ViajesPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-[34px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Viajes</h1>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Viajes</h1>
         <p className="text-sm text-slate-500">
           Presupuesto de un viaje, con gastos en cualquier moneda pasados a euros.{compartida && ' Los viajes de esta cuenta los veis los dos.'}
         </p>

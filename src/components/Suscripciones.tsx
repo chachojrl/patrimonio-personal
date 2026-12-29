@@ -70,7 +70,7 @@ function Fila({ s, onNoEs }: { s: Suscripcion; onNoEs: () => void }) {
             Subió en {mesLargo(s.subida.mes)}: {eur(s.subida.de, { dash: false })} → {eur(s.subida.a, { dash: false })}
           </span>
         )}
-        <button type="button" className="ml-auto text-[#007AFF] dark:text-[#0A84FF]" onClick={onNoEs} aria-label={`${s.nombre} no es una suscripción`}>No es una suscripción</button>
+        <button type="button" className="ml-auto text-marino dark:text-sky-300" onClick={onNoEs} aria-label={`${s.nombre} no es una suscripción`}>No es una suscripción</button>
       </div>
     </li>
   )

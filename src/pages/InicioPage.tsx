@@ -95,12 +95,12 @@ export function InicioPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[34px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Inicio</h1>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Inicio</h1>
         <CrearMesBoton />
       </div>
 
       {ofrecerGuia && (
-        <section className="rounded-xl bg-white p-4 dark:bg-[#1c1c1e]" aria-labelledby="titulo-guia">
+        <section className="tarjeta p-4" aria-labelledby="titulo-guia">
           <div className="flex items-start gap-3">
             <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-[#30B0C7] text-white"><Icono nombre="libro" className="h-[18px] w-[18px]" /></span>
             <div className="min-w-0 flex-1">
@@ -118,7 +118,7 @@ export function InicioPage() {
       {sinCerrar.length > 0 && (
         <Link
           to={`/mes/${sinCerrar[0].slice(0, 7)}`}
-          className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 text-[15px] active:bg-slate-100 dark:bg-[#1c1c1e] dark:active:bg-white/10"
+          className="flex items-center gap-3 tarjeta px-4 py-3 text-[15px] active:bg-slate-100 dark:active:bg-white/10"
         >
           <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-[#FF9500] text-white"><Icono nombre="campana" className="h-[18px] w-[18px]" /></span>
           <span className="min-w-0 flex-1">
@@ -130,8 +130,8 @@ export function InicioPage() {
       )}
 
       {anioAviso !== null && anios.includes(anioAviso) && (
-        <Link to={`/anio/${anioAviso}`} className="flex items-center gap-3 rounded-xl bg-marino px-4 py-3 text-white active:opacity-90 dark:bg-sky-800">
-          <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-white/15"><Icono nombre="estrella" className="h-[18px] w-[18px]" /></span>
+        <Link to={`/anio/${anioAviso}`} className="flex items-center gap-3 tarjeta px-4 py-3 active:bg-slate-100 dark:active:bg-white/10">
+          <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-marino/10 text-marino dark:bg-white/10 dark:text-sky-300"><Icono nombre="estrella" className="h-[18px] w-[18px]" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-semibold">Ya está tu {anioAviso} en cifras</span>
             <span className="block text-[13px] opacity-80">Tu año resumido en unas pocas pantallas</span>
@@ -141,7 +141,7 @@ export function InicioPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-        <section className="rounded-xl bg-white p-4 dark:bg-[#1c1c1e]" aria-labelledby="titulo-patrimonio" data-guia="patrimonio">
+        <section className="tarjeta panel-marca p-5" aria-labelledby="titulo-patrimonio" data-guia="patrimonio">
           <h2 id="titulo-patrimonio" className="text-[15px] text-slate-500 dark:text-slate-400">{compartida ? 'Dinero de la cuenta' : 'Patrimonio'}</h2>
           <CifraGrande c={k.dineroTotalActual} />
           {variacion !== null && anterior && (
@@ -166,10 +166,10 @@ export function InicioPage() {
         <div className="space-y-6">
           {ultimo && (
             <section aria-labelledby="titulo-mes">
-              <h2 id="titulo-mes" className="mb-1.5 px-4 text-[13px] text-slate-500 dark:text-slate-400">
+              <h2 id="titulo-mes" className="mb-2 px-0.5 text-[15px] font-semibold text-slate-900 dark:text-white">
                 {nombreLargo(ultimo.mes.fecha)} · {ultimo.mes.estado === 'Abierto' ? 'abierto' : 'cerrado'}
               </h2>
-              <div className="overflow-hidden rounded-xl bg-white dark:bg-[#1c1c1e]">
+              <div className="overflow-hidden tarjeta">
                 <FilaCifra to={`/mes/${ultimo.mes.fecha.slice(0, 7)}`} titulo="Ingresos" c={ultimo.ingresosTotales} />
                 <FilaCifra to={`/mes/${ultimo.mes.fecha.slice(0, 7)}`} titulo="Gastos" c={ultimo.gastosTotales} />
                 <FilaCifra to={`/mes/${ultimo.mes.fecha.slice(0, 7)}`} titulo="Ingresos menos gastos" c={ultimo.neto} fuerte verde />
@@ -179,8 +179,8 @@ export function InicioPage() {
 
           {!compartida && ultimo && (
             <section aria-labelledby="titulo-donde">
-              <h2 id="titulo-donde" className="mb-1.5 px-4 text-[13px] text-slate-500 dark:text-slate-400">Dónde está tu dinero</h2>
-              <div className="overflow-hidden rounded-xl bg-white dark:bg-[#1c1c1e]">
+              <h2 id="titulo-donde" className="mb-2 px-0.5 text-[15px] font-semibold text-slate-900 dark:text-white">Dónde está tu dinero</h2>
+              <div className="overflow-hidden tarjeta">
                 <Reparto partes={[ultimo.saldoDisponible, k.totalCuentaRem, k.totalInversiones]} />
                 <FilaCifra titulo="Disponible" c={ultimo.saldoDisponible} marca={<Marca n={0} />} />
                 <FilaCifra
@@ -203,11 +203,11 @@ export function InicioPage() {
       </div>
 
       {(!compartida || pendientes.length > 0) && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="franja">
           {!compartida && <ColchonCard compacta />}
           {!compartida && <LogrosCard />}
           {pendientes.length > 0 && (
-            <Link to="/te-deben" className="rounded-xl bg-white p-3.5 active:bg-slate-100 dark:bg-[#1c1c1e] dark:active:bg-white/10 sm:p-4">
+            <Link to="/te-deben" className="tarjeta p-3.5 active:bg-slate-100 dark:active:bg-white/10 sm:p-4">
               <div className="text-[13px] text-slate-500 dark:text-slate-400">Te deben</div>
               <div className="mt-0.5 text-[22px] font-bold tracking-tight"><Dinero c={totalDeben} dash={false} /></div>
               <div className="mt-1.5 truncate text-xs text-slate-500 dark:text-slate-400">{listaNombres(personas)}</div>
@@ -232,10 +232,10 @@ export function InicioPage() {
         </Card>
       ) : (
         <section aria-labelledby="titulo-hojas">
-        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-4">
-          <h2 id="titulo-hojas" className="text-[13px] text-slate-500 dark:text-slate-400">Meses y resúmenes</h2>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-0.5">
+          <h2 id="titulo-hojas" className="text-[15px] font-semibold text-slate-900 dark:text-white">Meses y resúmenes</h2>
           {anios.length > 1 && (
-            <div className="flex flex-wrap gap-0.5 rounded-[9px] bg-[#e3e3e8] p-0.5 dark:bg-[#1c1c1e]" role="tablist" aria-label="Año">
+            <div className="flex flex-wrap gap-0.5 rounded-[9px] bg-[#dfe4eb] p-0.5 dark:bg-[#1c1c1e]" role="tablist" aria-label="Año">
               {anios.map((a) => (
                 <button
                   key={a}
@@ -276,7 +276,7 @@ export function InicioPage() {
                   className={cx(
                     'border-b border-slate-100 last:border-0 dark:border-slate-800',
                     f.tipo !== 'Mes' && 'font-semibold',
-                    f.tipo !== 'Mes' && i > 0 && 'border-t-8 border-t-[#f2f2f7] dark:border-t-black',
+                    f.tipo !== 'Mes' && i > 0 && 'border-t-8 border-t-[#eef1f5] dark:border-t-black',
                   )}
                 >
                   <td className={cx('px-4 py-2.5', f.tipo === 'Mes' && 'pl-8')}>
@@ -426,10 +426,10 @@ function HuchasInicio() {
   return (
     <section aria-labelledby="titulo-huchas">
       <div className="mb-1.5 flex items-center justify-between gap-2 px-4">
-        <h2 id="titulo-huchas" className="text-[13px] text-slate-500 dark:text-slate-400">
+        <h2 id="titulo-huchas" className="text-[15px] font-semibold text-slate-900 dark:text-white">
           Huchas · <Dinero c={l.reservado} dash={false} /> reservados, <Dinero c={l.libre} dash={false} /> libres
         </h2>
-        <Link to="/huchas" className="shrink-0 text-[13px] text-[#007AFF] dark:text-[#0A84FF]">Ver todas</Link>
+        <Link to="/huchas" className="shrink-0 text-[13px] text-marino dark:text-sky-300">Ver todas</Link>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {enCurso.slice(0, 4).map((e) => <TarjetaHucha key={e.hucha.id} e={e} compacta />)}

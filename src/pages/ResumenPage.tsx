@@ -32,9 +32,9 @@ export function ResumenPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[34px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Resumen {anio}</h1>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Resumen {anio}</h1>
         {lista.length > 1 && (
-          <div className="flex flex-wrap gap-0.5 rounded-[9px] bg-[#e3e3e8] p-0.5 dark:bg-[#1c1c1e]" role="tablist" aria-label="Año">
+          <div className="flex flex-wrap gap-0.5 rounded-[9px] bg-[#dfe4eb] p-0.5 dark:bg-[#1c1c1e]" role="tablist" aria-label="Año">
             {lista.map((a) => (
               <button
                 key={a}
@@ -54,9 +54,9 @@ export function ResumenPage() {
       {anios.includes(anio) && (
         <Link
           to={`/anio/${anio}`}
-          className="flex items-center gap-3 rounded-xl bg-marino px-4 py-3.5 text-white active:opacity-90 dark:bg-sky-800"
+          className="flex items-center gap-3 tarjeta px-4 py-3.5 active:bg-slate-100 dark:active:bg-white/10"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15"><Icono nombre="estrella" className="h-6 w-6" /></span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-marino/10 text-marino dark:bg-white/10 dark:text-sky-300"><Icono nombre="estrella" className="h-6 w-6" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-[17px] font-semibold">Tu {anio} en cifras</span>
             <span className="block text-[13px] opacity-80">Tu año resumido en unas pocas pantallas, para ver o compartir</span>
@@ -65,7 +65,7 @@ export function ResumenPage() {
         </Link>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="franja">
         <Kpi titulo="Ingresos del año" valor={r.total.ingresos} grande />
         <Kpi titulo="Gastos del año" valor={r.total.gastos} grande />
         <Kpi titulo="Ahorro del año" valor={r.total.neto} grande />
@@ -85,7 +85,7 @@ export function ResumenPage() {
 
       {/* Móvil: lista de meses */}
       <section className="md:hidden" aria-label="Meses del año">
-        <div className="overflow-hidden rounded-xl bg-white dark:bg-[#1c1c1e]">
+        <div className="overflow-hidden tarjeta">
           {r.filas.filter((f) => f.calc).map((f) => {
             const c = f.calc!
             return (

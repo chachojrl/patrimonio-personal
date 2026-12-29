@@ -128,8 +128,8 @@ export function Avatar({ nombre, grande }: { nombre: string; grande?: boolean })
 export function Grupo({ titulo, pie, children, className }: { titulo?: ReactNode; pie?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <div className={cx('mb-8', className)}>
-      {titulo && <h3 className="mb-1.5 px-4 text-[13px] uppercase tracking-wide text-slate-500 dark:text-slate-400">{titulo}</h3>}
-      <div className="overflow-hidden rounded-[10px] bg-white dark:bg-[#1c1c1e]">{children}</div>
+      {titulo && <h3 className="mb-2 px-0.5 text-[15px] font-semibold text-slate-900 dark:text-white">{titulo}</h3>}
+      <div className="overflow-hidden tarjeta">{children}</div>
       {pie && <div className="mt-1.5 px-4 text-[13px] leading-snug text-slate-500 dark:text-slate-400">{pie}</div>}
     </div>
   )
@@ -170,7 +170,7 @@ export function Fila({ icono, color, titulo, sub, valor, to, onClick, accion, de
           <span
             className={cx(
               'block truncate text-[17px] leading-tight',
-              accion === 'azul' && 'text-[#007AFF] dark:text-[#0A84FF]',
+              accion === 'azul' && 'font-medium text-marino-claro dark:text-sky-300',
               accion === 'rojo' && 'text-[#FF3B30] dark:text-[#FF453A]',
               !accion && (activa ? 'font-semibold text-white' : 'text-slate-900 dark:text-slate-100'),
             )}
@@ -184,7 +184,7 @@ export function Fila({ icono, color, titulo, sub, valor, to, onClick, accion, de
         )}
         {derecha}
         {seleccionada && (
-          <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-[#007AFF]" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-marino dark:text-sky-300" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="m5 12.5 4.5 4.5L19 7" />
           </svg>
         )}
@@ -194,7 +194,7 @@ export function Fila({ icono, color, titulo, sub, valor, to, onClick, accion, de
   )
   const clase = cx(
     'ios-fila flex w-full items-stretch text-left transition-colors',
-    activa ? 'bg-[#007AFF] dark:bg-[#0A84FF]' : (to || onClick) && !disabled ? 'active:bg-slate-200/70 hover:bg-slate-50 dark:hover:bg-white/5 dark:active:bg-white/10' : '',
+    activa ? 'bg-marino dark:bg-sky-700' : (to || onClick) && !disabled ? 'active:bg-slate-200/70 hover:bg-slate-50 dark:hover:bg-white/5 dark:active:bg-white/10' : '',
     disabled && 'opacity-50',
   )
   if (to) return <Link to={to} className={clase} aria-current={activa ? 'page' : undefined}>{contenido}</Link>
@@ -250,7 +250,7 @@ export function BotonGrande({ children, onClick, disabled }: { children: ReactNo
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="mb-8 w-full rounded-[12px] bg-[#007AFF] px-4 py-3.5 text-[17px] font-semibold text-white transition active:scale-[0.99] active:bg-[#0062cc] disabled:opacity-50 dark:bg-[#0A84FF]"
+      className="mb-8 w-full rounded-[12px] bg-marino px-4 py-3.5 text-[17px] font-semibold text-white transition active:scale-[0.99] active:opacity-90 disabled:opacity-50 dark:bg-sky-700"
     >
       {children}
     </button>

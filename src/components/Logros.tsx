@@ -51,7 +51,7 @@ export function LogrosCard() {
   const ls = logros(calc, datos)
   const n = ls.filter((l) => l.conseguido).length
   return (
-    <Link to="/logros" className="rounded-xl bg-white p-3.5 active:bg-slate-100 dark:bg-[#1c1c1e] dark:active:bg-white/10 sm:p-4">
+    <Link to="/logros" className="tarjeta p-3.5 active:bg-slate-100 dark:active:bg-white/10 sm:p-4">
       <div className="flex items-center gap-1 text-[13px] text-slate-500 dark:text-slate-400">
         <Icono nombre={r.actual > 0 ? 'fuego' : 'trofeo'} className="h-4 w-4 text-amber-600 dark:text-amber-400" />
         {r.actual > 0 ? 'Racha de ahorro' : 'Logros'}

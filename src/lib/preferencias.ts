@@ -29,7 +29,7 @@ export const PREFERENCIAS_INICIALES: Preferencias = {
 }
 
 export const ACENTOS: { id: Acento; nombre: string; color: string }[] = [
-  { id: 'marino', nombre: 'Marino', color: '#1F3864' },
+  { id: 'marino', nombre: 'Marino', color: '#1b3358' },
   { id: 'verde', nombre: 'Verde', color: '#1D7A45' },
   { id: 'grafito', nombre: 'Grafito', color: '#3A3A3C' },
   { id: 'ciruela', nombre: 'Ciruela', color: '#7A2E5C' },

@@ -40,7 +40,7 @@ export function CompraPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-[34px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Lista de la compra</h1>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Lista de la compra</h1>
         <p className="text-sm text-slate-500">
           {compartida ? 'La veis los dos y se actualiza al momento en los dos móviles.' : 'Solo la ves tú. En la cuenta compartida tenéis una lista común.'}
         </p>

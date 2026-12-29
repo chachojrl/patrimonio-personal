@@ -28,7 +28,7 @@ export function HuchasPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-[34px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Huchas</h1>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Huchas</h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
           Aparta dinero para lo que quieres conseguir. Las huchas reservan parte de lo que ya tienes: no lo mueven, así que tu dinero total no cambia.
           {compartida && ' Las huchas de esta cuenta las veis los dos.'}
@@ -79,7 +79,7 @@ export function HuchasPage() {
 
       {conseguidas.length > 0 && (
         <section>
-          <h2 className="mb-2 px-1 text-[13px] text-slate-500 dark:text-slate-400">Conseguidas</h2>
+          <h2 className="mb-2 px-1 text-[15px] font-semibold text-slate-900 dark:text-white">Conseguidas</h2>
           <div className="grid gap-3 md:grid-cols-2">
             {conseguidas.map((e) => <TarjetaHucha key={e.hucha.id} e={e} />)}
           </div>
@@ -119,11 +119,11 @@ export function HuchaPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <Confeti activo={fiesta} onFin={finFiesta} />
-      <Link to="/huchas" className="inline-flex items-center gap-0.5 text-[17px] text-[#007AFF] dark:text-[#0A84FF]">
+      <Link to="/huchas" className="inline-flex items-center gap-0.5 text-[17px] text-marino dark:text-sky-300">
         <Icono nombre="anterior" className="h-5 w-5" grosor={2.4} />Huchas
       </Link>
 
-      <section className="rounded-xl bg-white p-5 text-center dark:bg-[#1c1c1e]">
+      <section className="tarjeta p-5 text-center">
         <div className="flex justify-center"><IconoHucha valor={h.emoji} tam="l" llena={e.llena} /></div>
         <h1 className="mt-2 text-[26px] font-bold tracking-tight text-slate-900 dark:text-white">{h.nombre}</h1>
         <p className="mt-1 text-[34px] font-bold leading-tight tracking-tight"><Dinero c={e.saldo} dash={false} /></p>
@@ -262,7 +262,7 @@ function MoverDinero({ abierto, tipo, e, onCerrar, onMover }: { abierto: boolean
           <input className="campo num mt-1 text-right" inputMode="decimal" placeholder="0,00" value={importe} onChange={(x) => setImporte(x.target.value)} autoFocus aria-label="Importe" />
         </label>
         {tipo === 'meter' && e.falta > 0 && (
-          <button type="button" className="text-xs text-[#007AFF] underline dark:text-[#0A84FF]" onClick={() => setImporte(formatEUR(Math.min(e.falta, Math.max(0, libreHucha)), { dash: false }).replace(/[^\d,]/g, ''))}>
+          <button type="button" className="text-xs text-marino dark:text-sky-300 underline dark:text-sky-300" onClick={() => setImporte(formatEUR(Math.min(e.falta, Math.max(0, libreHucha)), { dash: false }).replace(/[^\d,]/g, ''))}>
             Lo que falta
           </button>
         )}

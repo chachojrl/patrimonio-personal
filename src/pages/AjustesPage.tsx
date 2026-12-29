@@ -147,8 +147,8 @@ export function AjustesPage() {
 
   const lista = (
     <div>
-      <h1 className="mb-3 px-1 text-[34px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Ajustes</h1>
-      <label className="mb-6 flex h-9 items-center gap-1.5 rounded-[10px] bg-[#e3e3e8] px-2 text-slate-500 dark:bg-[#1c1c1e] dark:text-slate-400">
+      <h1 className="mb-3 px-1 text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Ajustes</h1>
+      <label className="mb-6 flex h-9 items-center gap-1.5 rounded-[10px] bg-[#dfe4eb] px-2 text-slate-500 dark:bg-[#1c1c1e] dark:text-slate-400">
         <Icono nombre="lupa" className="h-[18px] w-[18px] shrink-0" grosor={2.2} />
         <input
           type="search"
@@ -174,7 +174,7 @@ export function AjustesPage() {
           className={cx(
             'ios-fila flex items-center gap-3.5 px-4 py-3 transition-colors',
             // Resaltado solo en pantallas anchas (en el móvil la lista y el detalle no se ven a la vez)
-            enPanel === 'perfil' ? 'lg:bg-[#007AFF] lg:dark:bg-[#0A84FF]' : 'lg:hover:bg-slate-50 lg:dark:hover:bg-white/5',
+            enPanel === 'perfil' ? 'lg:bg-marino lg:dark:bg-sky-700' : 'lg:hover:bg-slate-50 lg:dark:hover:bg-white/5',
             'active:bg-slate-200/70',
           )}
         >
@@ -277,7 +277,7 @@ function Detalle({ id, titulo, children }: { id: Id; titulo: string; children: R
   return (
     <div>
       <div className="relative mb-2 flex h-11 items-center justify-center lg:hidden">
-        <Link to="/ajustes" className="absolute left-0 flex items-center gap-0.5 py-2 pr-3 text-[17px] text-[#007AFF] dark:text-[#0A84FF]">
+        <Link to="/ajustes" className="absolute left-0 flex items-center gap-0.5 py-2 pr-3 text-[17px] text-marino dark:text-sky-300">
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="m15 5-7 7 7 7" />
           </svg>
@@ -296,7 +296,7 @@ function Detalle({ id, titulo, children }: { id: Id; titulo: string; children: R
 /** Cabecera grande de un apartado: icono, título y explicación centrados. */
 function Portada({ icono, color, titulo, texto }: { icono: NombreIcono; color: string; titulo: string; texto: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col items-center rounded-[10px] bg-white px-6 py-6 text-center dark:bg-[#1c1c1e]">
+    <div className="mb-6 flex flex-col items-center tarjeta px-6 py-6 text-center">
       <IconoApp nombre={icono} color={color} grande />
       <h3 className="mt-3 text-[20px] font-bold text-slate-900 dark:text-white">{titulo}</h3>
       <p className="mt-1 max-w-sm text-[15px] leading-snug text-slate-500 dark:text-slate-400">{texto}</p>
@@ -391,7 +391,7 @@ function GuiaDetalle() {
         texto="Todo lo que puedes hacer, explicado paso a paso. Toca una ficha para leerla o busca lo que necesites."
       />
       <BotonGrande onClick={empezarRecorrido}>Hacer el recorrido guiado</BotonGrande>
-      <label className="mb-2 flex h-9 items-center gap-1.5 rounded-[10px] bg-[#e3e3e8] px-2 text-slate-500 dark:bg-[#1c1c1e] dark:text-slate-400">
+      <label className="mb-2 flex h-9 items-center gap-1.5 rounded-[10px] bg-[#dfe4eb] px-2 text-slate-500 dark:bg-[#1c1c1e] dark:text-slate-400">
         <Icono nombre="lupa" className="h-[18px] w-[18px] shrink-0" grosor={2.2} />
         <input
           type="search"
@@ -405,7 +405,7 @@ function GuiaDetalle() {
       </label>
       {!q && (
         <div className="mb-4 flex justify-end px-1">
-          <button type="button" className="text-[15px] text-[#007AFF] dark:text-[#0A84FF]" onClick={() => setAbiertas(todasAbiertas ? new Set() : new Set(todas))}>
+          <button type="button" className="text-[15px] text-marino dark:text-sky-300" onClick={() => setAbiertas(todasAbiertas ? new Set() : new Set(todas))}>
             {todasAbiertas ? 'Cerrar todas' : 'Abrir todas'}
           </button>
         </div>
@@ -454,7 +454,7 @@ function GuiaDetalle() {
                       </p>
                     )}
                     {f.ir && (
-                      <Link to={f.ir.to} className="inline-flex min-h-9 items-center gap-1 text-[15px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
+                      <Link to={f.ir.to} className="inline-flex min-h-9 items-center gap-1 text-[15px] font-medium text-marino dark:text-sky-300">
                         {f.ir.texto}
                         <Icono nombre="siguiente" className="h-4 w-4" grosor={2.4} />
                       </Link>
@@ -520,7 +520,7 @@ function InformeDetalle() {
 }
 
 // ---------------- Exportar ----------------
-const IconoDescarga = () => <Icono nombre="descargar" className="h-5 w-5 text-[#007AFF] dark:text-[#0A84FF]" />
+const IconoDescarga = () => <Icono nombre="descargar" className="h-5 w-5 text-marino dark:text-sky-300" />
 
 function ExportarDetalle() {
   const { datos, avisar } = useStore()
@@ -634,7 +634,7 @@ function PartidaDetalle() {
           ) : (
             <select
               aria-label="Mes de inicio"
-              className={cx(claseCampoIos, 'w-auto cursor-pointer text-[#007AFF]! dark:text-[#0A84FF]!')}
+              className={cx(claseCampoIos, 'w-auto cursor-pointer text-marino! dark:text-sky-300!')}
               value={cfg.mes_inicio}
               onChange={(e) => actualizarConfig({ mes_inicio: e.target.value })}
             >
@@ -749,7 +749,7 @@ function InteresesDetalle() {
               <span className="text-[17px] text-slate-900 dark:text-slate-100">Desde</span>
               <select
                 aria-label="Desde el mes"
-                className={cx(claseCampoIos, 'min-w-0 flex-1 cursor-pointer appearance-none text-left! text-[#007AFF]! dark:text-[#0A84FF]!')}
+                className={cx(claseCampoIos, 'min-w-0 flex-1 cursor-pointer appearance-none text-left! text-marino! dark:text-sky-300!')}
                 value={t.desde}
                 onChange={(e) => cambiar(i, { desde: e.target.value })}
               >
@@ -991,7 +991,7 @@ function RecordatoriosDetalle() {
 function MiniPantalla({ modo }: { modo: 'claro' | 'oscuro' }) {
   const claro = modo === 'claro'
   return (
-    <span className={cx('flex flex-1 flex-col gap-1.5 px-2 pt-3', claro ? 'bg-[#f2f2f7]' : 'bg-black')}>
+    <span className={cx('flex flex-1 flex-col gap-1.5 px-2 pt-3', claro ? 'bg-[#eef1f5]' : 'bg-black')}>
       <span className={cx('h-2 w-3/5 rounded-sm', claro ? 'bg-slate-800' : 'bg-slate-200')} />
       <span className={cx('h-7 rounded', claro ? 'bg-white' : 'bg-[#2c2c2e]')} />
       <span className={cx('h-5 rounded', claro ? 'bg-white' : 'bg-[#2c2c2e]')} />
@@ -1001,7 +1001,7 @@ function MiniPantalla({ modo }: { modo: 'claro' | 'oscuro' }) {
 }
 
 const Marcado = ({ si }: { si: boolean }) => (
-  <span className={cx('flex h-[22px] w-[22px] items-center justify-center rounded-full border', si ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]' : 'border-slate-300 dark:border-slate-600')}>
+  <span className={cx('flex h-[22px] w-[22px] items-center justify-center rounded-full border', si ? 'border-marino bg-marino text-white dark:border-sky-700 dark:bg-sky-700' : 'border-slate-300 dark:border-slate-600')}>
     {si && <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m5 12.5 4.5 4.5L19 7" /></svg>}
   </span>
 )
@@ -1019,7 +1019,7 @@ function AparienciaDetalle({ tema, setTema }: { tema: Tema; setTema: (t: Tema) =
         <div className="grid grid-cols-3 gap-2 px-3 py-5">
           {opciones.map(({ t, pantalla }) => (
             <button key={t} type="button" onClick={() => setTema(t)} aria-pressed={tema === t} className="flex flex-col items-center gap-2.5">
-              <span className={cx('flex h-[132px] w-[72px] overflow-hidden rounded-[14px] border', tema === t ? 'border-[#007AFF] ring-2 ring-[#007AFF]/40' : 'border-slate-300 dark:border-slate-600')}>{pantalla}</span>
+              <span className={cx('flex h-[132px] w-[72px] overflow-hidden rounded-[14px] border', tema === t ? 'border-marino ring-2 ring-marino/40 dark:border-sky-400 dark:ring-sky-400/40' : 'border-slate-300 dark:border-slate-600')}>{pantalla}</span>
               <span className="text-[15px] text-slate-900 dark:text-slate-100">{NOMBRE_TEMA[t]}</span>
               <Marcado si={tema === t} />
             </button>

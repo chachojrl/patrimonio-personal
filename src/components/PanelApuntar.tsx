@@ -127,7 +127,7 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
       <button type="button" aria-label="Cerrar" className="anim-fondo absolute inset-0 bg-black/35" onClick={onCerrar} />
       <div
         ref={panel}
-        className="anim-subir relative flex max-h-[94dvh] w-full flex-col overflow-y-auto rounded-t-[14px] bg-[#f2f2f7] dark:bg-[#1c1c1e] md:max-w-md md:rounded-[14px]"
+        className="anim-subir relative flex max-h-[94dvh] w-full flex-col overflow-y-auto rounded-t-[14px] bg-[#eef1f5] dark:bg-[#1c1c1e] md:max-w-md md:rounded-[14px]"
       >
         <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-slate-300 dark:bg-slate-600 md:hidden" aria-hidden />
         <div className="flex items-center justify-between px-4 pb-1 pt-2">
@@ -309,7 +309,7 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
             </div>
 
             {/* Siempre a la vista, aunque la pantalla sea baja */}
-            <div className="sticky bottom-0 bg-[#f2f2f7] px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2.5 dark:bg-[#1c1c1e] md:pb-4">
+            <div className="sticky bottom-0 bg-[#eef1f5] px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2.5 dark:bg-[#1c1c1e] md:pb-4">
               <button
                 type="button"
                 data-apuntar

@@ -56,7 +56,7 @@ export function PermitirPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-1 text-[34px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">¿Me lo puedo permitir?</h1>
+      <h1 className="mb-1 text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">¿Me lo puedo permitir?</h1>
       <p className="mb-6 text-[15px] text-slate-500 dark:text-slate-400">
         Escribe lo que cuesta y te digo cómo quedarían tu colchón y tus ahorros{compartida ? ' en esta cuenta' : ''}.
       </p>
@@ -144,7 +144,7 @@ export function PermitirPage() {
         <p className="px-4 text-[15px] text-slate-500 dark:text-slate-400">Escribe un importe para ver el resultado.</p>
       ) : (
         <>
-          <section className="mb-8 rounded-xl bg-white p-4 dark:bg-[#1c1c1e]" aria-live="polite">
+          <section className="mb-8 tarjeta p-4" aria-live="polite">
             <div className="flex items-start gap-3">
               <span className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white', ASPECTO[s.veredicto].color)}>
                 <Icono nombre={ASPECTO[s.veredicto].icono} className="h-6 w-6" grosor={2.2} />
