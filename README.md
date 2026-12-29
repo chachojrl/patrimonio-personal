@@ -261,6 +261,10 @@ dispositivos).
 - **Apariencia:** tema claro, oscuro o automático; el color de la app (marino, verde, grafito,
   ciruela o teja); céntimos visibles o redondeados; saldos positivos en verde y negativos en rojo.
 - **Recordatorios:** el aviso de Inicio cuando queda un mes pasado sin cerrar.
+- **Importar extractos** (cuenta personal): lee los PDF de Revolut (cuenta y ahorro), Santander, Imagin y
+  Trade Republic en el propio navegador, sin subirlos. Propone el concepto de cada gasto según tus notas
+  anteriores, reconoce lo ya apuntado y los traspasos entre tus cuentas, resta los Bizum que te devuelven y
+  crea los meses que falten. No se guarda nada hasta que lo confirmas. Los meses cerrados no se tocan.
 - **Copias de seguridad:** indica cuándo descargaste la última copia en ese dispositivo.
 - **Exportar:** Excel (.xlsx, una hoja por mes + Índice + Historial + Resumen) o tablas sueltas en CSV.
 - **Reparto por concepto** (cuenta compartida): en los tres puntos de cada gasto, «proporcional» (lo cubren las
@@ -459,6 +463,7 @@ src/lib/permitir.ts        «¿Me lo puedo permitir?»
 src/lib/anioEnCifras.ts    «Tu año en cifras»
 src/lib/preferencias.ts    Preferencias del dispositivo (color, céntimos, recordatorios…)
 src/lib/exportar.ts        Excel / JSON / CSV
+src/lib/extractos/         Importar extractos: leer el PDF, proponer apuntes y aplicarlos
 src/data/                  Guardado: Supabase o modo local, cola con debounce de 500 ms y reintentos
 src/components/            Navegación, panel de Apuntar, recorrido guiado, piezas estilo iOS
 src/pages/                 Inicio, Mes, Historial, Resumen, Ajustes y el resto de pantallas

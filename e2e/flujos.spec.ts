@@ -1,7 +1,7 @@
 import { test, expect, guardado, esMovil } from './datos'
 
 test('todas las pantallas se abren sin errores', async ({ app }) => {
-  for (const ruta of ['/', '/mes/2026-11', '/historial', '/resumen/2026', '/ajustes', '/ajustes/apariencia', '/ajustes/guia', '/ajustes/informe', '/buscar', '/te-deben', '/compra', '/viajes', '/actividad', '/permitir', '/huchas', '/futuro', '/logros']) {
+  for (const ruta of ['/', '/mes/2026-11', '/historial', '/resumen/2026', '/ajustes', '/ajustes/apariencia', '/ajustes/guia', '/ajustes/informe', '/ajustes/extractos', '/buscar', '/te-deben', '/compra', '/viajes', '/actividad', '/permitir', '/huchas', '/futuro', '/logros']) {
     await app.goto(`/#${ruta}`)
     // Que la pantalla tenga contenido (y, gracias al fixture, que no haya errores de JavaScript)
     await expect(app.locator('main h1, main h2, main input[aria-label="Título del mes"]').filter({ visible: true }).first()).toBeVisible()

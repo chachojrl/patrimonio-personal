@@ -234,6 +234,7 @@ export function StoreProvider({ repo, inicial, children }: { repo: Repo; inicial
 
   const aplicar = useCallback<StoreCtx['aplicar']>(
     (nuevos, ops, monthId) => {
+      if (nuevos.incomes !== datosRef.current.incomes) ingresosCambiados.current = true
       const d = tocar(nuevos, monthId)
       datosRef.current = d
       setDatos(d)
