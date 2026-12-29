@@ -14,6 +14,8 @@ import { empezarRecorrido } from '../lib/guia'
 import { descargar, exportarCSV, exportarExcel, exportarJSON, importarJSON } from '../lib/exportar'
 import { FormularioContrasena } from '../components/FormularioContrasena'
 import { CuentaCompartidaCard, conQuien } from '../components/CuentaCompartidaCard'
+import { ImportarExtractos } from '../components/ImportarExtractos'
+import { olvidarVistos } from '../lib/extractos/vistos'
 import { AtajosCard } from '../components/AtajosCard'
 import { SelectorPeriodo, guardarNombreLocal, leerNombreLocal, useInformePdf, useSelectorPeriodo } from '../components/InformePdfBoton'
 import { useBloqueo } from '../components/useBloqueo'
@@ -27,7 +29,7 @@ import { GUIA, textoFicha } from '../components/guiaUso'
 import { formatEUR, formatTae, parsePct } from '../lib/money'
 import { interesesEstimados, taeDelMes } from '../lib/calculos'
 
-type Id = 'perfil' | 'guia' | 'informe' | 'exportar' | 'copias' | 'partida' | 'intereses' | 'conceptos' | 'compartida' | 'seguridad' | 'faceid' | 'discreto' | 'apariencia' | 'recordatorios' | 'atajos'
+type Id = 'perfil' | 'guia' | 'informe' | 'extractos' | 'exportar' | 'copias' | 'partida' | 'intereses' | 'conceptos' | 'compartida' | 'seguridad' | 'faceid' | 'discreto' | 'apariencia' | 'recordatorios' | 'atajos'
 
 interface Apartado {
   id: Id
@@ -39,6 +41,7 @@ interface Apartado {
 const APARTADOS: Record<Exclude<Id, 'perfil'>, Apartado> = {
   guia: { id: 'guia', titulo: 'Guía de uso', icono: 'libro', color: COLOR.turquesa },
   informe: { id: 'informe', titulo: 'Informe PDF', icono: 'documento', color: COLOR.naranja },
+  extractos: { id: 'extractos', titulo: 'Importar extractos', icono: 'banco', color: COLOR.turquesa },
   exportar: { id: 'exportar', titulo: 'Exportar', icono: 'grafica', color: COLOR.verde },
   copias: { id: 'copias', titulo: 'Copias de seguridad', icono: 'archivo', color: COLOR.azul },
   partida: { id: 'partida', titulo: 'Punto de partida', icono: 'bandera', color: COLOR.amarillo },
@@ -57,6 +60,7 @@ const APARTADOS: Record<Exclude<Id, 'perfil'>, Apartado> = {
 const CLAVES: Record<Exclude<Id, 'perfil'>, string> = {
   guia: 'ayuda tutorial como funciona recorrido aprender empezar manual instrucciones preguntas',
   informe: 'pdf patrimonio imprimir',
+  extractos: 'banco pdf movimientos categorizar revolut santander imagin trade republic bizum importar',
   exportar: 'excel xlsx csv numbers descargar tablas',
   copias: 'copia seguridad backup json restaurar icloud',
   partida: 'saldos iniciales inicio primer mes inversiones cuenta remunerada',
@@ -102,7 +106,7 @@ export function AjustesPage() {
   const nombre = compartida ? activa?.nombre ?? '' : (yo ? nombreMiembro(yo) : '') || leerNombreLocal()
 
   const disponibles: Id[] = [
-    'perfil', 'guia', 'informe', 'exportar', 'copias', 'partida', ...(compartida ? [] : (['intereses'] as Id[])), 'conceptos',
+    'perfil', 'guia', 'informe', ...(compartida ? [] : (['extractos'] as Id[])), 'exportar', 'copias', 'partida', ...(compartida ? [] : (['intereses'] as Id[])), 'conceptos',
     ...(supabase ? (['compartida', 'seguridad'] as Id[]) : []),
     'faceid', 'discreto', 'apariencia', 'recordatorios', 'atajos',
   ]
@@ -191,7 +195,7 @@ export function AjustesPage() {
         </Link>
       </Grupo>
       <Grupo>{fila('guia')}</Grupo>
-      <Grupo>{fila('informe')}{fila('exportar')}{fila('copias')}</Grupo>
+      <Grupo>{fila('extractos')}{fila('informe')}{fila('exportar')}{fila('copias')}</Grupo>
       <Grupo>{fila('partida')}{fila('intereses')}{fila('conceptos')}{fila('compartida')}</Grupo>
       <Grupo>{fila('seguridad')}{fila('faceid')}{fila('discreto')}</Grupo>
       <Grupo>{fila('apariencia')}{fila('recordatorios')}{fila('atajos')}</Grupo>
@@ -208,6 +212,7 @@ export function AjustesPage() {
       {enPanel === 'perfil' && <PerfilDetalle email={email} />}
       {enPanel === 'guia' && <GuiaDetalle />}
       {enPanel === 'informe' && <InformeDetalle />}
+      {enPanel === 'extractos' && <><Portada icono="banco" color={COLOR.turquesa} titulo="Importar extractos" texto="Elige los PDF de tus bancos y la app propone dónde va cada movimiento. Se leen en este dispositivo: no se suben a ningún sitio." /><ImportarExtractos /></>}
       {enPanel === 'exportar' && <ExportarDetalle />}
       {enPanel === 'copias' && <CopiasDetalle />}
       {enPanel === 'partida' && <PartidaDetalle />}
@@ -546,6 +551,7 @@ function CopiasDetalle() {
     setOcupado(true)
     try {
       await reemplazarTodo(pendiente.datos)
+      olvidarVistos()
       avisar({ texto: 'Datos cargados correctamente.' })
       setPendiente(null)
     } catch (e) {

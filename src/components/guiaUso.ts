@@ -989,6 +989,33 @@ export const GUIA: GrupoGuia[] = [
         ir: { texto: 'Ir a Exportar', to: '/ajustes/exportar' },
       },
       {
+        titulo: 'Importar extractos del banco',
+        icono: 'banco',
+        color: COLOR.turquesa,
+        resumen: 'Mete los PDF de tus bancos y la app apunta los movimientos.',
+        secciones: [
+          {
+            pasos: [
+              'Descarga los PDF de Revolut (cuenta y ahorro), Santander, Imagin y Trade Republic, y elígelos todos juntos en Ajustes → Importar extractos.',
+              'La app propone un concepto para cada gasto según cómo apuntaste antes ese comercio. Los que no conoce salen arriba para que elijas.',
+              'Los Bizum recibidos se restan del gasto que parece corresponder. Compruébalos: puedes elegir otro gasto o dejarlos como ingreso.',
+              'Lo que ya tenías apuntado y los traspasos entre tus cuentas no se repiten.',
+              'Pulsa «Guardar». Si falta algún mes, se crea. Los meses cerrados no se tocan.',
+            ],
+          },
+          {
+            titulo: 'Ten en cuenta',
+            pasos: [
+              'Los PDF se leen en tu dispositivo y no se suben a ningún sitio.',
+              'Si los saldos de un extracto no cuadran (por ejemplo, porque lo filtraste), la app no lo usa y te avisa.',
+              'El valor de tus inversiones se sigue escribiendo a mano en el mes.',
+            ],
+          },
+        ],
+        consejo: 'Carga todos los bancos a la vez: así se reconocen los traspasos entre tus cuentas.',
+        ir: { texto: 'Ir a Importar extractos', to: '/ajustes/extractos' },
+      },
+      {
         titulo: 'Copias de seguridad',
         icono: 'archivo',
         color: COLOR.azul,
