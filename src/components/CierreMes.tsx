@@ -203,7 +203,7 @@ export function CierreMes({
                 </span>
               )}
             </dd>
-            <dt className="text-slate-500">Ahorro</dt><dd className="text-right"><Dinero c={c.ahorroDesdeIngresos} dash={false} /></dd>
+            <dt className="text-slate-500">Has ahorrado</dt><dd className="text-right"><Dinero c={c.neto} dash={false} /></dd>
             {c.pctAhorro !== null && (<><dt className="text-slate-500">% de ahorro</dt><dd className="text-right">{formatPct(c.pctAhorro)}</dd></>)}
             <dt className="font-medium">Saldo que pasa al mes siguiente</dt><dd className="text-right font-semibold"><Dinero c={c.saldoDisponible} dash={false} /></dd>
           </dl>

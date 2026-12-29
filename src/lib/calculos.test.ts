@@ -45,8 +45,13 @@ describe('Tests de aceptación (sección 9)', () => {
   it('% gastado y % ahorro', () => {
     expect(formatPct(oct.pctGastado)).toBe('16,5 %')
     expect(formatPct(nov.pctGastado)).toBe('13,9 %')
-    expect(formatPct(oct.pctAhorro)).toBe('57,8 %')
-    expect(formatPct(nov.pctAhorro)).toBe('65,7 %')
+    expect(formatPct(oct.pctAhorro)).toBe('83,5 %')
+    expect(formatPct(nov.pctAhorro)).toBe('86,1 %')
+  })
+
+  it('el % de ahorro es lo que no se gasta, no lo que se mueve entre cuentas', () => {
+    expect(oct.ahorroDesdeIngresos).toBe(150000)
+    expect(oct.pctAhorro).toBeCloseTo(oct.neto / oct.ingresosTotales)
   })
 
   it('"Calculado" de Noviembre', () => {
@@ -70,7 +75,7 @@ describe('Tests de aceptación (sección 9)', () => {
     expect(eur(r.total.ingresos)).toBe('4.418,70 €')
     expect(eur(r.total.gastos)).toBe('682,42 €')
     expect(eur(r.total.ahorroDesdeIngresos)).toBe('2.699,00 €')
-    expect(formatPct(r.total.pctAhorro)).toBe('61,1 %')
+    expect(formatPct(r.total.pctAhorro)).toBe('84,6 %')
     expect(r.total.saldoDisponible).toBe(70932)
     expect(r.total.dineroTotal).toBe(3080007)
     expect(r.filas[0].calc).toBeNull() // Enero sin datos → vacío, no 0

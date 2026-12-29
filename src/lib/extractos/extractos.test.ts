@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { datosVacios, type Datos } from '../tipos'
 import { anadirGasto, aplicarPlan, planMesNuevo } from '../operaciones'
 import { calcular } from '../calculos'
-import { claveComercio, comercioDe, leerExtracto, type Trozo } from './leer'
+import { claveComercio, comercioDe, leerExtracto, leerInversiones, totalInversiones, type Trozo } from './leer'
 import { aplicarLineas, combinacion, conMeses, escribirNota, leerNota, proponer } from './proponer'
-import { IMAGIN, REVOLUT, SANTANDER, TRADE_REPUBLIC } from './ejemplos'
+import { ACCIONES, IMAGIN, METALES, REVOLUT, SANTANDER, TRADE_REPUBLIC } from './ejemplos'
 
 const TODOS = () => [SANTANDER, REVOLUT, TRADE_REPUBLIC, IMAGIN].map(leerExtracto)
 
@@ -42,7 +42,6 @@ describe('leer extractos', () => {
     const pdf = (s: string): Trozo[][] => [[{ s, x: 50, y: 700, w: 100 }]]
     expect(() => leerExtracto([[]])).toThrow(/no tiene texto/)
     expect(() => leerExtracto(pdf('Factura de la luz'))).toThrow(/No reconozco/)
-    expect(() => leerExtracto(pdf('Extracto en XAU'))).toThrow(/inversiones/)
   })
 
   it('saca el nombre del comercio', () => {
@@ -51,6 +50,20 @@ describe('leer extractos', () => {
     expect(c('Compra Www.amazon* Ab12, Luxembourg, Tarjeta 1111 , Comision 0,00')).toBe('Amazon')
     expect(c('Bizum A Favor De Luis Ficticio Soto Concepto: Cena')).toBe('Bizum a Luis')
     expect(claveComercio('Café Ñandú 24')).toBe('cafe nandu')
+  })
+})
+
+describe('valor de las inversiones', () => {
+  it('suma euros, dólares, metales y otras', () => {
+    const v = [ACCIONES, METALES].map((p) => leerInversiones(p)!)
+    expect(v).toEqual([{ tipo: 'acciones', fecha: '2026-12-28', eur: 200050, usd: 117000 }, { tipo: 'metales', fecha: '2026-12-29', eur: 50000, usd: 0 }])
+    expect(totalInversiones(v, 1.17, 10000)).toBe(200050 + 100000 + 50000 + 10000)
+    expect(totalInversiones(v, null, 0)).toBeNull()
+    // Si se carga dos veces, cuenta el más reciente
+    expect(totalInversiones([...v, { ...v[1], fecha: '2026-11-30', eur: 1 }], 1.17, 0)).toBe(350050)
+  })
+  it('los demás PDF no son de inversiones', () => {
+    for (const p of [SANTANDER, REVOLUT, TRADE_REPUBLIC, IMAGIN]) expect(leerInversiones(p)).toBeNull()
   })
 })
 
@@ -108,6 +121,18 @@ describe('proponer', () => {
     const r = aplicarLineas(conMeses(d, p.mesesNuevos), [{ ...linea(p, 'Bizum de Luis'), importe: 500, destino: `d:a:${a.id}` }])
     expect(r.datos.expense_entries[0]).toMatchObject({ importe: 1000, nota: 'Mercadona · pagaste 15,00 €, te devolvieron 5,00 €' })
     expect(r.editados.map((e) => e.tabla)).toEqual(['expenses', 'expense_entries'])
+  })
+
+  it('junta los Bizum de una misma cena y no los resta de una compra', () => {
+    let d = base()
+    const poner = (concepto: string, importe: number, nota: string) => { d = anadirGasto(d, d.expenses.find((x) => x.concepto === concepto)!.id, importe, '2026-11-20T12:00:00.000Z', nota).datos }
+    poner('Ropa', 9500, 'Tienda')
+    poner('Restaurantes', 6785, 'Cena de tres')
+    const mov = (importe: number, saldo: number, quien: string) => ({ banco: 'santander' as const, fecha: '2026-11-21', texto: `Bizum De ${quien} Ficticio Concepto Sin Concepto`, detalle: '', importe, saldo })
+    const p = proponer(d, [{ banco: 'santander', titular: null, iban: null, cuadra: true, movimientos: [mov(2365, 2365, 'Uno'), mov(2211, 4576, 'Dos')] }])
+    const cena = d.expense_entries.find((a) => a.nota === 'Cena de tres')!
+    expect(p.lineas.map((l) => l.destino)).toEqual([`d:a:${cena.id}`, `d:a:${cena.id}`])
+    expect(aplicarLineas(d, p.lineas).datos.expense_entries.find((a) => a.id === cena.id)!.importe).toBe(2209)
   })
 
   it('reconoce una compra repartida en dos conceptos', () => {

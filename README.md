@@ -166,6 +166,8 @@ Debe responder `OK` en todas las tablas: sin sesión no se lee nada y el registr
 
 ### Ver cómo vas
 
+- **En qué gastas** (en *Resumen*): los conceptos del año de mayor a menor, con la media al mes y la
+  comparación con los mismos meses del año anterior. Al tocar uno, su evolución mes a mes.
 - **Resumen:** el año mes a mes, con la gráfica de dónde está el dinero cada mes (saldo disponible,
   cuenta remunerada e inversiones, con los mismos colores que en Inicio).
 - **Historial:** todos los meses seguidos, con la evolución del dinero total y todas las columnas del Excel.
@@ -264,7 +266,8 @@ dispositivos).
 - **Importar extractos** (cuenta personal): lee los PDF de Revolut (cuenta y ahorro), Santander, Imagin y
   Trade Republic en el propio navegador, sin subirlos. Propone el concepto de cada gasto según tus notas
   anteriores, reconoce lo ya apuntado y los traspasos entre tus cuentas, resta los Bizum que te devuelven y
-  crea los meses que falten. No se guarda nada hasta que lo confirmas. Los meses cerrados no se tocan.
+  crea los meses que falten. Con los PDF de acciones y metales de Revolut calcula el valor de las inversiones
+  (el cambio del dólar lo pones tú). No se guarda nada hasta que lo confirmas. Los meses cerrados no se tocan.
 - **Copias de seguridad:** indica cuándo descargaste la última copia en ese dispositivo.
 - **Exportar:** Excel (.xlsx, una hoja por mes + Índice + Historial + Resumen) o tablas sueltas en CSV.
 - **Reparto por concepto** (cuenta compartida): en los tres puntos de cada gasto, «proporcional» (lo cubren las

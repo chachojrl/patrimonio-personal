@@ -7,6 +7,7 @@ import { MESES, MESES_CORTOS } from '../lib/fechas'
 import { formatPct } from '../lib/money'
 import { Icono } from '../components/ios'
 import { CalendarioGastos } from '../components/CalendarioGastos'
+import { GastosPorConcepto } from '../components/GastosPorConcepto'
 import { Suscripciones } from '../components/Suscripciones'
 
 export function ResumenPage() {
@@ -67,9 +68,11 @@ export function ResumenPage() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi titulo="Ingresos del año" valor={r.total.ingresos} grande />
         <Kpi titulo="Gastos del año" valor={r.total.gastos} grande />
-        <Kpi titulo="Ahorro desde ingresos" valor={r.total.ahorroDesdeIngresos} grande />
-        <Kpi titulo="% de ahorro sobre ingresos" valor={formatPct(r.total.pctAhorro) || '–'} grande />
+        <Kpi titulo="Ahorro del año" valor={r.total.neto} grande />
+        <Kpi titulo="% de ahorro" valor={formatPct(r.total.pctAhorro) || '–'} grande />
       </div>
+
+      <GastosPorConcepto key={anio} anio={anio} />
 
       <Card titulo="Dónde está el dinero cada mes">
         <BarrasDineroAnual datos={grafico} />
@@ -118,7 +121,7 @@ export function ResumenPage() {
                 <th className={th}>Ingresos</th>
                 <th className={th}>Gastos</th>
                 <th className={th}>Neto</th>
-                <th className={th}>Ahorro desde ingresos</th>
+                <th className={th}>Movido a ahorro</th>
                 <th className={th}>% ahorro</th>
                 <th className={th}>Saldo disponible</th>
                 <th className={th}>Dinero total</th>
@@ -155,7 +158,7 @@ export function ResumenPage() {
             </tbody>
           </table>
         </div>
-        <p className="px-4 py-3 text-[13px] text-slate-500 dark:text-slate-400">En la fila Total, saldo disponible y dinero total son los del último mes con datos del año.</p>
+        <p className="px-4 py-3 text-[13px] text-slate-500 dark:text-slate-400">En la fila Total, saldo disponible y dinero total son los del último mes con datos del año. El % de ahorro es lo que no te has gastado de lo que ha entrado; «Movido a ahorro» es lo que has pasado a la cuenta remunerada y a inversiones, aunque ya lo tuvieras.</p>
       </Card>
     </div>
   )

@@ -82,7 +82,7 @@ function Historias({ a, onCerrar }: { a: AnioEnCifras; onCerrar: () => void }) {
           <p className="mt-6 text-[20px] font-medium opacity-80">y gastaste</p>
           <p className="num mt-1 text-[48px] font-black leading-none tracking-tight">{e(a.gastos)}</p>
           {a.pctAhorro !== null && a.ahorro > 0 && (
-            <p className="mt-8 text-[17px] opacity-80">Apartaste {e(a.ahorro)} para ahorro e inversiones: el {Math.round(a.pctAhorro * 100)} % de lo que entró.</p>
+            <p className="mt-8 text-[17px] opacity-80">Ahorraste {e(a.ahorro)}: el {Math.round(a.pctAhorro * 100)} % de lo que entró.</p>
           )}
         </>
       ),

@@ -253,7 +253,8 @@ export const GUIA: GrupoGuia[] = [
               'Cada concepto con su importe. Puedes escribir el total directamente en la casilla, o ir sumando: escribe un importe en «+ € nota» y pulsa Enter (o ✓).',
               'Detrás del importe puedes poner una nota: «12,50 Mercadona». Cada suma queda como un apunte con fecha y hora; el enlace «N apuntes» los enseña y ahí puedes cambiar la nota o deshacer uno.',
               'Si dejas varias casillas «+ € nota» escritas, «Sumar todos» las suma de una vez.',
-              'Vencimiento: la fecha en que se cobra un gasto (por ejemplo, el recibo de la luz). Aparece en el calendario de gastos.',
+              'Vencimiento: la fecha en que se cobra un gasto (por ejemplo, el recibo de la luz). Aparece en el calendario de gastos. En el móvil se pone desde los tres puntos.',
+              'La barra de cada concepto enseña qué parte de los gastos del mes se lleva.',
             ],
           },
           {
@@ -303,7 +304,7 @@ export const GUIA: GrupoGuia[] = [
           {
             titulo: 'Saldo real en cuenta',
             pasos: [
-              'En «Cuadrar con el banco», escribe lo que de verdad tienes en la cuenta de gastos según tu banco.',
+              'Casi al final de la hoja del mes, toca «Cuadrar con el banco» para abrirlo y escribe lo que de verdad tienes en la cuenta de gastos según tu banco.',
               'Si no coincide con el saldo calculado, la diferencia se apunta sola: como ingreso extra si tienes más, o como gasto no apuntado si tienes menos («Ajuste automático»).',
             ],
           },
@@ -469,7 +470,8 @@ export const GUIA: GrupoGuia[] = [
         secciones: [
           {
             pasos: [
-              'Arriba eliges el año. Ves los ingresos, los gastos, el ahorro y el % de ahorro del año.',
+              'Arriba eliges el año. Ves los ingresos, los gastos, el ahorro y el % de ahorro del año: lo que no te has gastado de lo que ha entrado.',
+              '«En qué gastas» ordena tus conceptos de mayor a menor, con la media al mes y la comparación con los mismos meses del año anterior. Toca uno para ver cómo va mes a mes.',
               'La gráfica enseña dónde está tu dinero cada mes: saldo disponible, cuenta remunerada e inversiones (los mismos colores que en Inicio).',
               'Debajo, la tabla de meses (en el móvil, una lista) con las cifras de cada uno; toca un mes para abrirlo.',
               'También están el calendario de gastos, tus suscripciones y el acceso a «Tu año en cifras».',
@@ -1008,7 +1010,7 @@ export const GUIA: GrupoGuia[] = [
             pasos: [
               'Los PDF se leen en tu dispositivo y no se suben a ningún sitio.',
               'Si los saldos de un extracto no cuadran (por ejemplo, porque lo filtraste), la app no lo usa y te avisa.',
-              'El valor de tus inversiones se sigue escribiendo a mano en el mes.',
+              'Con los PDF de acciones y de metales de Revolut, la app suma lo que valen tus inversiones. Tú pones el cambio del dólar y lo que tengas en otros sitios, y eliges el mes.',
             ],
           },
         ],

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useStore } from '../data/store'
-import { BadgeEstado, Boton, Card, CeldaFecha, CeldaImporte, CeldaTexto, Dinero, Info, Modal, cx } from '../components/ui'
+import { BadgeEstado, Boton, Card, CeldaFecha, CeldaImporte, CeldaTexto, CeldaTextoLargo, Dinero, Info, Modal, cx } from '../components/ui'
 import { Fila, FilaCampo, Icono } from '../components/ios'
 import { CrearMesBoton } from '../components/CrearMes'
 import { useEur } from '../lib/discreto'
@@ -48,6 +48,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
   const next = ordenados[idx + 1]
   const exceso = c.gastosTotales - c.ingresosTotales
 
+  const [cuadrar, setCuadrar] = useState(false)
   const pct = Math.round(c.pctGastado * 100)
   return (
     <div className="space-y-6">
@@ -102,8 +103,9 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
       <GastosRaros monthId={mes.id} />
 
       {/* Resumen del mes */}
-      <div className="grid gap-6 md:grid-cols-2 md:items-start">
         <section className="rounded-xl bg-white p-4 dark:bg-[#1c1c1e]" aria-labelledby="titulo-saldo">
+          <div className="md:grid md:grid-cols-2 md:items-center md:gap-6">
+          <div>
           <h2 id="titulo-saldo" className="text-[15px] text-slate-500 dark:text-slate-400">Saldo disponible</h2>
           <p className="mt-0.5 text-[34px] font-bold leading-tight tracking-tight"><Dinero c={c.saldoDisponible} dash={false} /></p>
           <p className="mt-3 text-[15px]">
@@ -112,10 +114,12 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" role="meter" aria-label="Porcentaje de los ingresos gastado" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
             <div className={cx('h-full rounded-full', pct >= 100 ? 'bg-red-500' : pct >= 90 ? 'bg-amber-500' : 'bg-marino dark:bg-sky-400')} style={{ width: `${Math.min(100, pct)}%` }} />
           </div>
-          <div className="mt-4 overflow-hidden rounded-lg border border-slate-100 dark:border-white/10">
+          </div>
+          <div className="mt-4 overflow-hidden md:mt-0 rounded-lg border border-slate-100 dark:border-white/10">
             <FilaResumen titulo="Ingresos" c={c.ingresosTotales} />
             <FilaResumen titulo="Gastos" c={c.gastosTotales} />
             <FilaResumen titulo="Ahorro y traspasos" c={c.ahorroTotal} />
+          </div>
           </div>
           {(c.adelantos > 0 || c.devolucionesAdelantos > 0) && (
             <p className="mt-2 text-[13px] text-slate-500 dark:text-slate-400">
@@ -125,8 +129,36 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
           )}
         </section>
 
+
+      <TablaGastos mes={mes} cerrado={cerrado} />
+
+      <div className="grid gap-6 2xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <TablaIngresos mes={mes} cerrado={cerrado} />
+        <TablaAhorro mes={mes} cerrado={cerrado} />
+      </div>
+
+      {!compartida && <Reparto503020Card monthId={mes.id} cerrado={cerrado} />}
+      {compartida && <RepartoCompartidaCard monthId={mes.id} />}
+      {compartida && <AdelantosCard />}
+
         <section aria-labelledby="titulo-cuadrar" className="min-w-0">
-          <h2 id="titulo-cuadrar" className="mb-1.5 px-4 text-[13px] text-slate-500 dark:text-slate-400">Cuadrar con el banco (opcional)</h2>
+          <h2 id="titulo-cuadrar">
+            <button
+              type="button"
+              aria-expanded={cuadrar}
+              onClick={() => setCuadrar(!cuadrar)}
+              className={cx('flex w-full items-center gap-3 rounded-xl bg-white px-4 py-3 text-left dark:bg-[#1c1c1e]', cuadrar && 'mb-3')}
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-[17px] font-semibold">Cuadrar con el banco</span>
+                <span className="block text-[13px] text-slate-500 dark:text-slate-400">
+                  {c.ajuste !== 0 ? `Ajuste de ${eur(c.ajuste)}` : compartida ? 'Opcional: el saldo real de la cuenta' : 'Opcional: saldos reales, inversiones e intereses'}
+                </span>
+              </span>
+              <Icono nombre="siguiente" className={cx('h-5 w-5 shrink-0 text-slate-400 transition-transform', cuadrar && 'rotate-90')} grosor={2.2} />
+            </button>
+          </h2>
+          {cuadrar && (<>
           <div className="overflow-hidden rounded-xl bg-white dark:bg-[#1c1c1e]">
             <FilaCampo etiqueta="Saldo real en cuenta">
               <CeldaImporte
@@ -188,18 +220,9 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
             Si escribes el saldo real, la diferencia con el calculado cuenta como ingreso extra o como gasto no apuntado.
             {!compartida && ' El valor real de las inversiones sustituye a la estimación en este mes y los siguientes. Los intereses que escribas sustituyen a los estimados con la TAE. Si escribes el saldo real de la cuenta remunerada, la diferencia se ajusta sola y los meses siguientes parten de esa cifra.'}
           </p>
+          </>)}
         </section>
-      </div>
 
-      {!compartida && <Reparto503020Card monthId={mes.id} cerrado={cerrado} />}
-      {compartida && <RepartoCompartidaCard monthId={mes.id} />}
-      {compartida && <AdelantosCard />}
-
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <TablaIngresos mes={mes} cerrado={cerrado} />
-        <TablaAhorro mes={mes} cerrado={cerrado} />
-      </div>
-      <TablaGastos mes={mes} cerrado={cerrado} />
       <EstadoMes mes={mes} />
     </div>
   )
@@ -257,16 +280,16 @@ function TablaIngresos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
     <Card titulo="Ingresos" accion={!cerrado && (
       <BotonAnadir onClick={() => insertar('incomes', { id: uid(), month_id: mes.id, concepto: 'Nuevo ingreso', importe: 0, orden: (filas.at(-1)?.orden ?? -1) + 1 } satisfies Ingreso)}>Añadir</BotonAnadir>
     )}>
-      <div className={cx('grid grid-cols-[1.25rem_minmax(0,1fr)_7.5rem_2rem] sm:grid-cols-[1.25rem_minmax(0,1fr)_9rem_2rem] gap-x-1', claseCabecera)}>
+      <div className={cx('grid grid-cols-[1.25rem_minmax(0,1fr)_6.75rem_2rem] sm:grid-cols-[1.25rem_minmax(0,1fr)_9rem_2rem] gap-x-1', claseCabecera)}>
         <span /><span>Concepto</span><span className="text-right">Importe</span><span />
       </div>
       {filas.map((f, i) => {
         const auto = !!f.aportacion_de
         return (
-          <div key={f.id} ref={ord.refFila(i)} style={ord.estilo(i)} className="grid min-h-11 grid-cols-[1.25rem_minmax(0,1fr)_7.5rem_2rem] sm:grid-cols-[1.25rem_minmax(0,1fr)_9rem_2rem] items-center gap-x-1 border-b border-slate-100 dark:border-white/10">
+          <div key={f.id} ref={ord.refFila(i)} style={ord.estilo(i)} className="grid min-h-11 grid-cols-[1.25rem_minmax(0,1fr)_6.75rem_2rem] sm:grid-cols-[1.25rem_minmax(0,1fr)_9rem_2rem] items-center gap-x-1 border-b border-slate-100 dark:border-white/10">
             {!cerrado ? <Asa {...ord.asa(i)} /> : <span />}
             <div className="min-w-0">
-              <CeldaTexto ariaLabel="Concepto de ingreso" valor={f.concepto} disabled={cerrado || auto} onCambio={(v) => actualizar('incomes', f.id, { concepto: v })} />
+              <CeldaTextoLargo ariaLabel="Concepto de ingreso" valor={f.concepto} disabled={cerrado || auto} onCambio={(v) => actualizar('incomes', f.id, { concepto: v })} />
               {auto && <EtiquetaAuto texto={`${pct ?? '?'} % de sus ingresos del mes, calculado automáticamente. Cambia el porcentaje en Ajustes.`} />}
             </div>
             <CeldaImporte ariaLabel={`Importe ${f.concepto}`} valor={f.importe} disabled={cerrado || auto} autoFocus={focoNomina && i === 0} onCambio={(v) => actualizar('incomes', f.id, { importe: v ?? 0 })} />
@@ -314,6 +337,20 @@ function BarraPresupuesto({ g }: { g: Gasto }) {
         {eur(g.importe, { dash: false })} de {eur(g.presupuesto, { dash: false })}
         {e.exceso > 0 ? ` · te has pasado ${eur(e.exceso)}` : ` · quedan ${eur(g.presupuesto - g.importe, { dash: false })}`}
       </div>
+    </div>
+  )
+}
+
+/** Qué parte de los gastos del mes se lleva este concepto. */
+function BarraPeso({ g, total }: { g: Gasto; total: number }) {
+  if (g.importe <= 0 || total <= 0) return null
+  const parte = Math.min(1, g.importe / total)
+  return (
+    <div className="flex items-center gap-2 px-2 pb-1" title="Parte de los gastos del mes">
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10" aria-hidden>
+        <div className="h-full rounded-full bg-marino dark:bg-sky-400" style={{ width: `${Math.max(1, parte * 100)}%` }} />
+      </div>
+      <span className="num w-9 text-right text-[11px] text-slate-500 dark:text-slate-400">{parte < 0.01 ? '<1' : Math.round(parte * 100)} %</span>
     </div>
   )
 }
@@ -428,11 +465,15 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
             key={g.id}
             ref={ord.refFila(i)}
             style={ord.estilo(i)}
-            className={cx('grid grid-cols-[1.25rem_minmax(0,1fr)_7.5rem_2rem] items-center gap-x-1 border-b border-slate-100 py-1.5 dark:border-white/10 md:min-h-11 md:py-0.5', columnas)}
+            className={cx('grid grid-cols-[1.25rem_minmax(0,1fr)_6.75rem_2rem] items-center gap-x-1 border-b border-slate-100 py-1.5 dark:border-white/10 md:min-h-11 md:py-0.5', columnas)}
           >
-            <div className="row-span-2 self-start pt-1 md:row-span-1 md:self-center md:pt-0">{!cerrado && <Asa {...ord.asa(i)} />}</div>
-            <div className="min-w-0">
-              <CeldaTexto ariaLabel="Concepto de gasto" valor={g.concepto} disabled={bloqueada} onCambio={(v) => actualizar('expenses', g.id, { concepto: v })} />
+            <div className="col-start-1 row-start-1 md:col-auto md:row-auto">{!cerrado && <Asa {...ord.asa(i)} />}</div>
+            {/* Móvil: nombre e importe; debajo apuntes y «+ € nota»; debajo la barra. Escritorio: todo en una fila. */}
+            <div className="contents md:block md:min-w-0">
+              <div className="col-start-2 row-start-1 min-w-0">
+              <CeldaTextoLargo ariaLabel="Concepto de gasto" valor={g.concepto} disabled={bloqueada} onCambio={(v) => actualizar('expenses', g.id, { concepto: v })} />
+              </div>
+              <div className={cx('col-start-2 row-start-2 min-w-0', bloqueada && 'col-span-3')}>
               {auto && <EtiquetaAuto texto="Tu aportación a la cuenta compartida: se recalcula sola al cambiar tus ingresos." />}
               {(g.fijo || apuntes.length > 0 || g.reparto) && (
                 <div className="flex flex-wrap gap-2 px-2">
@@ -454,15 +495,18 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
                   )}
                 </div>
               )}
-              <BarraPresupuesto g={g} />
+              </div>
+              <div className="col-span-3 col-start-2 row-start-4 min-w-0">
+                {g.presupuesto !== null ? <BarraPresupuesto g={g} /> : <BarraPeso g={g} total={total} />}
+              </div>
             </div>
-            <div className="order-4 md:order-none">
+            <div className={cx('col-start-2 row-start-3 md:col-auto md:row-auto md:block', !g.fecha_vencimiento && 'hidden md:[&_input:not(:focus)]:text-slate-400')}>
               <CeldaFecha borrable ariaLabel={`Vencimiento ${g.concepto}`} valor={g.fecha_vencimiento} disabled={bloqueada} onCambio={(v) => actualizar('expenses', g.id, { fecha_vencimiento: v })} />
             </div>
-            <div className="order-2 self-start md:order-none md:self-center">
+            <div className="col-start-3 row-start-1 self-start md:col-auto md:row-auto md:self-center">
               <CeldaImporte ariaLabel={`Importe ${g.concepto}`} valor={g.importe} disabled={bloqueada} onCambio={(v) => actualizar('expenses', g.id, { importe: v ?? 0 })} />
             </div>
-            <div className="order-5 col-span-2 md:order-none md:col-span-1">
+            <div className="col-span-2 col-start-3 row-start-2 min-w-0 md:col-span-1 md:col-start-auto md:row-auto">
               {!bloqueada && (
                 <div className="flex items-center gap-1">
                   <input
@@ -492,12 +536,12 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
               )}
               {errores[g.id] && <div className="px-2 text-[11px] text-red-600">{errores[g.id]}</div>}
             </div>
-            <div className="order-3 self-start justify-self-end md:order-none md:self-center">
+            <div className="col-start-4 row-start-1 self-start justify-self-end md:col-auto md:row-auto md:self-center">
               {!bloqueada && (
                 <button
                   type="button"
                   aria-label={`Opciones de ${g.concepto}`}
-                  title="Fijo, presupuesto y borrar"
+                  title="Fijo, vencimiento, presupuesto y borrar"
                   onClick={() => setOpcionesId(g.id)}
                   className="flex h-9 w-9 items-center justify-center rounded-full text-marino hover:bg-slate-100 dark:text-sky-300 dark:hover:bg-white/10"
                 >
@@ -509,7 +553,7 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
         )
       })}
       <Total etiqueta="Total gastos" valor={total} />
-      {!cerrado && filas.length > 1 && <p className="mt-2 text-[13px] text-slate-500 dark:text-slate-400">Arrastra ⋮⋮ para reordenar. En los tres puntos puedes marcar un gasto como fijo o ponerle un presupuesto.</p>}
+      {!cerrado && filas.length > 1 && <p className="mt-2 text-[13px] text-slate-500 dark:text-slate-400">Arrastra ⋮⋮ para reordenar. En los tres puntos puedes marcar un gasto como fijo o ponerle un vencimiento o un presupuesto.</p>}
 
       <Modal abierto={!!opciones} onCerrar={() => setOpcionesId(null)} titulo={opciones ? `Opciones de «${opciones.concepto}»` : ''} pie={<Boton variante="primario" onClick={() => setOpcionesId(null)}>Listo</Boton>}>
         {opciones && (
@@ -537,6 +581,11 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
                 </select>
               </div>
             )}
+            <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+              <span className="font-medium">Fecha de vencimiento</span>
+              <span className="block text-xs text-slate-500">El día en que se cobra, si lo tiene. Aparece en el calendario de gastos.</span>
+              <CeldaFecha borrable ariaLabel="Fecha de vencimiento" valor={opciones.fecha_vencimiento} onCambio={(v) => actualizar('expenses', opciones.id, { fecha_vencimiento: v })} />
+            </div>
             <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
               <label htmlFor="presupuesto-gasto" className="font-medium">Presupuesto mensual</label>
               <span className="block text-xs text-slate-500">Límite para este concepto. Déjalo vacío para no tener límite. Se mantiene en los meses siguientes.</span>
@@ -605,14 +654,14 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
 // ---------------- Ahorro y traspasos ----------------
 // Cada fila mueve dinero de una cuenta a otra: Desde (origen) → Hacia (tipo).
 const DESDE: { valor: OrigenAhorro; texto: string }[] = [
-  { valor: 'Ingresos mensuales', texto: 'Cuenta de gastos' },
-  { valor: 'Cuenta remunerada', texto: 'Cuenta remunerada' },
+  { valor: 'Ingresos mensuales', texto: 'Gastos' },
+  { valor: 'Cuenta remunerada', texto: 'Remunerada' },
   { valor: 'Inversiones', texto: 'Inversiones' },
 ]
 const HACIA: { valor: TipoAhorro; texto: string }[] = [
   { valor: 'Inversiones', texto: 'Inversiones' },
-  { valor: 'Cuenta remunerada', texto: 'Cuenta remunerada' },
-  { valor: 'Cuenta de gastos', texto: 'Cuenta de gastos' },
+  { valor: 'Cuenta remunerada', texto: 'Remunerada' },
+  { valor: 'Cuenta de gastos', texto: 'Gastos' },
 ]
 const mismaCuenta = (origen: OrigenAhorro, tipo: TipoAhorro) => cuentaOrigen({ origen }) === cuentaDestino({ tipo })
 

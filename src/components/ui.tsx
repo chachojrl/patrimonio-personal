@@ -212,6 +212,25 @@ export function CeldaTexto({ valor, onCambio, disabled, className, ariaLabel, pl
   return <input aria-label={ariaLabel} placeholder={placeholder} disabled={disabled} className={cx('celda', className)} value={valor} onChange={(e) => onCambio(e.target.value)} />
 }
 
+/** Como CeldaTexto, pero si el texto no cabe pasa a otra línea en vez de cortarse. */
+export function CeldaTextoLargo({ valor, onCambio, disabled, ariaLabel }: { valor: string; onCambio: (v: string) => void; disabled?: boolean; ariaLabel?: string }) {
+  return (
+    <div className="celda-crece" data-valor={valor}>
+      <textarea
+        rows={1}
+        aria-label={ariaLabel}
+        disabled={disabled}
+        className="celda"
+        value={valor}
+        onChange={(e) => onCambio(e.target.value.replace(/\n/g, ' '))}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() }
+        }}
+      />
+    </div>
+  )
+}
+
 export function CeldaFecha({ valor, onCambio, disabled, ariaLabel, borrable }: { valor: string | null; onCambio: (v: string | null) => void; disabled?: boolean; ariaLabel?: string; borrable?: boolean }) {
   const input = (
     <input

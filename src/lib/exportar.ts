@@ -138,7 +138,7 @@ export async function exportarExcel(d: Datos) {
   // Resúmenes anuales
   for (const anio of aniosConMeses(c)) {
     const r = resumenAnual(c, anio)
-    const filas: Celda[][] = [[`Resumen ${anio}`], [], ['Mes', 'Ingresos', 'Gastos', 'Neto', 'Ahorro desde ingresos', '% ahorro', 'Saldo disponible', 'Dinero total']]
+    const filas: Celda[][] = [[`Resumen ${anio}`], [], ['Mes', 'Ingresos', 'Gastos', 'Neto', 'Movido a ahorro', '% ahorro', 'Saldo disponible', 'Dinero total']]
     for (const f of r.filas) {
       const m = f.calc
       filas.push(m ? [MESES[f.mes - 1], e(m.ingresosTotales), e(m.gastosTotales), e(m.neto), e(m.ahorroDesdeIngresos), m.pctAhorro, e(m.saldoDisponible), e(m.dineroTotal)] : [MESES[f.mes - 1]])

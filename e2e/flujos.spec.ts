@@ -148,9 +148,11 @@ test('TAE de la cuenta remunerada: se cobra el día 1 del mes siguiente, en el m
   // Octubre cobra lo generado en septiembre
   await app.goto('/#/mes/2026-10')
   if (esMovil(app)) expect(await app.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(app.viewportSize()!.width)
+  await app.getByRole('button', { name: /^Cuadrar con el banco/ }).click()
   await expect(app.getByText('Lo de septiembre al 2,5 % TAE')).toBeVisible()
   // Septiembre aún no cobra nada: genera lo que llega el 1 de octubre
   await app.goto('/#/mes/2026-09')
+  await app.getByRole('button', { name: /^Cuadrar con el banco/ }).click()
   await expect(app.getByText(/^[\d.,]+ € el 1 de octubre$/)).toBeVisible()
 
   // Al cerrar octubre se pueden escribir los intereses que pagó el banco
@@ -162,6 +164,7 @@ test('TAE de la cuenta remunerada: se cobra el día 1 del mes siguiente, en el m
   await dialogo.getByRole('button', { name: 'Cerrar el mes' }).click()
   await expect(app.getByText('Mes cerrado: todo está en solo lectura.')).toBeVisible()
   await expect.poll(async () => (await guardado(app)).months.find((m) => m.fecha === '2026-10-01')!.intereses_cuenta_rem).toBe(1234)
+  await app.getByRole('button', { name: /^Cuadrar con el banco/ }).click()
   await expect(app.getByText('Cobrado: lo de septiembre')).toBeVisible()
 
   // Si el banco paga a final de mes, octubre suma sus propios intereses
@@ -169,6 +172,7 @@ test('TAE de la cuenta remunerada: se cobra el día 1 del mes siguiente, en el m
   await app.getByRole('button', { name: /El último día del mismo mes/ }).click()
   await expect.poll(async () => (await guardado(app)).config.pago_intereses).toBe('mismo-mes')
   await app.goto('/#/mes/2026-09')
+  await app.getByRole('button', { name: /^Cuadrar con el banco/ }).click()
   await expect(app.getByText('Intereses al 2,5 % TAE')).toBeVisible()
 })
 
@@ -380,6 +384,7 @@ test('Guía de uso: buscar, abrir todas y seguir un enlace', async ({ app }) => 
 test('Saldo real de la cuenta remunerada: ajusta lo calculado', async ({ app }) => {
   await app.goto('/#/mes/2026-11')
   const fila = app.locator('section[aria-labelledby="titulo-cuadrar"]')
+  await app.getByRole('button', { name: /^Cuadrar con el banco/ }).click()
   await fila.getByLabel('Saldo real de la cuenta remunerada').fill('5969,15')
   await fila.getByLabel('Saldo real de la cuenta remunerada').press('Tab')
   await expect(fila.getByText('Ajustada −30,85 € con el banco')).toBeVisible()
@@ -432,4 +437,25 @@ test('apuntar un ingreso desde el panel rápido: sumar a la nómina y crear uno 
   await app.getByRole('button', { name: 'Añadir ingreso de 50,00 €' }).click()
   await expect(app.getByText('Añadido el ingreso Bizum de 50,00 €.')).toBeVisible()
   await expect.poll(async () => (await guardado(app)).incomes.find((x) => x.concepto === 'Bizum')).toMatchObject({ month_id: mesId, importe: 5000 })
+})
+
+test('Resumen: en qué gastas, con la evolución de un concepto', async ({ app }) => {
+  await app.goto('/#/resumen/2026')
+  const tarjeta = app.locator('section').filter({ has: app.getByRole('heading', { name: 'En qué gastas' }) })
+  const primero = tarjeta.getByRole('listitem').first().getByRole('button')
+  await expect(tarjeta.getByRole('table')).toHaveCount(0)
+  await primero.click()
+  await expect(primero).toHaveAttribute('aria-expanded', 'true')
+  await expect(tarjeta.getByRole('table')).toHaveCount(1)
+  if (esMovil(app)) expect(await app.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(app.viewportSize()!.width)
+})
+
+test('Mes: el vencimiento se pone desde los tres puntos', async ({ app }) => {
+  await app.goto('/#/mes/2026-11')
+  const concepto = await app.getByLabel('Concepto de gasto').first().inputValue()
+  await app.getByRole('button', { name: `Opciones de ${concepto}`, exact: true }).click()
+  await app.getByRole('dialog').getByLabel('Fecha de vencimiento', { exact: true }).fill('2026-11-20')
+  await app.getByRole('dialog').getByRole('button', { name: 'Listo' }).click()
+  await expect(app.getByLabel(`Vencimiento ${concepto}`, { exact: true })).toBeVisible()
+  await expect(app.getByLabel(`Vencimiento ${concepto}`, { exact: true })).toHaveValue('2026-11-20')
 })

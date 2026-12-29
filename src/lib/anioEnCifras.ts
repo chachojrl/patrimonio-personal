@@ -33,7 +33,7 @@ export function anioEnCifras(d: Datos, c: Calculo, anio: number): AnioEnCifras |
   const fin = meses[meses.length - 1].dineroTotal
   const ingresos = meses.reduce((a, m) => a + m.ingresosTotales, 0)
   const gastos = meses.reduce((a, m) => a + m.gastosTotales, 0)
-  const ahorro = meses.reduce((a, m) => a + m.ahorroDesdeIngresos, 0)
+  const ahorro = ingresos - gastos
   const conMov = meses.filter((m) => m.conMovimientos)
   const mejor = conMov.length ? conMov.reduce((a, b) => (b.neto > a.neto ? b : a)) : null
   const peor = conMov.length ? conMov.reduce((a, b) => (b.gastosTotales > a.gastosTotales ? b : a)) : null
