@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 import { test, expect, guardado } from './datos'
-import { IMAGIN, REVOLUT, SANTANDER, TRADE_REPUBLIC } from '../src/lib/extractos/ejemplos'
+import { ACCIONES, IMAGIN, METALES, REVOLUT, SANTANDER, TRADE_REPUBLIC } from '../src/lib/extractos/ejemplos'
 import type { Trozo } from '../src/lib/extractos/leer'
 
 /** Un PDF de verdad con el texto en esas posiciones. */
@@ -39,4 +39,19 @@ test('importar extractos: un PDF que no es un extracto se explica', async ({ app
   await app.goto('/#/ajustes/extractos')
   await app.getByLabel('Extractos en PDF').setInputFiles([pdf('luz.pdf', [[{ s: 'Factura de la luz', x: 50, y: 700, w: 80 }]])])
   await expect(app.getByText('No reconozco este extracto.', { exact: false })).toBeVisible()
+})
+
+test('importar extractos: valor de las inversiones', async ({ app }) => {
+  await app.goto('/#/ajustes/extractos')
+  await app.getByLabel('Extractos en PDF').setInputFiles([pdf('a.pdf', ACCIONES), pdf('m.pdf', METALES)])
+  const boton = app.getByRole('button', { name: 'Pon el cambio del dólar' })
+  await expect(boton).toBeDisabled()
+  await app.getByLabel('Dólares por euro').fill('1,17')
+  await app.getByLabel('Otras inversiones').fill('100')
+  await app.getByLabel('Mes del valor').selectOption({ label: 'noviembre de 2026' })
+  await app.getByRole('button', { name: 'Guardar 3.600,50 €' }).click()
+  const nov = async () => (await guardado(app)).months.find((m) => m.fecha === '2026-11-01')!.valor_real_inversiones
+  await expect.poll(nov).toBe(360050)
+  await app.getByRole('button', { name: 'Deshacer' }).click()
+  await expect.poll(nov).toBe(null)
 })

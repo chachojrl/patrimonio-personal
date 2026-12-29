@@ -35,7 +35,7 @@ export class ExtractoError extends Error {}
 
 interface Linea { y: number; t: Trozo[]; texto: string }
 
-const MES: Record<string, number> = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, sept: 9, oct: 10, nov: 11, dic: 12 }
+const MES: Record<string, number> = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, sept: 9, oct: 10, nov: 11, dic: 12, jan: 1, apr: 4, aug: 8, dec: 12 }
 
 function lineas(pagina: Trozo[]): Linea[] {
   const r: Linea[] = []
@@ -180,6 +180,65 @@ function titularDe(banco: Banco, pag: Linea[]): string | null {
   return pag.find((l) => l.t[0].x < 45 && l.y < 705 && l.y > 670)?.t[0].s.trim() ?? null
 }
 
+/** Lo que valen tus inversiones según un extracto de Revolut (acciones o metales). */
+export interface ValorInversiones {
+  tipo: 'acciones' | 'metales'
+  fecha: string // día en que se generó
+  eur: Cents
+  usd: Cents
+}
+
+/** "US$6,450.58" o "€10,539.65" (formato inglés del extracto de acciones). */
+function dinero(s: string): { divisa: string; c: Cents } | null {
+  const m = s.trim().match(/^(US\$|€|£|[A-Z]{3}\s?)(\d[\d,]*(?:\.\d{1,2})?)$/)
+  return m ? { divisa: m[1].trim(), c: Math.round(Number(m[2].replace(/,/g, '')) * 100) } : null
+}
+
+/** El valor de las inversiones si el PDF es de acciones o metales de Revolut; null si es otra cosa. */
+export function leerInversiones(paginas: Trozo[][]): ValorInversiones | null {
+  const ls = paginas.flatMap(lineas)
+  const todo = ls.map((l) => l.texto).join('\n')
+  const metales = /Extracto en X(AU|AG|PT|PD)/i.test(todo)
+  if (!metales && !/(USD|EUR|GBP) Portfolio breakdown/i.test(todo)) return null
+  const g = todo.match(/(?:Generated on the|Generado el)\s+(\d{1,2} [a-z]{3,4}\.? \d{4})/i)
+  const fecha = g && fechaTexto(g[1])
+  if (!fecha) throw new ExtractoError('Es un extracto de inversiones, pero no encuentro su fecha.')
+  const r: ValorInversiones = { tipo: metales ? 'metales' : 'acciones', fecha, eur: 0, usd: 0 }
+  const vistas = new Set<string>()
+  for (const l of ls) {
+    if (l.t[0].s.trim() !== 'Total') continue
+    if (metales) {
+      // Producto · Saldo inicial en EUR · Saldo final en EUR · …
+      const v = l.t.map((x) => euros(x.s)).filter((x) => x !== null)
+      if (v.length === 2 && !vistas.has('EUR')) { r.eur = v[1]; vistas.add('EUR') }
+      continue
+    }
+    // El resumen de cada divisa lleva el valor inicial y el final
+    const v = l.t.map((x) => dinero(x.s)).filter((x) => x !== null)
+    if (v.length !== 2 || vistas.has(v[1].divisa)) continue
+    vistas.add(v[1].divisa)
+    if (v[1].divisa === '€') r.eur = v[1].c
+    else if (v[1].divisa === 'US$') r.usd = v[1].c
+    else throw new ExtractoError(`Es un extracto de inversiones con una divisa que no conozco (${v[1].divisa}).`)
+  }
+  if (vistas.size === 0) throw new ExtractoError('Es un extracto de inversiones, pero no encuentro el valor total.')
+  return r
+}
+
+/** Total en euros. `cambio`: dólares por euro (1,17). Se queda con el extracto más reciente de cada tipo; null si falta el cambio. */
+export function totalInversiones(valores: ValorInversiones[], cambio: number | null, otras: Cents): Cents | null {
+  const u = ultimosValores(valores)
+  const usd = u.reduce((a, v) => a + v.usd, 0)
+  if (usd > 0 && !(cambio && cambio > 0)) return null
+  return u.reduce((a, v) => a + v.eur, 0) + (usd > 0 ? Math.round(usd / cambio!) : 0) + otras
+}
+
+export function ultimosValores(valores: ValorInversiones[]): ValorInversiones[] {
+  const m = new Map<string, ValorInversiones>()
+  for (const v of valores) if (!m.has(v.tipo) || m.get(v.tipo)!.fecha < v.fecha) m.set(v.tipo, v)
+  return [...m.values()]
+}
+
 /** Reconoce el banco y saca los movimientos. Lanza ExtractoError con un texto para la persona si no puede. */
 export function leerExtracto(paginas: Trozo[][]): Extracto {
   const pags = paginas.map(lineas)
@@ -189,9 +248,7 @@ export function leerExtracto(paginas: Trozo[][]): Extracto {
   const entidad = iban?.slice(4, 8)
   let banco: Banco
   let filas: Fila[]
-  if (/Extracto en X(AU|AG|PT|PD)|Account Statement[\s\S]*Portfolio|Portfolio breakdown/i.test(cabecera)) {
-    throw new ExtractoError('Es un extracto de inversiones: no hace falta. El valor de tus inversiones se escribe en el mes.')
-  } else if (/Extracto de Ahorros/i.test(cabecera)) [banco, filas] = ['revolut-ahorro', revolutAhorro(pags)]
+  if (/Extracto de Ahorros/i.test(cabecera)) [banco, filas] = ['revolut-ahorro', revolutAhorro(pags)]
   else if (/Revolut/i.test(cabecera) && /Extracto en EUR/i.test(cabecera)) [banco, filas] = ['revolut', revolut(pags)]
   else if (/TRADE REPUBLIC BANK/i.test(cabecera)) [banco, filas] = ['trade-republic', tradeRepublic(pags)]
   else if (/SANTANDER/i.test(cabecera) && (!entidad || entidad === '0049')) [banco, filas] = ['santander', santander(pags)]

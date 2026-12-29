@@ -7,11 +7,12 @@ import { calcular } from '../lib/calculos'
 import { mesLargo } from '../lib/fechas'
 import { mesesOrdenados } from '../lib/operaciones'
 import { normalizar } from '../lib/buscar'
-import { NOMBRE_BANCO, claveComercio, leerExtracto, type Banco, type Extracto } from '../lib/extractos/leer'
+import { NOMBRE_BANCO, claveComercio, leerExtracto, leerInversiones, type Banco, type Extracto, type ValorInversiones } from '../lib/extractos/leer'
 import { aplicarLineas, conMeses, gastosRestables, proponer, saldosBancos, type Linea, type Propuesta } from '../lib/extractos/proponer'
+import { ValorInversionesCard } from './ValorInversionesCard'
 import { anadirVistos, leerVistos, quitarVistos } from '../lib/extractos/vistos'
 
-interface Leido { nombre: string; extracto: Extracto | null; error: string | null }
+interface Leido { nombre: string; extracto: Extracto | null; valor?: ValorInversiones; error: string | null }
 
 const BANCOS: Banco[] = ['revolut', 'revolut-ahorro', 'santander', 'imagin', 'trade-republic']
 const TRASPASOS: [string, string][] = [
@@ -28,6 +29,7 @@ export function ImportarExtractos() {
   const [propuesta, setPropuesta] = useState<Propuesta | null>(null)
   const [ocupado, setOcupado] = useState<string | null>(null)
   const extractos = useMemo(() => leidos.flatMap((l) => (l.extracto ? [l.extracto] : [])), [leidos])
+  const valores = useMemo(() => leidos.flatMap((l) => (l.valor ? [l.valor] : [])), [leidos])
   const lineas = propuesta?.lineas ?? []
 
   async function elegir(archivos: File[]) {
@@ -38,7 +40,13 @@ export function ImportarExtractos() {
       const { textoDePdf } = await import('../lib/extractos/abrirPdf')
       for (const f of archivos) {
         try {
-          const e = leerExtracto(await textoDePdf(f))
+          const paginas = await textoDePdf(f)
+          const valor = leerInversiones(paginas)
+          if (valor) {
+            nuevos.push({ nombre: f.name, extracto: null, valor, error: null })
+            continue
+          }
+          const e = leerExtracto(paginas)
           nuevos.push(e.cuadra
             ? { nombre: f.name, extracto: e, error: null }
             : { nombre: f.name, extracto: null, error: `Es de ${NOMBRE_BANCO[e.banco]}, pero los saldos no cuadran: puede estar filtrado o incompleto. No se usa.` })
@@ -114,7 +122,7 @@ export function ImportarExtractos() {
       aplicar(c.datos, ops)
       anadirVistos(ids)
       setPropuesta(null)
-      setLeidos([])
+      setLeidos((ls) => ls.filter((l) => l.valor)) // el valor de las inversiones se guarda aparte
       const r = c.resumen
       avisar({
         texto: `Guardado: ${r.gastos} gastos, ${r.ingresos} ingresos y ${r.traspasos} traspasos.`,
@@ -178,7 +186,7 @@ export function ImportarExtractos() {
         ref={entrada} type="file" accept="application/pdf,.pdf" multiple className="hidden" aria-label="Extractos en PDF"
         onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ''; void elegir(f) }}
       />
-      <Grupo pie="Revolut (cuenta y ahorro), Santander, Imagin y Trade Republic. Mejor todos juntos: así se reconocen los traspasos entre tus cuentas.">
+      <Grupo pie="Revolut (cuenta, ahorro, acciones y metales), Santander, Imagin y Trade Republic. Mejor todos juntos: así se reconocen los traspasos entre tus cuentas.">
         <Fila titulo={ocupado === 'Leyendo…' ? 'Leyendo…' : leidos.length ? 'Añadir más PDF…' : 'Elegir los PDF…'} accion="azul" disabled={!!ocupado} onClick={() => entrada.current?.click()} />
       </Grupo>
 
@@ -188,15 +196,17 @@ export function ImportarExtractos() {
             const m = l.extracto?.movimientos
             return (
               <FilaLibre key={l.nombre}>
-                <span className="block font-medium text-slate-900 dark:text-white">{l.extracto ? NOMBRE_BANCO[l.extracto.banco] : l.nombre}</span>
+                <span className="block font-medium text-slate-900 dark:text-white">{l.extracto ? NOMBRE_BANCO[l.extracto.banco] : l.valor ? (l.valor.tipo === 'acciones' ? 'Acciones de Revolut' : 'Metales de Revolut') : l.nombre}</span>
                 <span className={cx('block text-[13px]', l.error ? 'text-amber-700 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400')}>
-                  {l.error ?? `${m!.length} movimientos, del ${diaCorto(m![0].fecha)}/${m![0].fecha.slice(0, 4)} al ${diaCorto(m![m!.length - 1].fecha)}/${m![m!.length - 1].fecha.slice(0, 4)}. Los saldos cuadran.`}
+                  {l.error ?? (l.valor ? `Valor a ${diaCorto(l.valor.fecha)}/${l.valor.fecha.slice(0, 4)}. Lo tienes abajo.` : `${m!.length} movimientos, del ${diaCorto(m![0].fecha)}/${m![0].fecha.slice(0, 4)} al ${diaCorto(m![m!.length - 1].fecha)}/${m![m!.length - 1].fecha.slice(0, 4)}. Los saldos cuadran.`)}
                 </span>
               </FilaLibre>
             )
           })}
         </Grupo>
       )}
+
+      {valores.length > 0 && <ValorInversionesCard valores={valores} />}
 
       {propuesta && nuevas.length === 0 && (
         <Grupo><FilaLibre>No hay nada nuevo que apuntar: todo está ya en la app{cerradas.length > 0 ? ' o es de meses cerrados' : ''}.</FilaLibre></Grupo>

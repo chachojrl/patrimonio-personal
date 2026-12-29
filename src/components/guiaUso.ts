@@ -1008,7 +1008,7 @@ export const GUIA: GrupoGuia[] = [
             pasos: [
               'Los PDF se leen en tu dispositivo y no se suben a ningún sitio.',
               'Si los saldos de un extracto no cuadran (por ejemplo, porque lo filtraste), la app no lo usa y te avisa.',
-              'El valor de tus inversiones se sigue escribiendo a mano en el mes.',
+              'Con los PDF de acciones y de metales de Revolut, la app suma lo que valen tus inversiones. Tú pones el cambio del dólar y lo que tengas en otros sitios, y eliges el mes.',
             ],
           },
         ],

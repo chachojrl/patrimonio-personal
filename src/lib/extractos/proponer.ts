@@ -368,22 +368,77 @@ function estados(d: Datos, lineas: Linea[]): string[] {
   return nuevos
 }
 
-export interface GastoRestable { id: string; nombre: string; fecha: string; total: Cents }
+export interface GastoRestable {
+  id: string
+  nombre: string
+  concepto: string
+  fecha: string
+  /** Lo que queda por restar. */
+  total: Cents
+  /** Lo que costó de verdad, antes de devoluciones. */
+  pagado: Cents
+}
 
 /** Gastos de los que se puede restar una devolución: los de esta importación y los ya apuntados en meses abiertos. */
 export function gastosRestables(d: Datos, lineas: Linea[]): GastoRestable[] {
   const abiertos = new Set(d.months.filter((m) => m.estado === 'Abierto').map((m) => m.id))
   const g = new Map(d.expenses.filter((x) => abiertos.has(x.month_id)).map((x) => [x.id, x]))
   return [
-    ...lineas.filter((l) => l.importe < 0 && l.estado === 'nueva' && (l.destino === '' || l.destino.startsWith('c:'))).map((l) => ({ id: `l:${l.id}`, nombre: l.nombre, fecha: l.fecha, total: -l.importe })),
-    ...d.expense_entries.filter((a) => g.has(a.expense_id)).map((a) => ({ id: `a:${a.id}`, nombre: leerNota(a.nota).nombre || g.get(a.expense_id)!.concepto, fecha: a.creado_en.slice(0, 10), total: a.importe })),
+    ...lineas.filter((l) => l.importe < 0 && l.estado === 'nueva' && (l.destino === '' || l.destino.startsWith('c:'))).map((l) => ({ id: `l:${l.id}`, nombre: l.nombre, concepto: l.destino.slice(2), fecha: l.fecha, total: -l.importe, pagado: -l.importe })),
+    ...d.expense_entries.filter((a) => g.has(a.expense_id)).map((a) => {
+      const concepto = g.get(a.expense_id)!.concepto
+      const n = leerNota(a.nota)
+      return { id: `a:${a.id}`, nombre: n.nombre || concepto, concepto, fecha: a.creado_en.slice(0, 10), total: a.importe, pagado: n.pagado ?? a.importe }
+    }),
   ]
+}
+
+/** Compras que casi nunca se pagan a medias: muebles, ropa, recibos… */
+const RARO_COMPARTIR = /compras|ropa|mueble|regalo|suscrip|subscrip|telefono|movil|salud|farmacia|alquiler|hipoteca|vivienda|suministro|electricidad|\bgas\b|seguro|cuota/
+
+/** Lo que sí se comparte aunque los importes no encajen a partes iguales ('' = aún sin concepto). */
+const SE_COMPARTE = /^$|restaurante|comida|cena|\bbar|ocio|viaje|entretenimiento|golf|super/
+
+type Restable = GastoRestable & { queda: Cents }
+
+/**
+ * Varios Bizum que encajan con el mismo gasto repartido a partes parecidas (una cena de tres: dos Bizum
+ * de un tercio cada uno). Se resuelven los grupos más claros primero. Devuelve los que ha colocado.
+ */
+function emparejarGrupos(bizums: Linea[], gastos: Restable[]): Set<string> {
+  const hechos = new Set<string>()
+  for (;;) {
+    let mejor: { g: Restable; ls: Linea[]; p: number } | null = null
+    for (const g of gastos) {
+      if (g.nombre.startsWith('Bizum') || RARO_COMPARTIR.test(normalizar(g.concepto))) continue
+      const cerca = bizums.filter((l) => !hechos.has(l.id) && dia(l.fecha) - dia(g.fecha) >= -1 && dia(l.fecha) - dia(g.fecha) <= 4)
+      for (let partes = 3; partes <= 15 && cerca.length >= 2; partes++) {
+        const parte = g.pagado / partes
+        const desvio = (l: Linea) => Math.abs(l.importe - parte) / parte
+        const ls = cerca.filter((l) => desvio(l) <= 0.25).sort((a, b) => desvio(a) - desvio(b)).slice(0, partes - 1)
+        if (ls.length < 2 || ls.length < (partes - 1) / 2 || ls.reduce((a, l) => a + l.importe, 0) > g.queda) continue
+        // Cuentan lo parecidos que son, los que faltan por pagar y los días que pasan
+        const media = (f: (l: Linea) => number) => ls.reduce((a, l) => a + f(l), 0) / ls.length
+        const p = media(desvio) * 4 + (partes - 1 - ls.length) / partes + media((l) => Math.abs(dia(l.fecha) - dia(g.fecha))) * 0.25 - ls.length * 0.05
+        if (!mejor || p < mejor.p) mejor = { g, ls, p }
+      }
+    }
+    if (!mejor || mejor.p > 1.2) return hechos
+    for (const l of mejor.ls) {
+      l.destino = `d:${mejor.g.id}`
+      mejor.g.queda -= l.importe
+      hechos.add(l.id)
+    }
+  }
 }
 
 /** Propone de qué gasto restar cada Bizum recibido o cada devolución de una compra. */
 function emparejarDevoluciones(d: Datos, lineas: Linea[]) {
   const gastos = gastosRestables(d, lineas).map((g) => ({ ...g, queda: g.total }))
-  for (const l of lineas.filter((x) => x.importe > 0 && x.estado === 'nueva' && x.revisar && x.destino.startsWith('i:'))) {
+  const entradas = lineas.filter((x) => x.importe > 0 && x.estado === 'nueva' && x.revisar && x.destino.startsWith('i:'))
+  const enGrupo = emparejarGrupos(entradas.filter((l) => /bizum/i.test(l.original)), gastos)
+  for (const l of entradas) {
+    if (enGrupo.has(l.id)) continue
     const bizum = /bizum/i.test(l.original)
     const clave = claveComercio(l.nombre)
     let mejor: { g: (typeof gastos)[number]; p: number } | null = null
@@ -397,11 +452,13 @@ function emparejarDevoluciones(d: Datos, lineas: Linea[]) {
         p = (g.queda === l.importe ? 0 : 5) + dd / 60
       } else {
         if (dd < -2 || dd > 8 || g.nombre.startsWith('Bizum')) continue
-        const partes = Math.round(g.total / l.importe)
+        const partes = Math.round(g.pagado / l.importe)
         const igual = g.queda === l.importe
-        const reparto = partes >= 2 && partes <= 12 && Math.abs(g.total / partes - l.importe) <= 50
-        if (!igual && !reparto && !(g.total >= 2 * l.importe && dd >= 0 && dd <= 3)) continue
-        p = (igual ? 0 : reparto ? 1 : 4) + Math.abs(dd) * 0.4 + (dd < 0 ? 1 : 0) - Math.log10(g.total) * 0.5
+        const reparto = partes >= 2 && partes <= 12 && Math.abs(g.pagado / partes - l.importe) <= 50
+        const concepto = normalizar(g.concepto)
+        const aOjo = SE_COMPARTE.test(concepto)
+        if (!igual && (RARO_COMPARTIR.test(concepto) || (!reparto && !(aOjo && g.pagado >= 2 * l.importe && dd >= 0 && dd <= 3)))) continue
+        p = (igual ? 0 : reparto ? 1 : 4) + Math.abs(dd) * 0.4 + (dd < 0 ? 1 : 0) - Math.log10(g.pagado) * 0.5
       }
       if (!mejor || p < mejor.p) mejor = { g, p }
     }

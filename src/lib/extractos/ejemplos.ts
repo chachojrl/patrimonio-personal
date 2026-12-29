@@ -51,3 +51,16 @@ export const IMAGIN: Trozo[][] = [[
   ...fila(612, [50.8, 'Envio de dinero -'], [233.9, '01/12/2026'], [346, '-3.000,00'], [384, '€'], [449, '10,00'], [466, '€']),
   ...fila(583, [50.8, 'NOMINA (TRF)'], [233.9, '01/12/2026'], [346, '3.000,00'], [381, '€'], [449, '3.010,00'], [484, '€']),
 ]]
+
+export const ACCIONES: Trozo[][] = [
+  [
+    ...fila(773, [396, 'Account Statement']), ...fila(760, [448, 'Generated on the 28 Dec 2026']), ...fila(645, [60, 'USD Account summary']),
+    ...fila(588, [60, 'Total'], [178, 'US$0'], [260, 'US$1,170.00']), ...fila(550, [60, 'USD Portfolio breakdown']), ...fila(429, [60, 'Total'], [401, 'US$1,170.00']),
+  ],
+  [...fila(645, [60, 'EUR Account summary']), ...fila(588, [60, 'Total'], [178, '€0'], [265, '€2,000.50']), ...fila(429, [60, 'Total'], [432, '€2,000.50'])],
+]
+
+export const METALES: Trozo[][] = [[
+  ...fila(756, [407, 'Extracto en XAU']), ...fila(743, [464, 'Generado el 29 dic 2026']),
+  ...fila(467, [42.7, 'Total'], [128, '0,00€'], [170, '500,00€'], [213, '0,000000 XAU'], [299, '0,000000 XAU'], [384, '0,100000 XAU'], [503, '0,100000 XAU']),
+]]
