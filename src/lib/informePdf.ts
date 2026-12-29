@@ -311,7 +311,7 @@ export async function generarInformePdf(inf: DatosInforme, d: Datos): Promise<Bl
         ['Cuenta remunerada', eur(k.cuentaRemunerada), { acento: C.violeta }],
         ['Ingresos acumulados', eur(k.ingresos), { acento: C.azul }],
         ['Gastos acumulados', eur(k.gastos), { acento: C.naranja }],
-        ['Ahorro desde ingresos', eur(k.ahorroDesdeIngresos), { acento: C.verde, sub: k.pctAhorro === null ? undefined : `${pct(k.pctAhorro)} de lo ingresado` }],
+        ['Ahorro (ingresos menos gastos)', eur(k.ingresos - k.gastos), { acento: C.verde, sub: k.pctAhorro === null ? undefined : `${pct(k.pctAhorro)} de lo ingresado` }],
       ]
   const porFila = inf.compartida ? 2 : 3
   const gap = 4
@@ -394,7 +394,7 @@ export async function generarInformePdf(inf: DatosInforme, d: Datos): Promise<Bl
     nuevaPagina()
     seccion('Resumen por año')
     tabla({
-      head: [['Año', 'Ingresos', 'Gastos', 'Neto', 'Ahorro', '% ahorro', 'Saldo final', 'Dinero total'].slice(0, inf.compartida ? 7 : 8)],
+      head: [['Año', 'Ingresos', 'Gastos', 'Neto', 'Movido a ahorro', '% ahorro', 'Saldo final', 'Dinero total'].slice(0, inf.compartida ? 7 : 8)],
       body: filas(inf.anios.map((a) => [String(a.anio), eur(a.total.ingresos), eur(a.total.gastos), eur(a.total.neto), eur(a.total.ahorroDesdeIngresos), pct(a.total.pctAhorro), eur(a.total.saldoDisponible), eur(a.total.dineroTotal)].slice(0, inf.compartida ? 7 : 8))),
       derecha: [1, 2, 3, 4, 5, 6, 7],
       negativos: [3, 4, 6],
@@ -408,7 +408,7 @@ export async function generarInformePdf(inf: DatosInforme, d: Datos): Promise<Bl
           negativos: [4, 5],
         }
       : {
-          head: [['Mes', 'Ingresos', 'Gastos', 'Ahorro', '% ahorro', 'Saldo disp.', 'Inversiones', 'Cta. rem.', 'Dinero total']],
+          head: [['Mes', 'Ingresos', 'Gastos', 'Movido', '% ahorro', 'Saldo disp.', 'Inversiones', 'Cta. rem.', 'Dinero total']],
           body: filas(meses.map((m) => [m.nombre, eur(m.ingresosTotales), eur(m.gastosTotales), eur(m.ahorroDesdeIngresos), pct(m.pctAhorro), eur(m.saldoDisponible), eur(m.inversionesAcum), eur(m.cuentaRemAcum), eur(m.dineroTotal)])),
           derecha: [1, 2, 3, 4, 5, 6, 7, 8],
           negativos: [3, 4, 5],

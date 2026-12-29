@@ -97,6 +97,7 @@ export interface MesCalculado {
   dineroTotal: Cents
   // 4.4
   ahorroDesdeIngresos: Cents
+  /** Lo que no te gastas (neto) sobre lo que entra. No cuenta el dinero que ya tenías y cambias de cuenta. */
   pctAhorro: number | null
   conMovimientos: boolean
 }
@@ -215,7 +216,7 @@ export function calcular(d: Datos): Calculo {
       neto: ingresosTotales - gastosTotales,
       inversionesAcum, cuentaRemAcum, ahorroAcumulado, dineroTotal,
       ahorroDesdeIngresos,
-      pctAhorro: ingresosTotales <= 0 ? null : ahorroDesdeIngresos / ingresosTotales,
+      pctAhorro: ingresosTotales <= 0 ? null : (ingresosTotales - gastosTotales) / ingresosTotales,
       conMovimientos: ingresosTotales + gastosTotales !== 0 || aho.some((x) => x.importe !== 0),
     })
     anterior = saldoDisponible
@@ -295,7 +296,7 @@ export function resumenAnual(c: Calculo, anio: number): ResumenAnual {
       gastos,
       neto: ingresos - gastos,
       ahorroDesdeIngresos,
-      pctAhorro: ingresos === 0 ? null : ahorroDesdeIngresos / ingresos,
+      pctAhorro: ingresos <= 0 ? null : (ingresos - gastos) / ingresos,
       saldoDisponible: ultimo ? ultimo.saldoDisponible : null,
       dineroTotal: ultimo ? ultimo.dineroTotal : null,
     },

@@ -75,6 +75,24 @@ export function BarrasDineroAnual({ datos }: { datos: PuntoDinero[] }) {
   )
 }
 
+/** Columnas de un solo dato por mes (un concepto de gasto). */
+export function BarrasMeses({ nombre, datos }: { nombre: string; datos: { mes: string; valor: number | null }[] }) {
+  const f = useFormatos()
+  return (
+    <div className="h-44 w-full">
+      <ResponsiveContainer>
+        <BarChart data={datos} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+          <CartesianGrid vertical={false} stroke="var(--grid)" />
+          <XAxis dataKey="mes" tick={eje} axisLine={false} tickLine={false} interval={0} />
+          <YAxis tickFormatter={f.corto} tick={eje} axisLine={false} tickLine={false} width={48} tickCount={4} />
+          <Tooltip {...estiloTooltip} cursor={{ fill: 'var(--grid)', opacity: 0.4 }} formatter={(v) => [f.largo(v), nombre]} />
+          <Bar dataKey="valor" fill={COL.saldo} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
 /** Línea: Dinero total por mes */
 export function LineaDineroTotal({ datos }: { datos: { mes: string; valor: number }[] }) {
   const f = useFormatos()

@@ -166,6 +166,8 @@ Debe responder `OK` en todas las tablas: sin sesión no se lee nada y el registr
 
 ### Ver cómo vas
 
+- **En qué gastas** (en *Resumen*): los conceptos del año de mayor a menor, con la media al mes y la
+  comparación con los mismos meses del año anterior. Al tocar uno, su evolución mes a mes.
 - **Resumen:** el año mes a mes, con la gráfica de dónde está el dinero cada mes (saldo disponible,
   cuenta remunerada e inversiones, con los mismos colores que en Inicio).
 - **Historial:** todos los meses seguidos, con la evolución del dinero total y todas las columnas del Excel.

@@ -179,7 +179,7 @@ export function datosInforme(
       ingresos,
       gastos,
       ahorroDesdeIngresos,
-      pctAhorro: ingresos > 0 ? ahorroDesdeIngresos / ingresos : null,
+      pctAhorro: ingresos > 0 ? (ingresos - gastos) / ingresos : null,
       variacion: k.dineroTotalActual - k.saldoInicialTotal,
       saldoInicial: k.saldoInicialTotal,
     },
