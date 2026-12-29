@@ -1,5 +1,6 @@
 // Panel rápido para apuntar un gasto o un ingreso desde cualquier pantalla (botón «+» de la barra inferior).
 // Sube desde abajo en el móvil; en pantallas anchas es una ventana centrada.
+import { Segmentos } from './movimiento'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../data/store'
@@ -137,23 +138,7 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
         </div>
 
         {mes && (
-          <div className="mx-4 mb-2 grid grid-cols-2 rounded-lg bg-slate-200/80 p-0.5 dark:bg-white/10" role="tablist" aria-label="Qué apuntas">
-            {(['gasto', 'ingreso'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                role="tab"
-                aria-selected={tipo === t}
-                onClick={() => setTipo(t)}
-                className={cx(
-                  'min-h-8 rounded-md text-[15px] font-semibold transition-colors',
-                  tipo === t ? 'bg-white text-slate-900 shadow-sm dark:bg-[#636366] dark:text-white' : 'text-slate-600 dark:text-slate-300',
-                )}
-              >
-                {t === 'gasto' ? 'Gasto' : 'Ingreso'}
-              </button>
-            ))}
-          </div>
+          <Segmentos className="mx-4 mb-2" etiqueta="Qué apuntas" opciones={['gasto', 'ingreso'] as const} valor={tipo} onCambio={setTipo} texto={(t) => (t === 'gasto' ? 'Gasto' : 'Ingreso')} fondo="bg-slate-200/80 dark:bg-white/10" claseOpcion="min-h-8 text-[15px] font-semibold" />
         )}
         {!mes ? (
           <div className="m-4 rounded-xl bg-white p-4 text-[15px] dark:bg-[#2c2c2e]">
