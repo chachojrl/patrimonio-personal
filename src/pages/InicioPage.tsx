@@ -102,11 +102,11 @@ export function InicioPage() {
       {ofrecerGuia && (
         <section className="tarjeta p-4" aria-labelledby="titulo-guia">
           <div className="flex items-start gap-3">
-            <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-[#30B0C7] text-white"><Icono nombre="libro" className="h-[18px] w-[18px]" /></span>
+            <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-md bg-[#30B0C7] text-white"><Icono nombre="libro" className="h-[18px] w-[18px]" /></span>
             <div className="min-w-0 flex-1">
               <h2 id="titulo-guia" className="text-[15px] font-semibold">¿Es tu primera vez?</h2>
               <p className="text-[13px] text-slate-500 dark:text-slate-400">Te enseño en un minuto dónde está cada cosa. Luego lo tienes en Ajustes › Guía de uso.</p>
-              <div className="mt-2.5 flex gap-2">
+              <div className="mt-2 flex gap-2">
                 <button type="button" onClick={() => { setOfrecerGuia(false); empezarRecorrido() }} className="min-h-9 rounded-full bg-marino px-4 text-[15px] font-semibold text-white dark:bg-sky-700">Enséñame</button>
                 <button type="button" onClick={() => { marcarGuiaVista(); setOfrecerGuia(false) }} className="min-h-9 rounded-full px-3 text-[15px] text-slate-500 dark:text-slate-400">Ahora no</button>
               </div>
@@ -120,7 +120,7 @@ export function InicioPage() {
           to={`/mes/${sinCerrar[0].slice(0, 7)}`}
           className="flex items-center gap-3 tarjeta px-4 py-3 text-[15px] active:bg-slate-100 dark:active:bg-white/10"
         >
-          <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-[#FF9500] text-white"><Icono nombre="campana" className="h-[18px] w-[18px]" /></span>
+          <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-md bg-[#FF9500] text-white"><Icono nombre="campana" className="h-[18px] w-[18px]" /></span>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{sinCerrar.length === 1 ? `${nombreLargo(sinCerrar[0])} sigue abierto` : `${sinCerrar.length} meses pasados siguen abiertos`}</span>
             <span className="block text-[13px] text-slate-500 dark:text-slate-400">Ciérralo cuando tengas todo apuntado. Puedes quitar este aviso en Ajustes.</span>
@@ -131,7 +131,7 @@ export function InicioPage() {
 
       {anioAviso !== null && anios.includes(anioAviso) && (
         <Link to={`/anio/${anioAviso}`} className="flex items-center gap-3 tarjeta px-4 py-3 active:bg-slate-100 dark:active:bg-white/10">
-          <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-marino/10 text-marino dark:bg-white/10 dark:text-sky-300"><Icono nombre="estrella" className="h-[18px] w-[18px]" /></span>
+          <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-md bg-marino/10 text-marino dark:bg-white/10 dark:text-sky-300"><Icono nombre="estrella" className="h-[18px] w-[18px]" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-semibold">Ya está tu {anioAviso} en cifras</span>
             <span className="block text-[13px] opacity-80">Tu año resumido en unas pocas pantallas</span>
@@ -141,7 +141,7 @@ export function InicioPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-        <section className="tarjeta panel-marca p-5" aria-labelledby="titulo-patrimonio" data-guia="patrimonio">
+        <section className="tarjeta panel-marca p-4" aria-labelledby="titulo-patrimonio" data-guia="patrimonio">
           <h2 id="titulo-patrimonio" className="text-[15px] text-slate-500 dark:text-slate-400">{compartida ? 'Dinero de la cuenta' : 'Patrimonio'}</h2>
           <CifraGrande c={k.dineroTotalActual} />
           {variacion !== null && anterior && (
@@ -207,10 +207,10 @@ export function InicioPage() {
           {!compartida && <ColchonCard compacta />}
           {!compartida && <LogrosCard />}
           {pendientes.length > 0 && (
-            <Link to="/te-deben" className="tarjeta p-3.5 active:bg-slate-100 dark:active:bg-white/10 sm:p-4">
+            <Link to="/te-deben" className="tarjeta p-4 active:bg-slate-100 dark:active:bg-white/10 sm:p-4">
               <div className="text-[13px] text-slate-500 dark:text-slate-400">Te deben</div>
               <div className="mt-0.5 text-[22px] font-bold tracking-tight"><Dinero c={totalDeben} dash={false} /></div>
-              <div className="mt-1.5 truncate text-xs text-slate-500 dark:text-slate-400">{listaNombres(personas)}</div>
+              <div className="mt-2 truncate text-xs text-slate-500 dark:text-slate-400">{listaNombres(personas)}</div>
             </Link>
           )}
         </div>
@@ -235,7 +235,7 @@ export function InicioPage() {
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-0.5">
           <h2 id="titulo-hojas" className="text-[15px] font-semibold text-slate-900 dark:text-white">Meses y resúmenes</h2>
           {anios.length > 1 && (
-            <div className="flex flex-wrap gap-0.5 rounded-[9px] bg-[#dfe4eb] p-0.5 dark:bg-[#1c1c1e]" role="tablist" aria-label="Año">
+            <div className="flex flex-wrap gap-0.5 rounded-lg bg-[#dfe4eb] p-0.5 dark:bg-[#1c1c1e]" role="tablist" aria-label="Año">
               {anios.map((a) => (
                 <button
                   key={a}
@@ -244,7 +244,7 @@ export function InicioPage() {
                   aria-selected={a === anioVisible}
                   onClick={() => elegirAnio(a)}
                   className={cx(
-                    'rounded-[7px] px-3 py-1 text-[13px] font-medium transition-colors',
+                    'rounded-md px-3 py-1 text-[13px] font-medium transition-colors',
                     a === anioVisible
                       ? 'bg-white text-slate-900 shadow-sm dark:bg-[#636366] dark:text-white'
                       : 'text-slate-700 dark:text-slate-300',
@@ -389,7 +389,7 @@ function Reparto({ partes: valores }: { partes: number[] }) {
   const total = pos.reduce((a, b) => a + b, 0)
   if (total <= 0) return null
   return (
-    <div className="mx-4 mb-1.5 mt-3.5 flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+    <div className="mx-4 mb-2 mt-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
       {pos.map((v, i) => v > 0 && <div key={i} className={TONOS[i]} style={{ flexGrow: v }} />)}
     </div>
   )
@@ -400,7 +400,7 @@ function FilaCifra({ titulo, sub, c, to, marca, fuerte, verde }: { titulo: strin
   const contenido = (
     <>
       {marca && <span className="flex items-center pl-4">{marca}</span>}
-      <span className={cx('ios-sep flex min-h-11 flex-1 items-center gap-2 py-2 pr-4', marca ? 'ml-2.5' : 'ml-4')}>
+      <span className={cx('ios-sep flex min-h-11 flex-1 items-center gap-2 py-2 pr-4', marca ? 'ml-2' : 'ml-4')}>
         <span className={cx('flex-1 text-[17px]', fuerte && 'font-semibold')}>
           {titulo}
           {sub && <span className="block text-[13px] font-normal text-slate-500 dark:text-slate-400">{sub}</span>}
@@ -425,7 +425,7 @@ function HuchasInicio() {
   const l = dineroLibre(calc, datos)
   return (
     <section aria-labelledby="titulo-huchas">
-      <div className="mb-1.5 flex items-center justify-between gap-2 px-4">
+      <div className="mb-2 flex items-center justify-between gap-2 px-4">
         <h2 id="titulo-huchas" className="text-[15px] font-semibold text-slate-900 dark:text-white">
           Huchas · <Dinero c={l.reservado} dash={false} /> reservados, <Dinero c={l.libre} dash={false} /> libres
         </h2>

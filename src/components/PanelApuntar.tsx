@@ -127,7 +127,7 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
       <button type="button" aria-label="Cerrar" className="anim-fondo absolute inset-0 bg-black/35" onClick={onCerrar} />
       <div
         ref={panel}
-        className="anim-subir relative flex max-h-[94dvh] w-full flex-col overflow-y-auto rounded-t-[14px] bg-[#eef1f5] dark:bg-[#1c1c1e] md:max-w-md md:rounded-[14px]"
+        className="anim-subir relative flex max-h-[94dvh] w-full flex-col overflow-y-auto rounded-t-2xl bg-[#eef1f5] dark:bg-[#1c1c1e] md:max-w-md md:rounded-2xl"
       >
         <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-slate-300 dark:bg-slate-600 md:hidden" aria-hidden />
         <div className="flex items-center justify-between px-4 pb-1 pt-2">
@@ -137,7 +137,7 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
         </div>
 
         {mes && (
-          <div className="mx-4 mb-1.5 grid grid-cols-2 rounded-[9px] bg-slate-200/80 p-0.5 dark:bg-white/10" role="tablist" aria-label="Qué apuntas">
+          <div className="mx-4 mb-2 grid grid-cols-2 rounded-lg bg-slate-200/80 p-0.5 dark:bg-white/10" role="tablist" aria-label="Qué apuntas">
             {(['gasto', 'ingreso'] as const).map((t) => (
               <button
                 key={t}
@@ -146,7 +146,7 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
                 aria-selected={tipo === t}
                 onClick={() => setTipo(t)}
                 className={cx(
-                  'min-h-8 rounded-[7px] text-[14px] font-semibold transition-colors',
+                  'min-h-8 rounded-md text-[15px] font-semibold transition-colors',
                   tipo === t ? 'bg-white text-slate-900 shadow-sm dark:bg-[#636366] dark:text-white' : 'text-slate-600 dark:text-slate-300',
                 )}
               >
@@ -172,7 +172,7 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
             </p>
             <output className="num block px-4 pb-2 pt-1 text-center" aria-live="polite" aria-label="Importe">
               <span className={cx('text-[46px] font-bold leading-none tracking-tight [@media(max-height:700px)]:text-[38px]', !texto && 'text-slate-300 dark:text-slate-600')}>{entero}</span>
-              <span className={cx('text-[28px] font-semibold', !texto ? 'text-slate-300 dark:text-slate-600' : 'text-slate-500 dark:text-slate-400')}>
+              <span className={cx('text-[26px] font-semibold', !texto ? 'text-slate-300 dark:text-slate-600' : 'text-slate-500 dark:text-slate-400')}>
                 {texto.includes(',') ? `,${decimales}` : ''} €
               </span>
             </output>
@@ -190,7 +190,7 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
                     aria-checked={g.id === gastoId}
                     onClick={() => setGastoId(g.id)}
                     className={cx(
-                      'min-h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-[15px] font-medium transition-colors',
+                      'min-h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-[15px] font-medium transition-colors',
                       g.id === gastoId ? 'bg-marino text-white dark:bg-sky-700' : 'bg-white text-slate-800 dark:bg-[#2c2c2e] dark:text-slate-100',
                     )}
                   >
@@ -198,14 +198,14 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
                   </button>
                 ))}
               </div>
-              <p className="mt-1.5 min-h-[18px] text-center text-[13px] text-slate-500 dark:text-slate-400">
+              <p className="mt-2 min-h-[18px] text-center text-[13px] text-slate-500 dark:text-slate-400">
                 {elegido && presupuesto && elegido.presupuesto !== null
                   ? presupuesto.exceso > 0
                     ? `Ya te has pasado del presupuesto de ${elegido.concepto} en ${eur(presupuesto.exceso)}`
                     : `Quedan ${eur(elegido.presupuesto - elegido.importe, { dash: false })} de ${eur(elegido.presupuesto, { dash: false })} en ${elegido.concepto}`
                   : elegido && elegido.importe > 0 ? `Llevas ${eur(elegido.importe)} en ${elegido.concepto} este mes` : ''}
               </p>
-              <label className="mt-1.5 flex h-11 items-center gap-2 rounded-[10px] bg-white px-3 dark:bg-[#2c2c2e]">
+              <label className="mt-2 flex h-11 items-center gap-2 rounded-xl bg-white px-3 dark:bg-[#2c2c2e]">
                 <Icono nombre="lapiz" className="h-4 w-4 shrink-0 text-slate-400" />
                 <input
                   value={nota}
@@ -218,10 +218,10 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
                 />
               </label>
               {miembros.length > 1 && (
-                <div className="mt-1.5">
-                  <div className="flex items-center gap-2 rounded-[10px] bg-white px-3 py-1.5 dark:bg-[#2c2c2e]">
+                <div className="mt-2">
+                  <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-1.5 dark:bg-[#2c2c2e]">
                     <span className="shrink-0 text-[13px] text-slate-500 dark:text-slate-400">Lo pagó</span>
-                    <div className="sin-barra flex min-w-0 flex-1 gap-1.5 overflow-x-auto" role="radiogroup" aria-label="Quién lo pagó">
+                    <div className="sin-barra flex min-w-0 flex-1 gap-2 overflow-x-auto" role="radiogroup" aria-label="Quién lo pagó">
                       {[{ id: null, texto: 'Cuenta común' }, ...miembros.map((m) => ({ id: m.user_id, texto: m.user_id === userId ? 'Yo' : nombreMiembro(m) }))].map((o) => (
                         <button
                           key={o.id ?? 'comun'}
@@ -242,7 +242,7 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
                     </div>
                   </div>
                   {pagadoPor && (
-                    <p className="mt-1 text-center text-[12px] text-amber-700 dark:text-amber-400">
+                    <p className="mt-1 text-center text-[13px] text-amber-700 dark:text-amber-400">
                       No baja el saldo de la cuenta común: queda pendiente devolvérselo a {pagadoPor === userId ? 'ti' : nombreDe(pagadoPor)}.
                     </p>
                   )}
@@ -262,7 +262,7 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
                         aria-checked={activo}
                         onClick={() => setIngresoId(o.id)}
                         className={cx(
-                          'min-h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-[15px] font-medium transition-colors',
+                          'min-h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-[15px] font-medium transition-colors',
                           activo ? 'bg-emerald-700 text-white' : 'bg-white text-slate-800 dark:bg-[#2c2c2e] dark:text-slate-100',
                         )}
                       >
@@ -271,13 +271,13 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
                     )
                   })}
                 </div>
-                <p className="mt-1.5 min-h-[18px] text-center text-[13px] text-slate-500 dark:text-slate-400">
+                <p className="mt-2 min-h-[18px] text-center text-[13px] text-slate-500 dark:text-slate-400">
                   {ingreso
                     ? ingreso.importe > 0 ? `Llevas ${eur(ingreso.importe)} en ${ingreso.concepto} este mes: se suma` : ''
                     : 'Se añade como un ingreso nuevo de este mes'}
                 </p>
                 {esNuevo && (
-                  <label className="mt-1.5 flex h-11 items-center gap-2 rounded-[10px] bg-white px-3 dark:bg-[#2c2c2e]">
+                  <label className="mt-2 flex h-11 items-center gap-2 rounded-xl bg-white px-3 dark:bg-[#2c2c2e]">
                     <Icono nombre="lapiz" className="h-4 w-4 shrink-0 text-slate-400" />
                     <input
                       value={nombreNuevo}
@@ -294,14 +294,14 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
               )}
             </div>
 
-            <div className="mt-2.5 grid grid-cols-3 gap-1.5 px-4" aria-label="Teclado numérico">
+            <div className="mt-2 grid grid-cols-3 gap-2 px-4" aria-label="Teclado numérico">
               {TECLAS.map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setTexto((x) => teclear(x, t))}
                   aria-label={t === '⌫' ? 'Borrar' : t === ',' ? 'Coma' : t}
-                  className="num flex h-[46px] items-center [@media(max-height:700px)]:h-[38px] justify-center rounded-[10px] bg-white text-[24px] font-medium text-slate-900 shadow-[0_1px_0_rgba(0,0,0,0.12)] active:bg-slate-200 dark:bg-[#3a3a3c] dark:text-white dark:active:bg-[#5a5a5e]"
+                  className="num flex h-[46px] items-center [@media(max-height:700px)]:h-[38px] justify-center rounded-xl bg-white text-[26px] font-medium text-slate-900 shadow-[0_1px_0_rgba(0,0,0,0.12)] active:bg-slate-200 dark:bg-[#3a3a3c] dark:text-white dark:active:bg-[#5a5a5e]"
                 >
                   {t === '⌫' ? <Icono nombre="borrarTecla" className="h-6 w-6" /> : t}
                 </button>
@@ -309,13 +309,13 @@ export function PanelApuntar({ onCerrar }: { onCerrar: () => void }) {
             </div>
 
             {/* Siempre a la vista, aunque la pantalla sea baja */}
-            <div className="sticky bottom-0 bg-[#eef1f5] px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2.5 dark:bg-[#1c1c1e] md:pb-4">
+            <div className="sticky bottom-0 bg-[#eef1f5] px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2 dark:bg-[#1c1c1e] md:pb-4">
               <button
                 type="button"
                 data-apuntar
                 onClick={apuntar}
                 disabled={!listo}
-                className={cx('min-h-[50px] w-full rounded-[12px] px-4 text-[17px] font-semibold text-white transition active:scale-[0.99] disabled:opacity-40', tipo === 'ingreso' ? 'bg-emerald-700' : 'bg-marino dark:bg-sky-700')}
+                className={cx('min-h-[50px] w-full rounded-xl px-4 text-[17px] font-semibold text-white transition active:scale-[0.99] disabled:opacity-40', tipo === 'ingreso' ? 'bg-emerald-700' : 'bg-marino dark:bg-sky-700')}
               >
                 {importe === null
                   ? 'Escribe el importe'

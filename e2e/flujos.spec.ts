@@ -37,6 +37,9 @@ test('apuntar un gasto con el panel rápido, y deshacerlo', async ({ app }) => {
 
 test('el mes: sumar a un gasto con la casilla «+ € nota»', async ({ app }) => {
   await app.goto('/#/mes/2026-11')
+  // Con 0 € la casilla no sale en el móvil: primero, un importe escrito a mano
+  await app.getByLabel('Importe Supermercado').fill('5')
+  await app.getByLabel('Importe Supermercado').press('Tab')
   const casilla = app.getByLabel('Añadir gasto a Supermercado')
   await casilla.fill('20 cena')
   await casilla.press('Enter')
@@ -45,7 +48,7 @@ test('el mes: sumar a un gasto con la casilla «+ € nota»', async ({ app }) =
     const d = await guardado(app)
     const nov = d.months.find((m) => m.fecha === '2026-11-01')!
     return d.expenses.find((g) => g.month_id === nov.id && g.concepto === 'Supermercado')!.importe
-  }).toBe(2000)
+  }).toBe(2500)
 })
 
 test('cerrar un mes con el repaso', async ({ app }) => {
@@ -399,6 +402,9 @@ test('Saldo real de la cuenta remunerada: ajusta lo calculado', async ({ app }) 
 
 test('el aviso de apunte duplicado sale una vez y no vuelve al recargar', async ({ app }) => {
   await app.goto('/#/mes/2026-11')
+  // Con 0 € la casilla no sale en el móvil: primero, un importe escrito a mano
+  await app.getByLabel('Importe Supermercado').fill('5')
+  await app.getByLabel('Importe Supermercado').press('Tab')
   const casilla = app.getByLabel('Añadir gasto a Supermercado')
   for (let i = 0; i < 2; i++) {
     await casilla.fill('17')
@@ -458,4 +464,22 @@ test('Mes: el vencimiento se pone desde los tres puntos', async ({ app }) => {
   await app.getByRole('dialog').getByRole('button', { name: 'Listo' }).click()
   await expect(app.getByLabel(`Vencimiento ${concepto}`, { exact: true })).toBeVisible()
   await expect(app.getByLabel(`Vencimiento ${concepto}`, { exact: true })).toHaveValue('2026-11-20')
+})
+
+test('Mes: un concepto sin gasto ocupa una línea en el móvil y «+ € nota» sale al tener gasto', async ({ app }) => {
+  await app.goto('/#/mes/2026-11')
+  const nombre = 'Supermercado' // sin gasto en los datos de ejemplo
+  const importe = app.getByLabel(`Importe ${nombre}`, { exact: true })
+  const casilla = app.getByLabel(`Añadir gasto a ${nombre}`, { exact: true })
+  if (esMovil(app)) await expect(casilla).toBeHidden()
+  await importe.fill('12,50')
+  await importe.press('Tab')
+  await expect(casilla).toBeVisible()
+  // Al entrar, la casilla cambia «12,50 €» por «12,50» y lo selecciona: esperar a que termine antes de escribir
+  await importe.focus()
+  await expect.poll(() => importe.evaluate((x: HTMLInputElement) => x.value === '12,50' && x.selectionStart === 0 && x.selectionEnd === 5)).toBe(true)
+  await importe.fill('0')
+  await importe.press('Tab')
+  if (esMovil(app)) await expect(casilla).toBeHidden()
+  else await expect(casilla).toBeVisible()
 })

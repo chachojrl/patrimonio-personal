@@ -10,7 +10,7 @@ export function cx(...c: (string | false | null | undefined)[]) {
 
 export function Card({ children, className, titulo, accion }: { children: ReactNode; className?: string; titulo?: ReactNode; accion?: ReactNode }) {
   return (
-    <section className={cx('min-w-0 tarjeta p-4 sm:p-5', className)}>
+    <section className={cx('min-w-0 tarjeta p-4 sm:p-6', className)}>
       {(titulo || accion) && (
         <div className="mb-3 flex items-center justify-between gap-2">
           {titulo && <h2 className="text-[17px] font-semibold text-slate-900 dark:text-white">{titulo}</h2>}
@@ -34,7 +34,7 @@ export function Boton({ variante = 'secundario', className, ...p }: ButtonHTMLAt
     <button
       type="button"
       {...p}
-      className={cx('inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50', estilos[variante], className)}
+      className={cx('inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50', estilos[variante], className)}
     />
   )
 }
@@ -71,9 +71,9 @@ export function Dinero({ c, verde, dash = true, className }: { c: Cents | null |
 
 export function Kpi({ titulo, valor, sub, verde, grande }: { titulo: string; valor: Cents | string | null; sub?: ReactNode; verde?: boolean; grande?: boolean }) {
   return (
-    <div className="tarjeta p-3.5 sm:p-4">
+    <div className="tarjeta p-4 sm:p-4">
       <div className="text-[13px] text-slate-500 dark:text-slate-400">{titulo}</div>
-      <div className={cx('mt-0.5 font-bold tracking-tight', grande ? 'text-[22px] sm:text-2xl' : 'text-lg')}>
+      <div className={cx('mt-0.5 font-bold tracking-tight', grande ? 'text-[22px]' : 'text-lg')}>
         {typeof valor === 'number' ? <Dinero c={valor} verde={verde} dash={false} /> : valor ?? '–'}
       </div>
       {sub && <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{sub}</div>}
@@ -118,7 +118,7 @@ export function Info({ texto }: { texto: string }) {
         title={texto}
         onClick={() => setAbierto((a) => !a)}
         onBlur={() => setAbierto(false)}
-        className="ml-1 inline-flex h-4 w-4 items-center justify-center rounded-full border border-current text-[10px] leading-none text-slate-400 hover:text-slate-600"
+        className="ml-1 inline-flex h-4 w-4 items-center justify-center rounded-full border border-current text-[11px] leading-none text-slate-400 hover:text-slate-600"
       >
         i
       </button>
@@ -276,12 +276,12 @@ export function Modal({ abierto, onCerrar, titulo, children, pie }: { abierto: b
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
-        className="anim-subir max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-[14px] bg-white p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-xl dark:bg-[#1c1c1e] sm:rounded-[14px] sm:pb-5"
+        className="anim-subir max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-6 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-xl dark:bg-[#1c1c1e] sm:rounded-2xl sm:pb-6"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <h3 className="mb-3 text-[20px] font-semibold">{titulo}</h3>
+        <h3 className="mb-3 text-[22px] font-semibold">{titulo}</h3>
         <div className="space-y-3 text-sm">{children}</div>
-        {pie && <div className="mt-5 flex flex-wrap justify-end gap-2">{pie}</div>}
+        {pie && <div className="mt-6 flex flex-wrap justify-end gap-2">{pie}</div>}
       </div>
     </div>
   )
@@ -289,9 +289,9 @@ export function Modal({ abierto, onCerrar, titulo, children, pie }: { abierto: b
 
 export function Spinner({ texto = 'Cargando…' }: { texto?: string }) {
   return (
-    <div className="flex min-h-[80vh] flex-col items-center justify-center gap-5 text-[15px] text-slate-500 dark:text-slate-400" role="status">
+    <div className="flex min-h-[80vh] flex-col items-center justify-center gap-6 text-[15px] text-slate-500 dark:text-slate-400" role="status">
       <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-[72px] w-[72px] rounded-2xl" />
-      <span className="flex items-center gap-2.5">
+      <span className="flex items-center gap-2">
         <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-marino motion-reduce:animate-none dark:border-slate-600 dark:border-t-sky-300" aria-hidden />
         {texto}
       </span>

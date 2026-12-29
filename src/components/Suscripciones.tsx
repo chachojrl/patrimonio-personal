@@ -66,7 +66,7 @@ function Fila({ s, onNoEs }: { s: Suscripcion; onNoEs: () => void }) {
         <span>{MOTIVO[s.motivo]} · {s.meses} {s.meses === 1 ? 'mes' : 'meses'} · {eur(s.anual, { dash: false })} al año</span>
         {!s.activa && <span>· la última, en {mesLargo(s.ultimoMes)}</span>}
         {s.subida && (
-          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300">
+          <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300">
             Subió en {mesLargo(s.subida.mes)}: {eur(s.subida.de, { dash: false })} → {eur(s.subida.a, { dash: false })}
           </span>
         )}

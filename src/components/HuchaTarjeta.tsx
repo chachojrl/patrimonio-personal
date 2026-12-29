@@ -93,7 +93,7 @@ export function TarjetaHucha({ e, compacta }: { e: EstadoHucha; compacta?: boole
   return (
     <Link
       to={`/huchas/${h.id}`}
-      className={cx('block tarjeta p-4 active:bg-slate-100 dark:active:bg-white/10', h.conseguida_en && 'opacity-75', compacta && 'p-3.5')}
+      className={cx('block tarjeta p-4 active:bg-slate-100 dark:active:bg-white/10', h.conseguida_en && 'opacity-75', compacta && 'p-4')}
     >
       <div className="flex items-start gap-3">
         <IconoHucha valor={h.emoji} tam={compacta ? 's' : 'm'} llena={e.llena} />
@@ -107,7 +107,7 @@ export function TarjetaHucha({ e, compacta }: { e: EstadoHucha; compacta?: boole
           </div>
         </div>
       </div>
-      <div className="mt-2.5"><BarraHucha e={e} fina={compacta} /></div>
+      <div className="mt-2"><BarraHucha e={e} fina={compacta} /></div>
       {!compacta && <p className={cx('mt-2 text-xs', e.noLlega && !h.conseguida_en ? 'text-amber-700 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400')}>{textoEstado(e, eur)}</p>}
     </Link>
   )

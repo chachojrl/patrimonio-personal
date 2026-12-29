@@ -36,7 +36,7 @@ export function GastosPorConcepto({ anio }: { anio: number }) {
                   <span className="h-2 flex-1"><span className="block h-full rounded-r-[4px]" style={{ width: `${Math.max(0.5, (x.total / max) * 100)}%`, background: 'var(--series-1)' }} /></span>
                   <Icono nombre="siguiente" className={cx('h-4 w-4 shrink-0 text-slate-400 transition-transform', activo && 'rotate-90')} grosor={2.2} />
                 </span>
-                <span className="mt-1 flex flex-wrap justify-between gap-x-1.5 text-[12.5px] text-slate-500 dark:text-slate-400">
+                <span className="mt-1 flex flex-wrap justify-between gap-x-2 text-[13px] text-slate-500 dark:text-slate-400">
                   <span className="num">{eur(x.media, { dash: false })} al mes · {x.parte < 0.01 ? '<1' : Math.round(x.parte * 100)} %</span>
                   <Comparacion x={x} anio={anio} />
                 </span>
@@ -76,7 +76,7 @@ function Comparacion({ x, anio }: { x: ConceptoAnio; anio: number }) {
   if (v === 0) return <span>igual que en {anio - 1}</span>
   return (
     <span className={v > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}>
-      {v > 0 ? '▲' : '▼'} {Math.abs(v).toLocaleString('es-ES')} % {v > 0 ? 'más' : 'menos'} que en {anio - 1}
+      {v > 0 ? '▲' : '▼'} {Math.abs(v).toLocaleString('es-ES')} % {v > 0 ? 'más' : 'menos'} que {anio - 1}
     </span>
   )
 }

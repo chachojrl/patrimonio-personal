@@ -68,7 +68,7 @@ function DetalleViaje({ v }: { v: Viaje }) {
         <Link to="/viajes" className="text-sm text-sky-700 hover:underline dark:text-sky-400">← Viajes</Link>
         <input
           aria-label="Nombre del viaje"
-          className="celda -ml-2 mt-1 text-[24px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-[26px]"
+          className="celda -ml-2 mt-1 text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-[26px]"
           value={v.nombre}
           disabled={v.cerrado}
           onChange={(e) => actualizar('viajes', v.id, { nombre: e.target.value })}
@@ -126,7 +126,7 @@ function DetalleViaje({ v }: { v: Viaje }) {
                   const cat = CATEGORIAS.find((x) => x.id === c.id)!
                   return (
                     <li key={c.id}>
-                      <div className="flex justify-between text-sm"><span className="inline-flex items-center gap-1.5"><Icono nombre={ICONO_CATEGORIA[cat.id]} className="h-4 w-4 text-slate-500" />{cat.txt}</span><Dinero c={c.total} dash={false} /></div>
+                      <div className="flex justify-between text-sm"><span className="inline-flex items-center gap-2"><Icono nombre={ICONO_CATEGORIA[cat.id]} className="h-4 w-4 text-slate-500" />{cat.txt}</span><Dinero c={c.total} dash={false} /></div>
                       <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" aria-hidden>
                         <div className="h-full rounded-full bg-[var(--series-1)]" style={{ width: `${r.total ? (c.total / r.total) * 100 : 0}%` }} />
                       </div>
@@ -231,7 +231,7 @@ function NuevoGasto({ v }: { v: Viaje }) {
   return (
     <Card titulo="Apuntar gasto">
       <form onSubmit={guardar} className="space-y-3">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Categoría">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Categoría">
           {CATEGORIAS.map((c) => (
             <button key={c.id} type="button" aria-pressed={f.categoria === c.id} onClick={() => setF({ ...f, categoria: c.id })}
               className={cx('rounded-full border px-3 py-1 text-sm', f.categoria === c.id ? 'border-marino bg-marino text-white dark:border-sky-700 dark:bg-sky-800' : 'border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-800')}>

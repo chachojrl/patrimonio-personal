@@ -45,7 +45,7 @@ function LeyendaSeries({ series }: { series: { nombre: string; color: string }[]
   return (
     <ul className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-slate-600 dark:text-slate-300">
       {series.map((x) => (
-        <li key={x.nombre} className="inline-flex items-center gap-1.5">
+        <li key={x.nombre} className="inline-flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full" style={{ background: x.color }} aria-hidden />
           {x.nombre}
         </li>
@@ -142,19 +142,19 @@ function TooltipFuturo({ active, payload, f }: { active?: boolean; payload?: rea
     <div className={fuerte ? 'flex justify-between gap-4 font-semibold' : 'flex justify-between gap-4'}><span>{texto}</span><span className="num">{f.largo(v)}</span></div>
   )
   return (
-    <div className="min-w-[13rem] space-y-1.5 rounded-[10px] border border-[var(--grid)] bg-[var(--surface)] p-2.5 text-[12px] shadow-lg">
+    <div className="min-w-[13rem] space-y-2 rounded-xl border border-[var(--grid)] bg-[var(--surface)] p-2 text-[13px] shadow-lg">
       <div className="text-[13px] font-semibold">{p.titulo}</div>
       <div>
         {fila('Lo más probable', p.Normal, true)}
         <div className="text-slate-500">8 de cada 10 veces, entre {f.largo(p.rango[0])} y {f.largo(p.rango[1])}</div>
       </div>
-      <div className="border-t border-[var(--grid)] pt-1.5">
+      <div className="border-t border-[var(--grid)] pt-2">
         {fila('Cuenta de gastos', p.gastos)}
         {fila('Cuenta remunerada', p.remunerada)}
         {fila('Inversiones', p.inversiones)}
         {p.impuestos > 0 && fila('Impuestos al vender', -p.impuestos)}
       </div>
-      <div className="border-t border-[var(--grid)] pt-1.5">
+      <div className="border-t border-[var(--grid)] pt-2">
         {fila('Lo que tienes hoy', p.hoy)}
         {fila('Lo que pondrás tú', p.puesto)}
         {fila('Lo que rinde', p.rentabilidad)}

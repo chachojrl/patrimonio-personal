@@ -42,7 +42,7 @@ export function AtajosCard() {
             <input aria-label="Enlace para el atajo" readOnly className="campo flex-1 font-mono text-xs" value={enlace} onFocus={(e) => e.currentTarget.select()} />
             <Boton onClick={copiar}>Copiar</Boton>
           </div>
-          <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-slate-600 dark:text-slate-300">
+          <ol className="mt-3 list-decimal space-y-1 pl-6 text-sm text-slate-600 dark:text-slate-300">
             <li>Abre la app <strong>Atajos</strong> → <strong>+</strong> (nuevo atajo).</li>
             <li>Añade la acción <strong>Pedir entrada</strong>: tipo <em>Número</em>, pregunta «¿Cuánto?».</li>
             <li>Añade <strong>Abrir URL</strong>: pega el enlace y, justo al final, inserta la variable <em>Entrada proporcionada</em>.</li>

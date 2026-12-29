@@ -13,7 +13,7 @@ const ICONO: Record<TipoEvento, NombreIcono> = {
   gasto_unico: 'carrito', ingreso_unico: 'regalo', gasto_nuevo: 'calendario', gasto_fin: 'casa', sueldo: 'billete', pension: 'sol', inversion: 'tendencia',
 }
 
-const bordeCampo = 'min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[15px] outline-none focus:border-marino dark:border-white/15 dark:bg-white/5'
+const bordeCampo = 'min-w-0 rounded-lg border border-slate-200 bg-white px-2 py-2 text-[15px] outline-none focus:border-marino dark:border-white/15 dark:bg-white/5'
 const campo = `w-full ${bordeCampo}`
 
 export function PlanesFuturo() {

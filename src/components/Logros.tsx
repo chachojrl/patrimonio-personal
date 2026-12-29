@@ -51,7 +51,7 @@ export function LogrosCard() {
   const ls = logros(calc, datos)
   const n = ls.filter((l) => l.conseguido).length
   return (
-    <Link to="/logros" className="tarjeta p-3.5 active:bg-slate-100 dark:active:bg-white/10 sm:p-4">
+    <Link to="/logros" className="tarjeta p-4 active:bg-slate-100 dark:active:bg-white/10 sm:p-4">
       <div className="flex items-center gap-1 text-[13px] text-slate-500 dark:text-slate-400">
         <Icono nombre={r.actual > 0 ? 'fuego' : 'trofeo'} className="h-4 w-4 text-amber-600 dark:text-amber-400" />
         {r.actual > 0 ? 'Racha de ahorro' : 'Logros'}
@@ -59,7 +59,7 @@ export function LogrosCard() {
       <div className="mt-0.5 text-[22px] font-bold tracking-tight">
         {r.actual > 0 ? <>{r.actual} {r.actual === 1 ? 'mes' : 'meses'}</> : <>{n} de {ls.length}</>}
       </div>
-      <div className="mt-1.5 truncate text-xs text-slate-500 dark:text-slate-400">{r.actual > 0 ? `${n} de ${ls.length} logros` : 'Ahorra este mes para empezar una racha'}</div>
+      <div className="mt-2 truncate text-xs text-slate-500 dark:text-slate-400">{r.actual > 0 ? `${n} de ${ls.length} logros` : 'Ahorra este mes para empezar una racha'}</div>
     </Link>
   )
 }

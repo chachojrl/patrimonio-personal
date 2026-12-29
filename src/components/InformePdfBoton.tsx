@@ -90,7 +90,7 @@ export function SelectorPeriodo({ s }: { s: ReturnType<typeof useSelectorPeriodo
     <>
       <div className="ios-fila">
         <div className="ios-sep mx-4 py-2.5">
-          <div role="radiogroup" aria-label="Periodo del informe" className="grid grid-cols-3 rounded-[9px] bg-[#eeeef0] p-0.5 dark:bg-[#2c2c2e]">
+          <div role="radiogroup" aria-label="Periodo del informe" className="grid grid-cols-3 rounded-lg bg-[#eeeef0] p-0.5 dark:bg-[#2c2c2e]">
             {opciones.map(([t, txt]) => (
               <button
                 key={t}
@@ -98,7 +98,7 @@ export function SelectorPeriodo({ s }: { s: ReturnType<typeof useSelectorPeriodo
                 role="radio"
                 aria-checked={s.tipo === t}
                 onClick={() => s.setTipo(t)}
-                className={cx('rounded-[7px] py-1.5 text-[13px] font-medium text-slate-900 dark:text-white', s.tipo === t && 'bg-white shadow-sm dark:bg-[#636366]')}
+                className={cx('rounded-md py-1.5 text-[13px] font-medium text-slate-900 dark:text-white', s.tipo === t && 'bg-white shadow-sm dark:bg-[#636366]')}
               >
                 {txt}
               </button>
