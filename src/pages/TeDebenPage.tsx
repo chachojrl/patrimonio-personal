@@ -45,9 +45,9 @@ export function TeDebenPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-[34px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Te deben</h1>
+      <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Te deben</h1>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="franja">
         <Kpi titulo="Te deben en total" valor={total} grande />
         <Kpi titulo="Personas" valor={String(grupos.length)} grande />
       </div>

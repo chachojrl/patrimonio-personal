@@ -17,17 +17,17 @@ export function LogrosPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-[34px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Logros</h1>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Logros</h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
           Tus rachas y lo que has ido consiguiendo. Se calculan solos con tus meses: {conseguidos.length} de {ls.length} logros.
         </p>
       </div>
 
       <section aria-labelledby="titulo-rachas">
-        <h2 id="titulo-rachas" className="mb-1.5 px-1 text-[13px] text-slate-500 dark:text-slate-400">Rachas</h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <h2 id="titulo-rachas" className="mb-2 px-0.5 text-[15px] font-semibold text-slate-900 dark:text-white">Rachas</h2>
+        <div className="franja">
           {rs.map((r) => (
-            <div key={r.id} className="rounded-xl bg-white p-3.5 dark:bg-[#1c1c1e] sm:p-4" title={r.explicacion}>
+            <div key={r.id} className="tarjeta p-3.5 sm:p-4" title={r.explicacion}>
               <div className="flex min-h-[2.25rem] items-start gap-1.5 text-[13px] leading-tight text-slate-500 dark:text-slate-400">
                 <Icono nombre={r.icono} className={cx('h-4 w-4 shrink-0', r.actual > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400')} />
                 <span>{r.titulo}</span>

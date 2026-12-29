@@ -16,7 +16,7 @@ export function ColchonCard({ compacta }: { compacta?: boolean }) {
   const color = r.nivel === 'bajo' ? 'bg-red-500' : r.nivel === 'medio' ? 'bg-amber-500' : 'bg-emerald-500'
   const meses = r.meses.toLocaleString('es-ES', { maximumFractionDigits: 1 })
   return (
-    <div className="rounded-xl bg-white p-3.5 dark:bg-[#1c1c1e] sm:p-4">
+    <div className="tarjeta p-3.5 sm:p-4">
       <div className="text-[13px] text-slate-500 dark:text-slate-400">
         Colchón de emergencia
         <Info texto={`Saldo disponible + cuenta remunerada, entre lo que gastas de media al mes (últimos ${r.mesesUsados} meses). Las inversiones no cuentan porque no son dinero inmediato.`} />

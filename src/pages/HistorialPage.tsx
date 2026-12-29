@@ -29,7 +29,7 @@ export function HistorialPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-[34px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Historial</h1>
+      <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Historial</h1>
 
       {lineas.length > 1 && (
         <Card titulo="Dinero total por mes">

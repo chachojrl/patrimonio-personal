@@ -2,8 +2,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-marino: #1F3864;
-  --color-marino-claro: #2E5597;
+  --color-marino: #1b3358;
+  --color-marino-claro: #2f5a96;
+  /* Tinta y estados algo más sobrios que los de serie */
+  --color-slate-900: #14202f;
+  --color-slate-500: #5d6878;
+  --color-emerald-700: #1f7a5c;
+  --color-red-600: #b8322a;
   --color-verde-excel: #70AD47;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
@@ -11,29 +16,32 @@
 :root {
   color-scheme: light;
   --surface: #ffffff;
-  --text-secondary: #52514e;
-  --grid: #e5e5ea;
+  --text-secondary: #56606f;
+  --grid: #e6e9ee;
+  --borde: #dde2ea;
   /* Disponible, cuenta remunerada e inversiones: siempre el mismo color en Inicio y en las gráficas */
   --serie-disponible: var(--series-1);
   --serie-remunerada: var(--series-2);
   --serie-inversiones: var(--series-3);
-  --series-1: #2a78d6; /* azul */
-  --series-2: #eb6834; /* naranja */
-  --series-3: #1baf7a; /* aqua */
+  --series-1: #2f62a8; /* azul */
+  --series-2: #d08a2e; /* ocre */
+  --series-3: #1f9484; /* verde azulado */
 }
 .dark {
+  --color-slate-500: #8b97a8; /* textos secundarios: más claros sobre negro */
   color-scheme: dark;
   --surface: #1c1c1e;
   --text-secondary: #c3c2b7;
   --grid: #38383a;
-  --series-1: #3987e5;
-  --series-2: #d95926;
-  --series-3: #199e70;
+  --borde: rgb(255 255 255 / 0.1);
+  --series-1: #4f8ad6;
+  --series-2: #c27a22;
+  --series-3: #1f9484;
 }
 
 /* Fondo gris de iOS en toda la app; las tarjetas y listas van en blanco encima */
 body {
-  @apply bg-[#f2f2f7] text-slate-900 dark:bg-black dark:text-slate-100 antialiased;
+  @apply bg-[#eef1f5] text-slate-900 dark:bg-black dark:text-slate-100 antialiased;
 }
 
 /*
@@ -65,6 +73,34 @@ body {
   --color-sky-800: #723317; --color-sky-900: #5a2913; --color-sky-950: #34170a;
 }
 
+@layer components {
+  /* Tarjeta de contenido: fondo, borde fino y esquinas. */
+  .tarjeta { border: 1px solid var(--borde); border-radius: 10px; background: var(--surface); }
+  /* Cifras juntas en un solo bloque, con líneas finas entre ellas (sin recortar: dentro hay globos de ayuda). */
+  .franja { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--borde); border-radius: 10px; background: var(--surface); }
+  .franja > * { border: 0 solid var(--borde); border-radius: 0; background-color: transparent; }
+  .franja > :nth-child(even) { border-left-width: 1px; }
+  .franja > :nth-child(n + 3) { border-top-width: 1px; }
+  @media (min-width: 1024px) {
+    .franja:has(> :nth-child(3)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .franja > :nth-child(-n + 4) { border-top-width: 0; }
+    .franja > :nth-child(4n + 3) { border-left-width: 1px; }
+  }
+}
+/* Cifras sueltas dentro de una tarjeta (Historial): sin otra caja alrededor */
+.tarjeta .tarjeta { border: 0; border-radius: 0; background: transparent; padding: 0.375rem 0; }
+/* La cifra principal de Inicio y del mes, sobre el color de la app. Aquí dentro los textos van en claro. */
+.panel-marca { background: var(--color-marino); border-color: var(--color-marino); color: #fff; }
+.dark .panel-marca { border-color: var(--borde); }
+.panel-marca :is(.text-slate-400, .text-slate-500) { color: rgb(255 255 255 / 0.82); }
+.panel-marca .text-marino { color: #fff; }
+.panel-marca .text-emerald-700 { color: #b5efd6; }
+.panel-marca .text-red-600 { color: #ffd2cd; }
+.panel-marca .bg-slate-200 { background-color: rgb(255 255 255 / 0.22); }
+.panel-marca .bg-marino { background-color: #fff; }
+.panel-marca .border { border-color: rgb(255 255 255 / 0.2); }
+.panel-marca .ios-fila + .ios-fila .ios-sep, .dark .panel-marca .ios-fila + .ios-fila .ios-sep { border-top-color: rgb(255 255 255 / 0.2); }
+
 .num { font-variant-numeric: tabular-nums; }
 
 /* Inputs tipo hoja de cálculo */
@@ -90,10 +126,10 @@ body {
 .recharts-wrapper *:focus { outline: none; }
 
 /* Listas estilo iOS: separador fino entre filas, que empieza donde empieza el texto */
-.ios-fila + .ios-fila .ios-sep { border-top: 0.5px solid rgb(60 60 67 / 0.29); }
+.ios-fila + .ios-fila .ios-sep { border-top: 1px solid var(--grid); }
 .dark .ios-fila + .ios-fila .ios-sep { border-top-color: rgb(84 84 88 / 0.65); }
 /* Ajustes: fondo gris de las listas de iOS */
-body.fondo-ios { background-color: #f2f2f7; }
+body.fondo-ios { background-color: #eef1f5; }
 .dark body.fondo-ios { background-color: #000; }
 
 /* Paneles que suben desde abajo (Más, Apuntar): una sola animación corta, sin ella si se pide menos movimiento */

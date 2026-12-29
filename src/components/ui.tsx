@@ -10,7 +10,7 @@ export function cx(...c: (string | false | null | undefined)[]) {
 
 export function Card({ children, className, titulo, accion }: { children: ReactNode; className?: string; titulo?: ReactNode; accion?: ReactNode }) {
   return (
-    <section className={cx('min-w-0 rounded-xl bg-white p-4 dark:bg-[#1c1c1e] sm:p-5', className)}>
+    <section className={cx('min-w-0 tarjeta p-4 sm:p-5', className)}>
       {(titulo || accion) && (
         <div className="mb-3 flex items-center justify-between gap-2">
           {titulo && <h2 className="text-[17px] font-semibold text-slate-900 dark:text-white">{titulo}</h2>}
@@ -71,7 +71,7 @@ export function Dinero({ c, verde, dash = true, className }: { c: Cents | null |
 
 export function Kpi({ titulo, valor, sub, verde, grande }: { titulo: string; valor: Cents | string | null; sub?: ReactNode; verde?: boolean; grande?: boolean }) {
   return (
-    <div className="rounded-xl bg-white p-3.5 dark:bg-[#1c1c1e] sm:p-4">
+    <div className="tarjeta p-3.5 sm:p-4">
       <div className="text-[13px] text-slate-500 dark:text-slate-400">{titulo}</div>
       <div className={cx('mt-0.5 font-bold tracking-tight', grande ? 'text-[22px] sm:text-2xl' : 'text-lg')}>
         {typeof valor === 'number' ? <Dinero c={valor} verde={verde} dash={false} /> : valor ?? '–'}

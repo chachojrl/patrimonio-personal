@@ -15,7 +15,7 @@ export function InversionesKpi({ grande }: { grande?: boolean }) {
   const real = ultimo?.mes.valor_real_inversiones ?? null
 
   return (
-    <div className="rounded-xl bg-white p-3.5 dark:bg-[#1c1c1e] sm:p-4">
+    <div className="tarjeta p-3.5 sm:p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="text-[13px] text-slate-500 dark:text-slate-400">Total en inversiones</div>
         {ultimo && !editando && (

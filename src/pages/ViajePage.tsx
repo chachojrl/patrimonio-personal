@@ -68,7 +68,7 @@ function DetalleViaje({ v }: { v: Viaje }) {
         <Link to="/viajes" className="text-sm text-sky-700 hover:underline dark:text-sky-400">← Viajes</Link>
         <input
           aria-label="Nombre del viaje"
-          className="celda -ml-2 mt-1 text-[28px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-[34px]"
+          className="celda -ml-2 mt-1 text-[24px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-[26px]"
           value={v.nombre}
           disabled={v.cerrado}
           onChange={(e) => actualizar('viajes', v.id, { nombre: e.target.value })}
@@ -79,11 +79,11 @@ function DetalleViaje({ v }: { v: Viaje }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="franja">
         <Kpi titulo="Gastado" valor={r.total} grande />
         <Kpi titulo={r.queda !== null && r.queda < 0 ? 'Te has pasado' : 'Queda'} valor={r.queda === null ? '–' : Math.abs(r.queda)} />
         <Kpi titulo="Media por día" valor={r.mediaDiaria} sub={r.dias ? `${r.dias} día${r.dias > 1 ? 's' : ''}` : undefined} />
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900 sm:p-4">
+        <div className="tarjeta p-3 sm:p-4">
           <div className="text-[13px] text-slate-500 dark:text-slate-400">Presupuesto (€)</div>
           <CeldaImporte
             ariaLabel="Presupuesto del viaje"

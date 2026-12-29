@@ -68,7 +68,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
         </nav>
         <input
           aria-label="Título del mes"
-          className="celda -ml-2 text-[28px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-[34px]"
+          className="celda -ml-2 text-[24px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-[26px]"
           value={mes.titulo}
           disabled={cerrado}
           onChange={(e) => actualizar('months', mes.id, { titulo: e.target.value })}
@@ -81,7 +81,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
       </div>
 
       {exceso > 0 && (cerrado || c.saldoDisponible < 0) && (
-        <div role="alert" className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 text-[15px] dark:bg-[#1c1c1e]">
+        <div role="alert" className="flex items-center gap-3 tarjeta px-4 py-3 text-[15px]">
           <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-[#FF3B30] text-white"><Icono nombre="alerta" className="h-[18px] w-[18px]" /></span>
           <span>
             <strong>{c.saldoDisponible < 0 ? 'Te has quedado en negativo:' : 'Has gastado más de lo que ha entrado:'}</strong>{' '}
@@ -91,7 +91,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
       )}
       {/* Mes abierto: si aún no has cobrado, tiras de lo que sobró del mes anterior. No es una alarma. */}
       {exceso > 0 && !cerrado && c.saldoDisponible >= 0 && (
-        <div role="status" className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 text-[15px] dark:bg-[#1c1c1e]">
+        <div role="status" className="flex items-center gap-3 tarjeta px-4 py-3 text-[15px]">
           <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-marino text-white dark:bg-sky-500"><Icono nombre="billete" className="h-[18px] w-[18px]" /></span>
           <span>
             Llevas {eur(exceso, { dash: false })} más gastado que ingresado este mes, pero lo cubres con lo que te sobró del anterior.
@@ -103,7 +103,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
       <GastosRaros monthId={mes.id} />
 
       {/* Resumen del mes */}
-        <section className="rounded-xl bg-white p-4 dark:bg-[#1c1c1e]" aria-labelledby="titulo-saldo">
+        <section className="tarjeta panel-marca p-5" aria-labelledby="titulo-saldo">
           <div className="md:grid md:grid-cols-2 md:items-center md:gap-6">
           <div>
           <h2 id="titulo-saldo" className="text-[15px] text-slate-500 dark:text-slate-400">Saldo disponible</h2>
@@ -147,7 +147,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
               type="button"
               aria-expanded={cuadrar}
               onClick={() => setCuadrar(!cuadrar)}
-              className={cx('flex w-full items-center gap-3 rounded-xl bg-white px-4 py-3 text-left dark:bg-[#1c1c1e]', cuadrar && 'mb-3')}
+              className={cx('flex w-full items-center gap-3 tarjeta px-4 py-3 text-left', cuadrar && 'mb-3')}
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-[17px] font-semibold">Cuadrar con el banco</span>
@@ -159,7 +159,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
             </button>
           </h2>
           {cuadrar && (<>
-          <div className="overflow-hidden rounded-xl bg-white dark:bg-[#1c1c1e]">
+          <div className="overflow-hidden tarjeta">
             <FilaCampo etiqueta="Saldo real en cuenta">
               <CeldaImporte
                 ariaLabel="Saldo real en cuenta"
@@ -430,7 +430,7 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
       }
     >
       {conPresupuesto.length > 0 && (
-        <div className="mb-4 rounded-lg bg-[#f2f2f7] px-3 py-2.5 text-[15px] dark:bg-white/5">
+        <div className="mb-4 rounded-lg bg-[#eef1f5] px-3 py-2.5 text-[15px] dark:bg-white/5">
           <div>
             Conceptos con presupuesto: <strong className="num">{eur(gastadoConPresupuesto, { dash: false })}</strong> de{' '}
             <strong className="num">{eur(totalPresupuesto, { dash: false })}</strong>
@@ -756,8 +756,8 @@ function EstadoMes({ mes }: { mes: Mes }) {
 
   return (
     <section aria-labelledby="titulo-estado">
-      <h2 id="titulo-estado" className="mb-1.5 px-4 text-[13px] text-slate-500 dark:text-slate-400">Estado del mes</h2>
-      <div className="overflow-hidden rounded-xl bg-white dark:bg-[#1c1c1e]">
+      <h2 id="titulo-estado" className="mb-2 px-0.5 text-[15px] font-semibold text-slate-900 dark:text-white">Estado del mes</h2>
+      <div className="overflow-hidden tarjeta">
         <Fila titulo="Estado" derecha={<BadgeEstado estado={mes.estado} />} />
         {mes.estado === 'Abierto' ? (
           <Fila titulo="Cerrar mes…" accion="azul" onClick={() => setCerrando(true)} />
@@ -768,7 +768,7 @@ function EstadoMes({ mes }: { mes: Mes }) {
       <p className="mb-6 mt-1.5 px-4 text-[13px] leading-snug text-slate-500 dark:text-slate-400">
         {mes.estado === 'Cerrado' ? 'Mes cerrado: todo está en solo lectura.' : 'Antes de cerrarlo te enseña un repaso del mes. Al cerrarlo queda en solo lectura.'}
       </p>
-      <div className="overflow-hidden rounded-xl bg-white dark:bg-[#1c1c1e]">
+      <div className="overflow-hidden tarjeta">
         <Fila titulo="Borrar mes…" accion="rojo" onClick={() => setBorrando(true)} />
       </div>
       <CierreMes mes={mes} abierto={cerrando} onCerrar={() => setCerrando(false)} />

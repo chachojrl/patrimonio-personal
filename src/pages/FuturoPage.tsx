@@ -69,7 +69,7 @@ export function FuturoPage() {
   if (calc.meses.length === 0) {
     return (
       <div className="space-y-4">
-        <h1 className="text-[34px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Futuro</h1>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Futuro</h1>
         <Card><p className="text-sm text-slate-500">Cuando tengas algún mes apuntado, aquí verás cuánto podrías tener en el futuro y cuándo podrías vivir de tus ahorros.</p></Card>
       </div>
     )
@@ -144,14 +144,14 @@ export function FuturoPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-[34px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Futuro</h1>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Futuro</h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
           Lo que podrías tener si sigues como hasta ahora. Es una estimación: el futuro no está escrito, pero ayuda a ver hacia dónde vas.
         </p>
       </div>
 
       <Card titulo="Tu patrimonio">
-        <div className="mb-3 grid grid-cols-4 gap-0.5 rounded-[9px] bg-[#e3e3e8] p-0.5 dark:bg-white/10" role="tablist" aria-label="Plazo">
+        <div className="mb-3 grid grid-cols-4 gap-0.5 rounded-[9px] bg-[#dfe4eb] p-0.5 dark:bg-white/10" role="tablist" aria-label="Plazo">
           {PLAZOS.map((a) => (
             <button key={a} type="button" role="tab" aria-selected={a === anios} onClick={() => setAnios(a)} className={segmento(a === anios)}>
               {a} años
@@ -173,7 +173,7 @@ export function FuturoPage() {
           {deHoy ? ` (${eur(fin.total - imp(fin), { dash: false })} en euros de entonces)` : ''}.
         </p>
 
-        <div className="mt-3 grid max-w-xs grid-cols-2 gap-0.5 rounded-[9px] bg-[#e3e3e8] p-0.5 dark:bg-white/10" role="tablist" aria-label="Tipo de gráfica">
+        <div className="mt-3 grid max-w-xs grid-cols-2 gap-0.5 rounded-[9px] bg-[#dfe4eb] p-0.5 dark:bg-white/10" role="tablist" aria-label="Tipo de gráfica">
           <button type="button" role="tab" aria-selected={modo === 'escenarios'} onClick={() => setModo('escenarios')} className={segmento(modo === 'escenarios')}>Escenarios</button>
           <button type="button" role="tab" aria-selected={modo === 'desglose'} onClick={() => setModo('desglose')} className={segmento(modo === 'desglose')}>De dónde sale</button>
         </div>
@@ -349,7 +349,7 @@ export function FuturoPage() {
 
           {conceptos.length > 0 && (
             <details className="mt-4">
-              <summary className="cursor-pointer text-sm font-medium text-[#007AFF] dark:text-[#0A84FF]">Quitar gastos que entonces no tendrías</summary>
+              <summary className="cursor-pointer text-sm font-medium text-marino dark:text-sky-300">Quitar gastos que entonces no tendrías</summary>
               <p className="mt-2 text-xs text-slate-500">Por ejemplo, la comida de la oficina. Si algo se acaba en una fecha (la hipoteca), mejor añádelo en «Tus planes». Media al mes de los últimos meses.</p>
               <ul className="mt-2 divide-y divide-slate-100 dark:divide-white/10">
                 {conceptos.slice(0, 20).map((c) => {
