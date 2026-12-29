@@ -51,7 +51,7 @@ export function GastosRaros({ monthId }: { monthId: string }) {
   }, [claves])
   if (avisos.length === 0) return null
   return (
-    <div role="status" className="space-y-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+    <div role="status" className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
       <div className="font-semibold">Revisa</div>
       {avisos.map((a) => {
         const clave = claveAviso(monthId, a)

@@ -91,8 +91,8 @@ export function PermitirPage() {
         </label>
         <div className="ios-fila">
           <div className="ios-sep mx-4 py-2.5">
-            <div className="mb-1.5 text-[13px] text-slate-500 dark:text-slate-400">Cómo lo pagarías</div>
-            <div role="radiogroup" aria-label="Plazos" className="grid grid-cols-5 rounded-[9px] bg-[#eeeef0] p-0.5 dark:bg-[#2c2c2e]">
+            <div className="mb-2 text-[13px] text-slate-500 dark:text-slate-400">Cómo lo pagarías</div>
+            <div role="radiogroup" aria-label="Plazos" className="grid grid-cols-5 rounded-lg bg-[#eeeef0] p-0.5 dark:bg-[#2c2c2e]">
               {PLAZOS.map((p) => (
                 <button
                   key={p}
@@ -100,7 +100,7 @@ export function PermitirPage() {
                   role="radio"
                   aria-checked={opcion === p}
                   onClick={() => setOpcion(p)}
-                  className={cx('rounded-[7px] py-1.5 text-[13px] font-medium text-slate-900 dark:text-white', opcion === p && 'bg-white shadow-sm dark:bg-[#636366]')}
+                  className={cx('rounded-md py-1.5 text-[13px] font-medium text-slate-900 dark:text-white', opcion === p && 'bg-white shadow-sm dark:bg-[#636366]')}
                 >
                   {p === 1 ? '1 pago' : p === 'otro' ? 'Otro' : `${p} meses`}
                 </button>
@@ -150,7 +150,7 @@ export function PermitirPage() {
                 <Icono nombre={ASPECTO[s.veredicto].icono} className="h-6 w-6" grosor={2.2} />
               </span>
               <div>
-                <h2 className="text-[20px] font-bold leading-tight">{ASPECTO[s.veredicto].titulo}</h2>
+                <h2 className="text-[22px] font-bold leading-tight">{ASPECTO[s.veredicto].titulo}</h2>
                 <p className="mt-1 text-[15px] text-slate-600 dark:text-slate-300">
                   {que.trim() ? <>{que.trim()}, {eur(s.importe)}{s.plazos > 1 ? `${s.entrada > 0 ? `: ${eur(s.entrada)} de entrada y` : ' en'} ${s.plazos} cuotas de ${eur(s.cuota)}` : ''}. </> : null}
                   {s.motivo}

@@ -258,8 +258,8 @@ function FilaExtracto({ l, importe, onCambio, children }: { l: Linea; importe: s
   return (
     <div className="ios-fila"><div className="ios-sep ml-4 py-2.5 pr-4">
       <div className="flex items-baseline gap-3">
-        <span className="min-w-0 flex-1 truncate text-[16px] text-slate-900 dark:text-white" title={l.original}>{l.nombre}</span>
-        <span className={cx('shrink-0 text-[16px] tabular-nums', l.importe > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-900 dark:text-white')}>{importe}</span>
+        <span className="min-w-0 flex-1 truncate text-[17px] text-slate-900 dark:text-white" title={l.original}>{l.nombre}</span>
+        <span className={cx('shrink-0 text-[17px] tabular-nums', l.importe > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-900 dark:text-white')}>{importe}</span>
       </div>
       <div className="mt-1 flex items-center gap-3">
         <span className="shrink-0 text-[13px] text-slate-500 dark:text-slate-400">{diaCorto(l.fecha)} · {NOMBRE_BANCO[l.banco]}</span>
@@ -267,7 +267,7 @@ function FilaExtracto({ l, importe, onCambio, children }: { l: Linea; importe: s
           aria-label={`Dónde va ${l.nombre} (${diaCorto(l.fecha)}, ${importe})`}
           value={l.destino}
           onChange={(e) => onCambio(e.target.value)}
-          className={cx('ml-auto h-9 min-w-0 max-w-[60%] truncate rounded-lg px-2 text-[16px]', l.destino === '' ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200' : 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200')}
+          className={cx('ml-auto h-9 min-w-0 max-w-[60%] truncate rounded-lg px-2 text-[17px]', l.destino === '' ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200' : 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200')}
         >
           {l.destino === '' && <option value="" disabled>Elegir…</option>}
           {children}

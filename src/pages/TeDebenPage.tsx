@@ -90,10 +90,10 @@ export function TeDebenPage() {
       {devueltas.length > 0 && (
         <Card className="p-0 sm:p-0">
           <details>
-            <summary className="cursor-pointer px-4 py-3 text-[17px] font-semibold text-slate-900 dark:text-white sm:px-5">
+            <summary className="cursor-pointer px-4 py-3 text-[17px] font-semibold text-slate-900 dark:text-white sm:px-6">
               Ya devuelto ({devueltas.length})
             </summary>
-            <ul className="divide-y divide-slate-100 px-4 pb-3 dark:divide-slate-800 sm:px-5">
+            <ul className="divide-y divide-slate-100 px-4 pb-3 dark:divide-slate-800 sm:px-6">
               {devueltas.map((x) => (
                 <li key={x.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                   <span className="min-w-0">

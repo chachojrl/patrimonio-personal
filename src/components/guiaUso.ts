@@ -251,6 +251,7 @@ export const GUIA: GrupoGuia[] = [
             titulo: 'Gastos y apuntes',
             pasos: [
               'Cada concepto con su importe. Puedes escribir el total directamente en la casilla, o ir sumando: escribe un importe en «+ € nota» y pulsa Enter (o ✓).',
+              'Los conceptos sin gasto salen en gris. En el móvil ocupan una sola línea: apunta el primer gasto con el botón + y la casilla «+ € nota» aparecerá.',
               'Detrás del importe puedes poner una nota: «12,50 Mercadona». Cada suma queda como un apunte con fecha y hora; el enlace «N apuntes» los enseña y ahí puedes cambiar la nota o deshacer uno.',
               'Si dejas varias casillas «+ € nota» escritas, «Sumar todos» las suma de una vez.',
               'Vencimiento: la fecha en que se cobra un gasto (por ejemplo, el recibo de la luz). Aparece en el calendario de gastos. En el móvil se pone desde los tres puntos.',

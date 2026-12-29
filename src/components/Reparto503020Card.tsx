@@ -45,7 +45,7 @@ export function Reparto503020Card({ monthId, cerrado }: { monthId: string; cerra
           if (p.k === 'sinClasificar' && r.sinClasificar === 0) return null
           return (
             <div key={p.k} className="text-sm">
-              <div className="flex items-center gap-1.5 text-xs text-slate-500">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
                 <span className={cx('inline-block h-2.5 w-2.5 rounded-sm', p.color)} aria-hidden /> {p.txt}
               </div>
               <div className={cx('font-semibold', fuera && 'text-amber-700 dark:text-amber-400')}>
@@ -66,7 +66,7 @@ export function Reparto503020Card({ monthId, cerrado }: { monthId: string; cerra
             </span>
             <button type="button" className="text-sky-700 hover:underline dark:text-sky-400" onClick={() => setTodos((t) => !t)}>{todos ? 'Ver solo pendientes' : 'Cambiar clasificación'}</button>
           </div>
-          <ul className="space-y-1.5">
+          <ul className="space-y-2">
             {lista.map((c) => {
               const actual = cls[normalizar(c)] ?? null
               return (
@@ -80,7 +80,7 @@ export function Reparto503020Card({ monthId, cerrado }: { monthId: string; cerra
                         aria-pressed={actual === k}
                         onClick={() => clasificar(c, actual === k ? null : k)}
                         className={cx(
-                          'rounded-full border px-2.5 py-0.5 text-xs',
+                          'rounded-full border px-2 py-0.5 text-xs',
                           actual === k
                             ? k === 'necesidad' ? 'border-transparent bg-[var(--series-1)] text-white' : 'border-transparent bg-[var(--series-2)] text-white'
                             : 'border-slate-300 bg-white hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800',

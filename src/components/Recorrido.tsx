@@ -85,18 +85,18 @@ export function Recorrido() {
     <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-labelledby="titulo-recorrido">
       {rect ? (
         <div
-          className="pointer-events-none absolute rounded-[14px] shadow-[0_0_0_9999px_rgba(0,0,0,0.6)] ring-2 ring-white transition-all duration-300 motion-reduce:transition-none"
+          className="pointer-events-none absolute rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.6)] ring-2 ring-white transition-all duration-300 motion-reduce:transition-none"
           style={{ left: rect.left - M, top: rect.top - M, width: rect.width + M * 2, height: rect.height + M * 2 }}
         />
       ) : (
         <div className="absolute inset-0 bg-black/60" />
       )}
       <div
-        className="absolute inset-x-4 mx-auto max-w-sm rounded-[14px] bg-white p-4 text-slate-900 shadow-2xl dark:bg-[#2c2c2e] dark:text-white"
+        className="absolute inset-x-4 mx-auto max-w-sm rounded-2xl bg-white p-4 text-slate-900 shadow-2xl dark:bg-[#2c2c2e] dark:text-white"
         style={rect ? { ...(ponerArriba ? { bottom: alto - rect.top + M + 12 } : { top: abajo }), ...horizontal } : { top: '50%', transform: 'translateY(-50%)' }}
       >
         <div className="mb-1 text-[13px] text-slate-500 dark:text-slate-400">{n + 1} de {PASOS.length}</div>
-        <h2 id="titulo-recorrido" className="text-[20px] font-bold">{paso.titulo}</h2>
+        <h2 id="titulo-recorrido" className="text-[22px] font-bold">{paso.titulo}</h2>
         <p className="mt-1 text-[15px] leading-snug text-slate-600 dark:text-slate-300" aria-live="polite">{paso.texto}</p>
         <div className="mt-4 flex items-center justify-between gap-2">
           {!ultimo ? (
@@ -110,7 +110,7 @@ export function Recorrido() {
               type="button"
               autoFocus
               onClick={() => (ultimo ? terminarRecorrido() : setN(n + 1))}
-              className="min-h-11 rounded-full bg-marino px-5 text-[15px] font-semibold text-white dark:bg-sky-700"
+              className="min-h-11 rounded-full bg-marino px-6 text-[15px] font-semibold text-white dark:bg-sky-700"
             >
               {n === 0 ? 'Empezar' : ultimo ? 'Terminar' : 'Siguiente'}
             </button>

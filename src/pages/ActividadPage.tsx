@@ -93,7 +93,7 @@ export function ActividadPage() {
       </div>
 
       {compartida && activa && (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por persona">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por persona">
           {[{ id: 'todos', txt: 'Todos' }, ...activa.miembros.filter((m) => m.user_id).map((m) => ({ id: m.user_id!, txt: m.user_id === userId ? 'Tú' : nombreMiembro(m) }))].map((o) => (
             <button
               key={o.id}

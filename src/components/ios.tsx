@@ -100,7 +100,7 @@ export function Icono({ nombre, className, grosor = 1.8 }: { nombre: NombreIcono
 export function IconoApp({ nombre, color, grande }: { nombre: NombreIcono; color: string; grande?: boolean }) {
   return (
     <span
-      className={cx('flex shrink-0 items-center justify-center text-white shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.08)]', grande ? 'h-16 w-16 rounded-[18px]' : 'h-[29px] w-[29px] rounded-[7px]')}
+      className={cx('flex shrink-0 items-center justify-center text-white shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.08)]', grande ? 'h-16 w-16 rounded-2xl' : 'h-[29px] w-[29px] rounded-md')}
       style={{ backgroundColor: color }}
     >
       <Icono nombre={nombre} className={grande ? 'h-9 w-9' : 'h-[18px] w-[18px]'} />
@@ -130,7 +130,7 @@ export function Grupo({ titulo, pie, children, className }: { titulo?: ReactNode
     <div className={cx('mb-8', className)}>
       {titulo && <h3 className="mb-2 px-0.5 text-[15px] font-semibold text-slate-900 dark:text-white">{titulo}</h3>}
       <div className="overflow-hidden tarjeta">{children}</div>
-      {pie && <div className="mt-1.5 px-4 text-[13px] leading-snug text-slate-500 dark:text-slate-400">{pie}</div>}
+      {pie && <div className="mt-2 px-4 text-[13px] leading-snug text-slate-500 dark:text-slate-400">{pie}</div>}
     </div>
   )
 }
@@ -250,7 +250,7 @@ export function BotonGrande({ children, onClick, disabled }: { children: ReactNo
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="mb-8 w-full rounded-[12px] bg-marino px-4 py-3.5 text-[17px] font-semibold text-white transition active:scale-[0.99] active:opacity-90 disabled:opacity-50 dark:bg-sky-700"
+      className="mb-8 w-full rounded-xl bg-marino px-4 py-3.5 text-[17px] font-semibold text-white transition active:scale-[0.99] active:opacity-90 disabled:opacity-50 dark:bg-sky-700"
     >
       {children}
     </button>

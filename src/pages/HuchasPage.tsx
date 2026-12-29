@@ -26,7 +26,7 @@ export function HuchasPage() {
   const conCuenta = !compartida && datos.huchas.some((h) => h.cuenta)
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
         <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Huchas</h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -117,13 +117,13 @@ export function HuchaPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-6">
       <Confeti activo={fiesta} onFin={finFiesta} />
       <Link to="/huchas" className="inline-flex items-center gap-0.5 text-[17px] text-marino dark:text-sky-300">
         <Icono nombre="anterior" className="h-5 w-5" grosor={2.4} />Huchas
       </Link>
 
-      <section className="tarjeta p-5 text-center">
+      <section className="tarjeta p-6 text-center">
         <div className="flex justify-center"><IconoHucha valor={h.emoji} tam="l" llena={e.llena} /></div>
         <h1 className="mt-2 text-[26px] font-bold tracking-tight text-slate-900 dark:text-white">{h.nombre}</h1>
         <p className="mt-1 text-[34px] font-bold leading-tight tracking-tight"><Dinero c={e.saldo} dash={false} /></p>
@@ -176,7 +176,7 @@ export function HuchaPage() {
                 <button
                   type="button"
                   aria-label={`Borrar el movimiento del ${formatFecha(m.fecha)}`}
-                  className="rounded-full p-1.5 text-slate-400 hover:text-red-600"
+                  className="rounded-full p-2 text-slate-400 hover:text-red-600"
                   onClick={() => borrar('hucha_movimientos', m.id)}
                 >
                   <Icono nombre="papelera" className="h-4 w-4" />
@@ -357,7 +357,7 @@ function FormHucha({ abierto, onCerrar, hucha }: { abierto: boolean; onCerrar: (
         </label>
         <fieldset>
           <legend>Icono</legend>
-          <div className="mt-1 flex flex-wrap gap-1.5">
+          <div className="mt-1 flex flex-wrap gap-2">
             {ICONOS_HUCHA.map((ic) => (
               <button
                 key={ic.nombre}

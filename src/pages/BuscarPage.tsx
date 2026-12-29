@@ -47,7 +47,7 @@ export function BuscarPage() {
           onChange={(e) => cambiar({ q: e.target.value })}
         />
         {anios.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Periodo">
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Periodo">
             {anios.map((a) => (
               <Chip key={a} activo={anio === a} onClick={() => cambiar({ anio: String(a) })}>{a}</Chip>
             ))}
@@ -59,7 +59,7 @@ export function BuscarPage() {
       {q.trim() === '' ? (
         sugerencias.length > 0 && (
           <Card titulo="Tus conceptos">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {sugerencias.map((s) => (
                 <Chip key={s} onClick={() => cambiar({ q: s })}>{s}</Chip>
               ))}
@@ -147,7 +147,7 @@ function GrupoCard({ g, unico }: { g: GrupoConcepto; unico: boolean }) {
   const max = Math.max(...g.meses.map((m) => m.importe))
   return (
     <Card titulo={g.concepto} accion={!unico && <Dinero c={g.total} dash={false} className="font-semibold" />}>
-      <ul className="space-y-1.5">
+      <ul className="space-y-2">
         {[...g.meses].reverse().map((m) => (
           <li key={m.fecha} className="grid grid-cols-[8.5rem_1fr_auto] items-center gap-3 text-sm">
             <Link to={`/mes/${m.fecha.slice(0, 7)}`} className="text-sky-800 hover:underline dark:text-sky-300">{nombreMes(m.fecha)}</Link>

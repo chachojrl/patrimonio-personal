@@ -26,7 +26,7 @@ function SelectorCuenta({ className, vertical }: { className?: string; vertical?
   const { cuentas, activa, cambiar } = useCuentas()
   if (!cuentas || cuentas.length < 2 || !activa) return null
   return (
-    <div role="group" aria-label="Cuenta" className={cx('flex gap-0.5 rounded-[9px] bg-[#dfe4eb] p-0.5 dark:bg-[#1c1c1e]', vertical && 'flex-col', className)}>
+    <div role="group" aria-label="Cuenta" className={cx('flex gap-0.5 rounded-lg bg-[#dfe4eb] p-0.5 dark:bg-[#1c1c1e]', vertical && 'flex-col', className)}>
       {cuentas.map((c) => (
         <button
           key={c.id}
@@ -34,7 +34,7 @@ function SelectorCuenta({ className, vertical }: { className?: string; vertical?
           aria-pressed={c.id === activa.id}
           onClick={() => c.id !== activa.id && cambiar(c.id)}
           className={cx(
-            'flex min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium',
+            'flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium',
             vertical ? 'justify-start px-3' : 'justify-center',
             c.id === activa.id ? 'bg-white text-marino shadow-sm dark:bg-[#636366] dark:text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200',
           )}
@@ -89,9 +89,9 @@ function HojaMas({ enlaces, onCerrar }: { enlaces: EnlaceNav[]; onCerrar: () => 
   return (
     <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Más secciones">
       <button type="button" aria-label="Cerrar" className="anim-fondo absolute inset-0 bg-black/30" onClick={onCerrar} />
-      <div className="anim-subir absolute inset-x-0 bottom-0 rounded-t-[14px] bg-[#eef1f5] px-4 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] pt-2 dark:bg-[#1c1c1e]">
+      <div className="anim-subir absolute inset-x-0 bottom-0 rounded-t-2xl bg-[#eef1f5] px-4 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] pt-2 dark:bg-[#1c1c1e]">
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 dark:bg-slate-600" aria-hidden />
-        <nav className="overflow-hidden rounded-[10px] bg-white dark:bg-[#2c2c2e]">
+        <nav className="overflow-hidden rounded-xl bg-white dark:bg-[#2c2c2e]">
           {enlaces.map((e) => (
             <NavLink key={e.to} to={e.to} onClick={onCerrar} className="ios-fila flex items-stretch active:bg-slate-200/70 dark:active:bg-white/10">
               <span className="flex items-center py-2.5 pl-4 text-marino dark:text-sky-300"><Icono nombre={e.icono} className="h-6 w-6" /></span>
@@ -145,7 +145,7 @@ export function Layout() {
   // Móvil: Inicio, Mes, Apuntar, Resumen y «Más» (el resto, en una hoja que sube desde abajo)
   const enMas = [historial, ajustes, ...extras]
   const masActivo = enMas.some((e) => pathname.startsWith(e.to))
-  const claseTab = (activo: boolean) => cx('flex flex-col items-center gap-0.5 pt-1.5 text-[10px] font-medium', activo ? 'text-marino dark:text-sky-300' : 'text-slate-500 dark:text-slate-400')
+  const claseTab = (activo: boolean) => cx('flex flex-col items-center gap-0.5 pt-2 text-[11px] font-medium', activo ? 'text-marino dark:text-sky-300' : 'text-slate-500 dark:text-slate-400')
   const claseEnlace = ({ isActive }: { isActive: boolean }) =>
     cx('flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium', isActive ? 'bg-marino text-white dark:bg-sky-800' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800')
 
@@ -162,7 +162,7 @@ export function Layout() {
           type="button"
           data-guia="apuntar"
           onClick={() => setApuntando(true)}
-          className="mb-4 flex items-center justify-center gap-1.5 rounded-lg bg-marino px-3 py-2 text-sm font-semibold text-white hover:bg-marino-claro dark:bg-sky-700 dark:hover:bg-sky-600"
+          className="mb-4 flex items-center justify-center gap-2 rounded-lg bg-marino px-3 py-2 text-sm font-semibold text-white hover:bg-marino-claro dark:bg-sky-700 dark:hover:bg-sky-600"
         >
           <Icono nombre="mas" className="h-4 w-4" grosor={2.4} />
           Apuntar gasto
@@ -199,7 +199,7 @@ export function Layout() {
       </aside>
 
       {/* Cabecera móvil */}
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--borde)] bg-white/95 px-4 pb-1.5 pt-[calc(env(safe-area-inset-top)+0.5rem)] backdrop-blur dark:bg-black/85 md:hidden">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--borde)] bg-white/95 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] backdrop-blur dark:bg-black/85 md:hidden">
         <div className="flex items-center gap-2">
           <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-7 w-7" />
           <span className="font-semibold text-marino dark:text-sky-300">Presupuesto</span>

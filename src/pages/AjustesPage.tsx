@@ -148,7 +148,7 @@ export function AjustesPage() {
   const lista = (
     <div>
       <h1 className="mb-3 px-1 text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Ajustes</h1>
-      <label className="mb-6 flex h-9 items-center gap-1.5 rounded-[10px] bg-[#dfe4eb] px-2 text-slate-500 dark:bg-[#1c1c1e] dark:text-slate-400">
+      <label className="mb-6 flex h-9 items-center gap-2 rounded-xl bg-[#dfe4eb] px-2 text-slate-500 dark:bg-[#1c1c1e] dark:text-slate-400">
         <Icono nombre="lupa" className="h-[18px] w-[18px] shrink-0" grosor={2.2} />
         <input
           type="search"
@@ -172,7 +172,7 @@ export function AjustesPage() {
         <Link
           to={compartida && supabase ? '/ajustes/compartida' : '/ajustes/perfil'}
           className={cx(
-            'ios-fila flex items-center gap-3.5 px-4 py-3 transition-colors',
+            'ios-fila flex items-center gap-4 px-4 py-3 transition-colors',
             // Resaltado solo en pantallas anchas (en el móvil la lista y el detalle no se ven a la vez)
             enPanel === 'perfil' ? 'lg:bg-marino lg:dark:bg-sky-700' : 'lg:hover:bg-slate-50 lg:dark:hover:bg-white/5',
             'active:bg-slate-200/70',
@@ -180,7 +180,7 @@ export function AjustesPage() {
         >
           <Avatar nombre={nombre || '?'} />
           <span className="min-w-0 flex-1">
-            <span className={cx('block truncate text-[20px] font-semibold leading-tight', 'text-slate-900 dark:text-white', enPanel === 'perfil' && 'lg:text-white')}>
+            <span className={cx('block truncate text-[22px] font-semibold leading-tight', 'text-slate-900 dark:text-white', enPanel === 'perfil' && 'lg:text-white')}>
               {nombre || 'Pon tu nombre'}
             </span>
             <span className={cx('mt-0.5 block truncate text-[13px]', 'text-slate-500 dark:text-slate-400', enPanel === 'perfil' && 'lg:text-white/80')}>
@@ -285,7 +285,7 @@ function Detalle({ id, titulo, children }: { id: Id; titulo: string; children: R
         </Link>
         <h2 className="max-w-[55%] truncate text-[17px] font-semibold text-slate-900 dark:text-white">{titulo}</h2>
       </div>
-      <h2 className="mb-5 mt-1 hidden px-1 text-[26px] font-bold tracking-tight text-slate-900 dark:text-white lg:block" id={`ajustes-${id}`}>
+      <h2 className="mb-6 mt-1 hidden px-1 text-[26px] font-bold tracking-tight text-slate-900 dark:text-white lg:block" id={`ajustes-${id}`}>
         {titulo}
       </h2>
       {children}
@@ -298,7 +298,7 @@ function Portada({ icono, color, titulo, texto }: { icono: NombreIcono; color: s
   return (
     <div className="mb-6 flex flex-col items-center tarjeta px-6 py-6 text-center">
       <IconoApp nombre={icono} color={color} grande />
-      <h3 className="mt-3 text-[20px] font-bold text-slate-900 dark:text-white">{titulo}</h3>
+      <h3 className="mt-3 text-[22px] font-bold text-slate-900 dark:text-white">{titulo}</h3>
       <p className="mt-1 max-w-sm text-[15px] leading-snug text-slate-500 dark:text-slate-400">{texto}</p>
     </div>
   )
@@ -340,7 +340,7 @@ function PerfilDetalle({ email }: { email: string }) {
     <>
       <div className="mb-6 flex flex-col items-center text-center">
         <Avatar nombre={valor || '?'} grande />
-        <p className="mt-3 text-[24px] font-semibold text-slate-900 dark:text-white">{valor.trim() || 'Sin nombre'}</p>
+        <p className="mt-3 text-[26px] font-semibold text-slate-900 dark:text-white">{valor.trim() || 'Sin nombre'}</p>
         {email && <p className="text-[15px] text-slate-500">{email}</p>}
       </div>
       <Grupo pie={<>Es el nombre de la cuenta: sale en la portada del informe PDF y en el nombre del archivo.{yo ? ' Se guarda en tu perfil y se ve igual en todos tus dispositivos.' : ''}</>}>
@@ -391,7 +391,7 @@ function GuiaDetalle() {
         texto="Todo lo que puedes hacer, explicado paso a paso. Toca una ficha para leerla o busca lo que necesites."
       />
       <BotonGrande onClick={empezarRecorrido}>Hacer el recorrido guiado</BotonGrande>
-      <label className="mb-2 flex h-9 items-center gap-1.5 rounded-[10px] bg-[#dfe4eb] px-2 text-slate-500 dark:bg-[#1c1c1e] dark:text-slate-400">
+      <label className="mb-2 flex h-9 items-center gap-2 rounded-xl bg-[#dfe4eb] px-2 text-slate-500 dark:bg-[#1c1c1e] dark:text-slate-400">
         <Icono nombre="lupa" className="h-[18px] w-[18px] shrink-0" grosor={2.2} />
         <input
           type="search"
@@ -437,7 +437,7 @@ function GuiaDetalle() {
                     {f.secciones.map((sec, i) => (
                       <div key={i}>
                         {sec.titulo && <h4 className="mb-1 text-[13px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{sec.titulo}</h4>}
-                        <ul className="space-y-1.5 text-[15px] leading-snug text-slate-700 dark:text-slate-300">
+                        <ul className="space-y-2 text-[15px] leading-snug text-slate-700 dark:text-slate-300">
                           {sec.pasos.map((p) => (
                             <li key={p} className="flex gap-2">
                               <span className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-slate-300 dark:bg-slate-600" aria-hidden />
@@ -448,7 +448,7 @@ function GuiaDetalle() {
                       </div>
                     ))}
                     {f.consejo && (
-                      <p className="flex gap-2 rounded-lg bg-sky-50 px-3 py-2 text-[14px] leading-snug text-sky-900 dark:bg-sky-400/10 dark:text-sky-200">
+                      <p className="flex gap-2 rounded-lg bg-sky-50 px-3 py-2 text-[15px] leading-snug text-sky-900 dark:bg-sky-400/10 dark:text-sky-200">
                         <Icono nombre="brillo" className="mt-0.5 h-4 w-4 shrink-0" />
                         <span>{f.consejo}</span>
                       </p>
@@ -759,7 +759,7 @@ function InteresesDetalle() {
               <button
                 type="button"
                 aria-label={`Quitar la TAE desde ${nombreMes(t.desde)}`}
-                className="-mr-1 rounded-full p-1.5 text-[#FF3B30] active:bg-slate-200/70 dark:text-[#FF453A] dark:active:bg-white/10"
+                className="-mr-1 rounded-full p-2 text-[#FF3B30] active:bg-slate-200/70 dark:text-[#FF453A] dark:active:bg-white/10"
                 onClick={() => guardar(tramos.filter((_, j) => j !== i))}
               >
                 <Icono nombre="papelera" className="h-5 w-5" />
@@ -991,7 +991,7 @@ function RecordatoriosDetalle() {
 function MiniPantalla({ modo }: { modo: 'claro' | 'oscuro' }) {
   const claro = modo === 'claro'
   return (
-    <span className={cx('flex flex-1 flex-col gap-1.5 px-2 pt-3', claro ? 'bg-[#eef1f5]' : 'bg-black')}>
+    <span className={cx('flex flex-1 flex-col gap-2 px-2 pt-3', claro ? 'bg-[#eef1f5]' : 'bg-black')}>
       <span className={cx('h-2 w-3/5 rounded-sm', claro ? 'bg-slate-800' : 'bg-slate-200')} />
       <span className={cx('h-7 rounded', claro ? 'bg-white' : 'bg-[#2c2c2e]')} />
       <span className={cx('h-5 rounded', claro ? 'bg-white' : 'bg-[#2c2c2e]')} />
@@ -1018,8 +1018,8 @@ function AparienciaDetalle({ tema, setTema }: { tema: Tema; setTema: (t: Tema) =
       <Grupo titulo="Tema" pie="Automático sigue el modo claro u oscuro del dispositivo.">
         <div className="grid grid-cols-3 gap-2 px-3 py-5">
           {opciones.map(({ t, pantalla }) => (
-            <button key={t} type="button" onClick={() => setTema(t)} aria-pressed={tema === t} className="flex flex-col items-center gap-2.5">
-              <span className={cx('flex h-[132px] w-[72px] overflow-hidden rounded-[14px] border', tema === t ? 'border-marino ring-2 ring-marino/40 dark:border-sky-400 dark:ring-sky-400/40' : 'border-slate-300 dark:border-slate-600')}>{pantalla}</span>
+            <button key={t} type="button" onClick={() => setTema(t)} aria-pressed={tema === t} className="flex flex-col items-center gap-2">
+              <span className={cx('flex h-[132px] w-[72px] overflow-hidden rounded-2xl border', tema === t ? 'border-marino ring-2 ring-marino/40 dark:border-sky-400 dark:ring-sky-400/40' : 'border-slate-300 dark:border-slate-600')}>{pantalla}</span>
               <span className="text-[15px] text-slate-900 dark:text-slate-100">{NOMBRE_TEMA[t]}</span>
               <Marcado si={tema === t} />
             </button>
@@ -1049,7 +1049,7 @@ function AparienciaDetalle({ tema, setTema }: { tema: Tema; setTema: (t: Tema) =
         <div className="ios-fila">
           <div className="ios-sep ml-4 flex min-h-[52px] items-center gap-3 pr-4">
             <span className="flex-1 text-[17px] text-slate-900 dark:text-slate-100">Céntimos</span>
-            <span role="radiogroup" aria-label="Céntimos" className="flex rounded-[9px] bg-[#eeeef0] p-0.5 dark:bg-[#2c2c2e]">
+            <span role="radiogroup" aria-label="Céntimos" className="flex rounded-lg bg-[#eeeef0] p-0.5 dark:bg-[#2c2c2e]">
               {([[false, 'Mostrar'], [true, 'Redondear']] as const).map(([v, txt]) => (
                 <button
                   key={txt}
@@ -1057,7 +1057,7 @@ function AparienciaDetalle({ tema, setTema }: { tema: Tema; setTema: (t: Tema) =
                   role="radio"
                   aria-checked={prefs.redondear === v}
                   onClick={() => setPreferencias({ redondear: v })}
-                  className={cx('rounded-[7px] px-3.5 py-1.5 text-[13px] font-medium text-slate-900 dark:text-white', prefs.redondear === v && 'bg-white shadow-sm dark:bg-[#636366]')}
+                  className={cx('rounded-md px-4 py-1.5 text-[13px] font-medium text-slate-900 dark:text-white', prefs.redondear === v && 'bg-white shadow-sm dark:bg-[#636366]')}
                 >
                   {txt}
                 </button>

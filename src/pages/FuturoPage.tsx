@@ -139,10 +139,10 @@ export function FuturoPage() {
   const llega90 = llegadaPercentil(sim, 0.9)
   const fechaEn = (t: number) => normal[t].fecha
 
-  const segmento = (activo: boolean) => cx('rounded-[7px] px-1 py-1 text-[13px] font-medium', activo ? 'bg-white text-slate-900 shadow-sm dark:bg-[#636366] dark:text-white' : 'text-slate-700 dark:text-slate-300')
+  const segmento = (activo: boolean) => cx('rounded-md px-1 py-1 text-[13px] font-medium', activo ? 'bg-white text-slate-900 shadow-sm dark:bg-[#636366] dark:text-white' : 'text-slate-700 dark:text-slate-300')
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
         <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Futuro</h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -151,7 +151,7 @@ export function FuturoPage() {
       </div>
 
       <Card titulo="Tu patrimonio">
-        <div className="mb-3 grid grid-cols-4 gap-0.5 rounded-[9px] bg-[#dfe4eb] p-0.5 dark:bg-white/10" role="tablist" aria-label="Plazo">
+        <div className="mb-3 grid grid-cols-4 gap-0.5 rounded-lg bg-[#dfe4eb] p-0.5 dark:bg-white/10" role="tablist" aria-label="Plazo">
           {PLAZOS.map((a) => (
             <button key={a} type="button" role="tab" aria-selected={a === anios} onClick={() => setAnios(a)} className={segmento(a === anios)}>
               {a} años
@@ -173,13 +173,13 @@ export function FuturoPage() {
           {deHoy ? ` (${eur(fin.total - imp(fin), { dash: false })} en euros de entonces)` : ''}.
         </p>
 
-        <div className="mt-3 grid max-w-xs grid-cols-2 gap-0.5 rounded-[9px] bg-[#dfe4eb] p-0.5 dark:bg-white/10" role="tablist" aria-label="Tipo de gráfica">
+        <div className="mt-3 grid max-w-xs grid-cols-2 gap-0.5 rounded-lg bg-[#dfe4eb] p-0.5 dark:bg-white/10" role="tablist" aria-label="Tipo de gráfica">
           <button type="button" role="tab" aria-selected={modo === 'escenarios'} onClick={() => setModo('escenarios')} className={segmento(modo === 'escenarios')}>Escenarios</button>
           <button type="button" role="tab" aria-selected={modo === 'desglose'} onClick={() => setModo('desglose')} className={segmento(modo === 'desglose')}>De dónde sale</button>
         </div>
         <div className="mt-2"><LineaProyeccion datos={datosGrafica} modo={modo} meta={!compartida && libertad ? libertad.numero : null} /></div>
         <p className="mt-1 text-xs text-slate-500">Toca o pasa por encima de la gráfica para ver cada momento por cuentas y cuánto es tuyo y cuánto rentabilidad.</p>
-        <div className="mt-2 space-y-1.5">
+        <div className="mt-2 space-y-2">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" className="h-4 w-4" checked={deHoy} onChange={(e) => setDeHoy(e.target.checked)} />
             En euros de hoy (descontando un {formatTae(inflacion)} de inflación al año)
@@ -257,7 +257,7 @@ export function FuturoPage() {
                     invertidos, tendrías {eur(difInvertir, { dash: false })} más{deHoy ? ' (en euros de hoy)' : ''}. Deja siempre un colchón para imprevistos.</>
                 )}
                 <div className="mt-2">
-                  <button type="button" onClick={() => setInvertir(!invertir)} className="rounded-lg bg-white px-2.5 py-1 text-[13px] font-medium text-amber-900 shadow-sm hover:bg-amber-100 dark:bg-white/10 dark:text-amber-100">
+                  <button type="button" onClick={() => setInvertir(!invertir)} className="rounded-lg bg-white px-2 py-1 text-[13px] font-medium text-amber-900 shadow-sm hover:bg-amber-100 dark:bg-white/10 dark:text-amber-100">
                     {invertir ? 'Dejarlo en la cuenta' : 'Probar a invertirlo'}
                   </button>
                 </div>
@@ -296,7 +296,7 @@ export function FuturoPage() {
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div>
               <div className="text-[13px] text-slate-500">Tu número</div>
-              <div className="text-[28px] font-bold tracking-tight"><Dinero c={libertad.numero} dash={false} /></div>
+              <div className="text-[26px] font-bold tracking-tight"><Dinero c={libertad.numero} dash={false} /></div>
               <div className="text-xs text-slate-500">
                 ({eur(libertad.gastoAnual, { dash: false })} al año de gastos
                 {libertad.impuestosAnual > 0 && ` + ${eur(libertad.impuestosAnual, { dash: false })} de impuestos al sacarlo`}) ÷ {formatTae(retirada)}
@@ -306,7 +306,7 @@ export function FuturoPage() {
             </div>
             <div>
               <div className="text-[13px] text-slate-500">Llevas</div>
-              <div className="text-[28px] font-bold tracking-tight">{Math.min(999, Math.round(libertad.progreso * 100))} %</div>
+              <div className="text-[26px] font-bold tracking-tight">{Math.min(999, Math.round(libertad.progreso * 100))} %</div>
               <div className="text-xs text-slate-500">
                 {libertad.progreso >= 1
                   ? '¡Ya podrías vivir de tus ahorros!'
@@ -328,7 +328,7 @@ export function FuturoPage() {
             </p>
           )}
 
-          <div className="mt-5 space-y-4">
+          <div className="mt-6 space-y-4">
             <Deslizador
               etiqueta="Lo que sacarías al año"
               valor={retirada} min={2.5} max={6} paso={0.25}
@@ -410,7 +410,7 @@ function InversionMensual({ mediaInv }: { mediaInv: number }) {
           onChange={(e) => setTexto(e.target.value)}
           onBlur={guardar}
           onKeyDown={(e) => e.key === 'Enter' && guardar()}
-          className={cx('num w-32 shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-right text-[15px] outline-none focus:border-marino dark:border-white/15 dark:bg-white/5', mal && 'border-red-400')}
+          className={cx('num w-32 shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-2 text-right text-[15px] outline-none focus:border-marino dark:border-white/15 dark:bg-white/5', mal && 'border-red-400')}
         />
       </label>
       <p className="mt-1 text-xs text-slate-500">
@@ -434,7 +434,7 @@ function Deslizador({ etiqueta, valor, min, max, paso, texto, onCambio, onSoltar
       </span>
       <input
         type="range"
-        className="mt-1.5 w-full accent-marino dark:accent-sky-400"
+        className="mt-2 w-full accent-marino dark:accent-sky-400"
         min={min}
         max={max}
         step={paso}

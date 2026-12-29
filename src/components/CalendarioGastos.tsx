@@ -58,7 +58,7 @@ export function CalendarioGastos({ anio }: { anio: number }) {
                   aria-pressed={dia === d}
                   onClick={() => setDia(dia === d ? null : d)}
                   className={cx(
-                    'relative flex aspect-square flex-col items-center justify-center rounded-md text-[12px] tabular-nums',
+                    'relative flex aspect-square flex-col items-center justify-center rounded-md text-[13px] tabular-nums',
                     futuro ? 'text-slate-300 dark:text-slate-600' : 'text-slate-700 dark:text-slate-200',
                     !x && 'bg-slate-100 dark:bg-white/5',
                     dia === d && 'ring-2 ring-marino dark:ring-sky-400',
@@ -100,14 +100,14 @@ export function CalendarioGastos({ anio }: { anio: number }) {
       </p>
 
       {maxSemana > 0 && (
-        <div className="mt-5">
+        <div className="mt-6">
           <h3 className="text-[15px] font-semibold">Gasto medio por día de la semana · {anio}</h3>
           {!discreto && peor.media > mediaGeneral * 1.4 && (
             <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
               Los {peor.dia.toLowerCase()}s gastas {(peor.media / mediaGeneral).toLocaleString('es-ES', { maximumFractionDigits: 1 })} veces más que la media.
             </p>
           )}
-          <ul className="mt-2 space-y-1.5">
+          <ul className="mt-2 space-y-2">
             {semana.map((x) => (
               <li key={x.dia} className="flex items-center gap-2 text-sm">
                 <span className="w-20 shrink-0 text-slate-600 dark:text-slate-300">{x.dia}</span>

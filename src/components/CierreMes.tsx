@@ -141,7 +141,7 @@ export function CierreMes({
         {propuestas.length > 0 && (
           <Paso n={0} hecho titulo="Aportaciones a tus huchas">
             <p className="text-xs text-slate-500">Lo que pensabas meter este mes. Cámbialo o desmárcalo; se aparta al cerrar el mes.</p>
-            <ul className="mt-1.5 space-y-1.5">
+            <ul className="mt-2 space-y-2">
               {propuestas.map((p) => {
                 const a = aporte(p.hucha.id, p.importe)
                 return (

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../data/store'
 import { fechaMesNuevo, ultimoMes } from '../lib/operaciones'
-import { MESES, nombreMes, opcionesMesInicio, partes } from '../lib/fechas'
+import { MESES, mesActual, nombreMes, opcionesMesInicio, partes } from '../lib/fechas'
 import { Boton, Modal } from './ui'
 import { CierreMes } from './CierreMes'
 import { Icono } from './ios'
@@ -21,6 +21,8 @@ export function CrearMesBoton({ className }: { className?: string }) {
   const fecha = fechaMesNuevo(datos)
   const nombre = nombreMes(fecha)
   const anterior = ultimoMes(datos)
+  // Solo destaca cuando toca: al no haber ningún mes o al empezar uno que aún no está creado
+  const toca = !anterior || fecha <= mesActual()
   const anteriorAbierto = anterior?.estado === 'Abierto' ? anterior : null
 
   function abrir() {
@@ -49,7 +51,7 @@ export function CrearMesBoton({ className }: { className?: string }) {
 
   return (
     <>
-      <Boton variante="primario" className={className} onClick={abrir}>
+      <Boton variante={toca ? 'primario' : 'secundario'} className={className} onClick={abrir}>
         <Icono nombre="mas" className="h-4 w-4" grosor={2.4} />Crear mes nuevo
       </Boton>
       <Modal

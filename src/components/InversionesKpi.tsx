@@ -15,13 +15,13 @@ export function InversionesKpi({ grande }: { grande?: boolean }) {
   const real = ultimo?.mes.valor_real_inversiones ?? null
 
   return (
-    <div className="tarjeta p-3.5 sm:p-4">
+    <div className="tarjeta p-4 sm:p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="text-[13px] text-slate-500 dark:text-slate-400">Total en inversiones</div>
         {ultimo && !editando && (
           <button
             type="button"
-            className="-mr-1 -mt-1 shrink-0 rounded px-1.5 text-sm text-sky-700 hover:bg-slate-100 dark:text-sky-400 dark:hover:bg-slate-800"
+            className="-mr-1 -mt-1 shrink-0 rounded px-2 text-sm text-sky-700 hover:bg-slate-100 dark:text-sky-400 dark:hover:bg-slate-800"
             onClick={() => setEditando(true)}
             aria-label="Actualizar el valor actual de las inversiones"
             title="Actualizar el valor actual"
@@ -30,7 +30,7 @@ export function InversionesKpi({ grande }: { grande?: boolean }) {
           </button>
         )}
       </div>
-      <div className={cx('mt-0.5 font-bold tracking-tight', grande ? 'text-[22px] sm:text-2xl' : 'text-lg')}>
+      <div className={cx('mt-0.5 font-bold tracking-tight', grande ? 'text-[22px]' : 'text-lg')}>
         {editando && ultimo ? (
           <CeldaImporte
             ariaLabel="Valor actual de las inversiones"
@@ -82,7 +82,7 @@ export function FilaInversiones({ marca }: { marca?: ReactNode }) {
   return (
     <div className="ios-fila flex items-stretch">
       {marca && <span className="flex items-center pl-4">{marca}</span>}
-      <div className={cx('ios-sep flex min-h-11 flex-1 items-center gap-2 py-2 pr-2', marca ? 'ml-2.5' : 'ml-4')}>
+      <div className={cx('ios-sep flex min-h-11 flex-1 items-center gap-2 py-2 pr-2', marca ? 'ml-2' : 'ml-4')}>
         <div className="min-w-0 flex-1">
           <div className="text-[17px] leading-tight">Inversiones</div>
           <div className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">

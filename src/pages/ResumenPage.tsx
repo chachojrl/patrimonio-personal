@@ -34,7 +34,7 @@ export function ResumenPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Resumen {anio}</h1>
         {lista.length > 1 && (
-          <div className="flex flex-wrap gap-0.5 rounded-[9px] bg-[#dfe4eb] p-0.5 dark:bg-[#1c1c1e]" role="tablist" aria-label="Año">
+          <div className="flex flex-wrap gap-0.5 rounded-lg bg-[#dfe4eb] p-0.5 dark:bg-[#1c1c1e]" role="tablist" aria-label="Año">
             {lista.map((a) => (
               <button
                 key={a}
@@ -42,7 +42,7 @@ export function ResumenPage() {
                 role="tab"
                 aria-selected={a === anio}
                 onClick={() => navigate(`/resumen/${a}`)}
-                className={cx('rounded-[7px] px-3 py-1 text-[13px] font-medium', a === anio ? 'bg-white text-slate-900 shadow-sm dark:bg-[#636366] dark:text-white' : 'text-slate-700 dark:text-slate-300')}
+                className={cx('rounded-md px-3 py-1 text-[13px] font-medium', a === anio ? 'bg-white text-slate-900 shadow-sm dark:bg-[#636366] dark:text-white' : 'text-slate-700 dark:text-slate-300')}
               >
                 {a}
               </button>

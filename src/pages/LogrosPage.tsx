@@ -15,7 +15,7 @@ export function LogrosPage() {
   const pendientes = ls.filter((l) => !l.conseguido).sort((a, b) => b.progreso - a.progreso)
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
         <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Logros</h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -27,8 +27,8 @@ export function LogrosPage() {
         <h2 id="titulo-rachas" className="mb-2 px-0.5 text-[15px] font-semibold text-slate-900 dark:text-white">Rachas</h2>
         <div className="franja">
           {rs.map((r) => (
-            <div key={r.id} className="tarjeta p-3.5 sm:p-4" title={r.explicacion}>
-              <div className="flex min-h-[2.25rem] items-start gap-1.5 text-[13px] leading-tight text-slate-500 dark:text-slate-400">
+            <div key={r.id} className="tarjeta p-4 sm:p-4" title={r.explicacion}>
+              <div className="flex min-h-[2.25rem] items-start gap-2 text-[13px] leading-tight text-slate-500 dark:text-slate-400">
                 <Icono nombre={r.icono} className={cx('h-4 w-4 shrink-0', r.actual > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400')} />
                 <span>{r.titulo}</span>
               </div>
@@ -39,7 +39,7 @@ export function LogrosPage() {
             </div>
           ))}
         </div>
-        <p className="mt-1.5 px-1 text-xs text-slate-500">El mes en curso suma cuando lo cumples; mientras tanto no rompe la racha.</p>
+        <p className="mt-2 px-1 text-xs text-slate-500">El mes en curso suma cuando lo cumples; mientras tanto no rompe la racha.</p>
       </section>
 
       {conseguidos.length > 0 && (
@@ -66,7 +66,7 @@ export function LogrosPage() {
 function FilaLogro({ l }: { l: Logro }) {
   const si = !!l.conseguido
   return (
-    <li className={cx('flex items-center gap-3 rounded-lg p-2.5', si ? 'bg-amber-50 dark:bg-amber-400/10' : 'bg-slate-50 dark:bg-white/5')}>
+    <li className={cx('flex items-center gap-3 rounded-lg p-2', si ? 'bg-amber-50 dark:bg-amber-400/10' : 'bg-slate-50 dark:bg-white/5')}>
       <span
         className={cx(
           'flex h-11 w-11 shrink-0 items-center justify-center rounded-full',
@@ -81,7 +81,7 @@ function FilaLogro({ l }: { l: Logro }) {
         <div className="text-xs text-slate-500 dark:text-slate-400">{si ? `Conseguido en ${fechaLogro(l.conseguido!)}` : l.descripcion}</div>
         {!si && (
           <>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" role="meter" aria-label={`Progreso de ${l.titulo}`} aria-valuenow={Math.round(l.progreso * 100)} aria-valuemin={0} aria-valuemax={100}>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" role="meter" aria-label={`Progreso de ${l.titulo}`} aria-valuenow={Math.round(l.progreso * 100)} aria-valuemin={0} aria-valuemax={100}>
               <div className="h-full rounded-full bg-amber-500" style={{ width: `${Math.round(l.progreso * 100)}%` }} />
             </div>
             <div className="mt-0.5 text-[11px] text-slate-500">{l.textoProgreso}</div>

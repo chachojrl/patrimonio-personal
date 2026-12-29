@@ -68,7 +68,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
         </nav>
         <input
           aria-label="Título del mes"
-          className="celda -ml-2 text-[24px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-[26px]"
+          className="celda -ml-2 text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-[26px]"
           value={mes.titulo}
           disabled={cerrado}
           onChange={(e) => actualizar('months', mes.id, { titulo: e.target.value })}
@@ -82,7 +82,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
 
       {exceso > 0 && (cerrado || c.saldoDisponible < 0) && (
         <div role="alert" className="flex items-center gap-3 tarjeta px-4 py-3 text-[15px]">
-          <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-[#FF3B30] text-white"><Icono nombre="alerta" className="h-[18px] w-[18px]" /></span>
+          <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-md bg-[#FF3B30] text-white"><Icono nombre="alerta" className="h-[18px] w-[18px]" /></span>
           <span>
             <strong>{c.saldoDisponible < 0 ? 'Te has quedado en negativo:' : 'Has gastado más de lo que ha entrado:'}</strong>{' '}
             {c.saldoDisponible < 0 ? <>te faltan {eur(-c.saldoDisponible, { dash: false })} en la cuenta.</> : <>{eur(exceso)} de más.</>}
@@ -92,7 +92,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
       {/* Mes abierto: si aún no has cobrado, tiras de lo que sobró del mes anterior. No es una alarma. */}
       {exceso > 0 && !cerrado && c.saldoDisponible >= 0 && (
         <div role="status" className="flex items-center gap-3 tarjeta px-4 py-3 text-[15px]">
-          <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-marino text-white dark:bg-sky-500"><Icono nombre="billete" className="h-[18px] w-[18px]" /></span>
+          <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-md bg-marino text-white dark:bg-sky-500"><Icono nombre="billete" className="h-[18px] w-[18px]" /></span>
           <span>
             Llevas {eur(exceso, { dash: false })} más gastado que ingresado este mes, pero lo cubres con lo que te sobró del anterior.
             Te quedan <strong>{eur(c.saldoDisponible, { dash: false })}</strong>.
@@ -103,7 +103,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
       <GastosRaros monthId={mes.id} />
 
       {/* Resumen del mes */}
-        <section className="tarjeta panel-marca p-5" aria-labelledby="titulo-saldo">
+        <section className="tarjeta panel-marca p-4" aria-labelledby="titulo-saldo">
           <div className="md:grid md:grid-cols-2 md:items-center md:gap-6">
           <div>
           <h2 id="titulo-saldo" className="text-[15px] text-slate-500 dark:text-slate-400">Saldo disponible</h2>
@@ -216,7 +216,7 @@ function VistaMes({ mes, c }: { mes: Mes; c: NonNullable<ReturnType<ReturnType<t
               </>
             )}
           </div>
-          <p className="mt-1.5 px-4 text-[13px] leading-snug text-slate-500 dark:text-slate-400">
+          <p className="mt-2 px-4 text-[13px] leading-snug text-slate-500 dark:text-slate-400">
             Si escribes el saldo real, la diferencia con el calculado cuenta como ingreso extra o como gasto no apuntado.
             {!compartida && ' El valor real de las inversiones sustituye a la estimación en este mes y los siguientes. Los intereses que escribas sustituyen a los estimados con la TAE. Si escribes el saldo real de la cuenta remunerada, la diferencia se ajusta sola y los meses siguientes parten de esa cifra.'}
           </p>
@@ -246,7 +246,7 @@ function FilaResumen({ titulo, c }: { titulo: string; c: number }) {
 
 function Total({ etiqueta, valor, cols }: { etiqueta: string; valor: number; cols?: string }) {
   return (
-    <div className={cx('mt-1 flex items-center justify-between border-t border-slate-200 px-2 pt-2.5 text-[17px] font-semibold dark:border-white/15', cols)}>
+    <div className={cx('mt-1 flex items-center justify-between border-t border-slate-200 px-2 pt-2 text-[17px] font-semibold dark:border-white/15', cols)}>
       <span>{etiqueta}</span>
       <Dinero c={valor} dash={false} />
     </div>
@@ -306,10 +306,10 @@ function TablaIngresos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
 function EtiquetaAuto({ texto }: { texto: string }) {
   return (
     <div className="px-2">
-      <span className="rounded bg-violet-100 px-1.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-900/50 dark:text-violet-300" title={texto}>
+      <span className="rounded bg-violet-100 px-2 text-[11px] font-semibold text-violet-800 dark:bg-violet-900/50 dark:text-violet-300" title={texto}>
         Automático
       </span>
-      <span className="ml-1.5 text-[11px] text-slate-500">{texto}</span>
+      <span className="ml-2 text-[11px] text-slate-500">{texto}</span>
     </div>
   )
 }
@@ -460,36 +460,38 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
         const bolsillo = apuntes.reduce((t, a) => t + (a.pagado_por ? a.importe : 0), 0)
         const auto = !!g.aportacion_cuenta
         const bloqueada = cerrado || auto
+        // Sin gasto este mes: una sola línea y en gris, para que destaquen los que sí tienen
+        const vacio = g.importe === 0 && apuntes.length === 0
         return (
           <div
             key={g.id}
             ref={ord.refFila(i)}
             style={ord.estilo(i)}
-            className={cx('grid grid-cols-[1.25rem_minmax(0,1fr)_6.75rem_2rem] items-center gap-x-1 border-b border-slate-100 py-1.5 dark:border-white/10 md:min-h-11 md:py-0.5', columnas)}
+            className={cx('grid grid-cols-[1.25rem_minmax(0,1fr)_6.75rem_2rem] items-center gap-x-1 border-b border-slate-100 py-1.5 dark:border-white/10 md:min-h-11 md:py-0.5', columnas, vacio && 'text-slate-500 dark:text-slate-400')}
           >
             <div className="col-start-1 row-start-1 md:col-auto md:row-auto">{!cerrado && <Asa {...ord.asa(i)} />}</div>
             {/* Móvil: nombre e importe; debajo apuntes y «+ € nota»; debajo la barra. Escritorio: todo en una fila. */}
             <div className="contents md:block md:min-w-0">
-              <div className="col-start-2 row-start-1 min-w-0">
+              <div className={cx('col-start-2 row-start-1 min-w-0', !vacio && 'font-semibold')}>
               <CeldaTextoLargo ariaLabel="Concepto de gasto" valor={g.concepto} disabled={bloqueada} onCambio={(v) => actualizar('expenses', g.id, { concepto: v })} />
               </div>
               <div className={cx('col-start-2 row-start-2 min-w-0', bloqueada && 'col-span-3')}>
               {auto && <EtiquetaAuto texto="Tu aportación a la cuenta compartida: se recalcula sola al cambiar tus ingresos." />}
               {(g.fijo || apuntes.length > 0 || g.reparto) && (
                 <div className="flex flex-wrap gap-2 px-2">
-                  {g.fijo && <span className="rounded bg-sky-100 px-1.5 text-[11px] font-semibold text-sky-800 dark:bg-sky-900/50 dark:text-sky-300" title="Se copia con el mismo importe al crear el mes siguiente">Fijo</span>}
+                  {g.fijo && <span className="rounded bg-sky-100 px-2 text-[11px] font-semibold text-sky-800 dark:bg-sky-900/50 dark:text-sky-300" title="Se copia con el mismo importe al crear el mes siguiente">Fijo</span>}
                   {g.reparto && (
-                    <span className="rounded bg-violet-100 px-1.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-900/50 dark:text-violet-300" title="Cómo se reparte este gasto">
+                    <span className="rounded bg-violet-100 px-2 text-[11px] font-semibold text-violet-800 dark:bg-violet-900/50 dark:text-violet-300" title="Cómo se reparte este gasto">
                       {g.reparto === 'mitad' ? 'A medias' : `Lo paga ${nombreDe(g.reparto.slice(2))}`}
                     </span>
                   )}
                   {bolsillo > 0 && (
-                    <span className="rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-900/50 dark:text-amber-300" title="Parte de este gasto la pagó alguien de su bolsillo: no salió de la cuenta común">
+                    <span className="rounded bg-amber-100 px-2 text-[11px] font-semibold text-amber-800 dark:bg-amber-900/50 dark:text-amber-300" title="Parte de este gasto la pagó alguien de su bolsillo: no salió de la cuenta común">
                       {eur(bolsillo, { dash: false })} de su bolsillo
                     </span>
                   )}
                   {apuntes.length > 0 && (
-                    <button type="button" onClick={() => setDesglose(g)} className="text-[12px] font-medium text-marino hover:underline dark:text-sky-300">
+                    <button type="button" onClick={() => setDesglose(g)} className="text-[13px] font-medium text-marino hover:underline dark:text-sky-300">
                       {apuntes.length} apunte{apuntes.length > 1 ? 's' : ''}
                     </button>
                   )}
@@ -503,10 +505,10 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
             <div className={cx('col-start-2 row-start-3 md:col-auto md:row-auto md:block', !g.fecha_vencimiento && 'hidden md:[&_input:not(:focus)]:text-slate-400')}>
               <CeldaFecha borrable ariaLabel={`Vencimiento ${g.concepto}`} valor={g.fecha_vencimiento} disabled={bloqueada} onCambio={(v) => actualizar('expenses', g.id, { fecha_vencimiento: v })} />
             </div>
-            <div className="col-start-3 row-start-1 self-start md:col-auto md:row-auto md:self-center">
+            <div className={cx(!vacio && 'font-semibold', 'col-start-3 row-start-1 self-start md:col-auto md:row-auto md:self-center')}>
               <CeldaImporte ariaLabel={`Importe ${g.concepto}`} valor={g.importe} disabled={bloqueada} onCambio={(v) => actualizar('expenses', g.id, { importe: v ?? 0 })} />
             </div>
-            <div className="col-span-2 col-start-3 row-start-2 min-w-0 md:col-span-1 md:col-start-auto md:row-auto">
+            <div className={cx('col-span-2 col-start-3 row-start-2 min-w-0 md:col-span-1 md:col-start-auto md:row-auto', vacio && !pendientes[g.id] && 'hidden md:block')}>
               {!bloqueada && (
                 <div className="flex items-center gap-1">
                   <input
@@ -624,7 +626,7 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
                     <span className="block text-xs text-slate-500">
                       {formatFechaHora(a.creado_en)}
                       {a.pagado_por && (
-                        <span className="ml-1.5 font-semibold text-amber-700 dark:text-amber-400">
+                        <span className="ml-2 font-semibold text-amber-700 dark:text-amber-400">
                           · {a.pagado_por === userId ? 'lo pagaste tú' : `lo pagó ${nombreDe(a.pagado_por)}`}
                           {a.saldado === 'cuenta' && a.devuelto_mes ? ', ya devuelto' : a.saldado === 'fuera' ? ', ya saldado' : ''}
                         </span>
@@ -765,7 +767,7 @@ function EstadoMes({ mes }: { mes: Mes }) {
           <Fila titulo="Reabrir mes" accion="azul" onClick={() => setConfirmarReabrir(true)} />
         )}
       </div>
-      <p className="mb-6 mt-1.5 px-4 text-[13px] leading-snug text-slate-500 dark:text-slate-400">
+      <p className="mb-6 mt-2 px-4 text-[13px] leading-snug text-slate-500 dark:text-slate-400">
         {mes.estado === 'Cerrado' ? 'Mes cerrado: todo está en solo lectura.' : 'Antes de cerrarlo te enseña un repaso del mes. Al cerrarlo queda en solo lectura.'}
       </p>
       <div className="overflow-hidden tarjeta">
