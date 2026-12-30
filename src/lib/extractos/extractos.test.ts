@@ -90,11 +90,38 @@ describe('proponer', () => {
   it('al aplicar, los saldos son los de los bancos', () => {
     const r = importar(base('Cerrado'))
     const m = calcular(r.datos).meses.slice(-1)[0]
-    // 10 € de Imagin al empezar; noviembre gastó 15 € que no están en los extractos
-    expect(m.saldoDisponible).toBe(15900 + 150000 + 1000 - 1500)
+    // 10 € de Imagin al empezar; noviembre gastó 15 € que no están en los extractos; 9 € aún pendientes
+    expect(m.saldoDisponible).toBe(15900 + 150000 + 1000 - 1500 - 900)
     expect(m.cuentaRemAcum).toBe(100550)
     expect(r.nuevos.expense_entries.find((a) => a.nota?.startsWith('Meson'))).toMatchObject({ importe: 2000, nota: 'Meson Inventado · pagaste 40,00 €, te devolvieron 20,00 €' })
     expect(r.datos.expense_entries.every((a) => a.importe > 0)).toBe(true)
+  })
+
+  describe('pagos pendientes de Revolut', () => {
+    const bar = (r: ReturnType<typeof proponer>) => r.lineas.filter((l) => l.nombre === 'Bar Pendiente')
+    /** El extracto siguiente: el pendiente ya confirmado, por el importe que se diga. */
+    const siguiente = (importe: number) => {
+      const e = leerExtracto(REVOLUT)
+      const u = e.movimientos[e.movimientos.length - 1]
+      return { ...e, pendientes: [], movimientos: [...e.movimientos, { ...e.pendientes[0], importe: -importe, saldo: u.saldo - importe }] }
+    }
+    it('se leen aparte y se proponen con aviso', () => {
+      const e = leerExtracto(REVOLUT)
+      expect(e.cuadra).toBe(true)
+      expect(e.pendientes).toMatchObject([{ fecha: '2026-12-28', texto: 'Bar Pendiente', importe: -900 }])
+      expect(bar(proponer(base(), [e]))).toMatchObject([{ importe: -900, estado: 'nueva', revisar: true, motivo: expect.stringMatching(/Pendiente en el banco/) }])
+    })
+    it('al confirmarse por lo mismo, no se repite', () => {
+      expect(bar(proponer(importar(base()).datos, [siguiente(900)]))).toMatchObject([{ estado: 'apuntada' }])
+    })
+    it('si se confirma por otro importe, avisa', () => {
+      expect(bar(proponer(importar(base()).datos, [siguiente(1150)]))).toMatchObject([{ importe: -1150, estado: 'nueva', revisar: true, motivo: expect.stringMatching(/Ya tienes 9,00 €/) }])
+    })
+    it('con el extracto viejo y el nuevo a la vez, solo cuenta el confirmado', () => {
+      const p = proponer(base(), [leerExtracto(REVOLUT), siguiente(900)])
+      expect(bar(p)).toHaveLength(1)
+      expect(bar(p)[0].motivo).toBeNull()
+    })
   })
 
   it('importar dos veces no duplica nada', () => {
@@ -134,7 +161,7 @@ describe('proponer', () => {
     poner('Ropa', 9500, 'Tienda')
     poner('Restaurantes', 6785, 'Cena de tres')
     const mov = (importe: number, saldo: number, quien: string) => ({ banco: 'santander' as const, fecha: '2026-11-21', texto: `Bizum De ${quien} Ficticio Concepto Sin Concepto`, detalle: '', importe, saldo })
-    const p = proponer(d, [{ banco: 'santander', titular: null, iban: null, cuadra: true, movimientos: [mov(2365, 2365, 'Uno'), mov(2211, 4576, 'Dos')] }])
+    const p = proponer(d, [{ banco: 'santander', titular: null, iban: null, cuadra: true, pendientes: [], movimientos: [mov(2365, 2365, 'Uno'), mov(2211, 4576, 'Dos')] }])
     const cena = d.expense_entries.find((a) => a.nota === 'Cena de tres')!
     expect(p.lineas.map((l) => l.destino)).toEqual([`d:a:${cena.id}`, `d:a:${cena.id}`])
     expect(aplicarLineas(d, p.lineas).datos.expense_entries.find((a) => a.id === cena.id)!.importe).toBe(2209)

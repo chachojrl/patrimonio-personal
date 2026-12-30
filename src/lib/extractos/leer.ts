@@ -27,6 +27,8 @@ export interface Extracto {
   titular: string | null
   iban: string | null
   movimientos: Movimiento[] // del más antiguo al más reciente
+  /** Pagos que el banco aún no ha confirmado (solo Revolut). No cuentan en el saldo y su importe puede cambiar. */
+  pendientes: Movimiento[]
   /** Saldo antes del primero + movimientos = saldo después del último. */
   cuadra: boolean
 }
@@ -94,6 +96,32 @@ function revolut(pags: Linea[][]): Fila[] {
       actual = { fecha, texto: unir(l.t.filter((x) => x.x >= 160 && x.x < 325)), detalle: '', importe: (entra ?? 0) - (sale ?? 0), saldo }
       r.push(actual)
     } else if (actual && Math.abs(l.t[0].x - 165.8) < 3) {
+      actual.detalle = `${actual.detalle} ${unir(l.t.filter((x) => x.x < 325))}`.trim()
+    }
+  }
+  return r
+}
+
+/** El apartado «Pendientes desde…»: sin fecha valor ni saldo. En `saldo` va un número de orden, para distinguir dos pagos iguales. */
+function revolutPendientes(pags: Linea[][]): Fila[] {
+  const r: Fila[] = []
+  let dentro = false
+  let actual: Fila | null = null
+  for (const l of pags.flat()) {
+    if (/^(Transacciones de|Pendientes desde|Revertid|Resumen del)/i.test(l.texto)) {
+      dentro = /^Pendientes desde/i.test(l.texto)
+      actual = null
+      continue
+    }
+    if (!dentro) continue
+    const fecha = l.t[0].x < 60 ? fechaTexto(l.t[0].s) : null
+    if (fecha) {
+      const importe = (importeEn(l.t, 405, 495) ?? 0) - (importeEn(l.t, 325, 405) ?? 0)
+      if (importe === 0) continue
+      const iguales = r.filter((x) => x.fecha === fecha && x.importe === importe).length
+      actual = { fecha, texto: unir(l.t.filter((x) => x.x >= 60 && x.x < 325)), detalle: '', importe, saldo: -1 - iguales }
+      r.push(actual)
+    } else if (actual && Math.abs(l.t[0].x - 124.8) < 3) {
       actual.detalle = `${actual.detalle} ${unir(l.t.filter((x) => x.x < 325))}`.trim()
     }
   }
@@ -262,7 +290,7 @@ export function leerExtracto(paginas: Trozo[][]): Extracto {
   const movimientos = filas.map((f) => ({ banco, ...f }))
   const total = movimientos.reduce((a, m) => a + m.importe, 0)
   const cuadra = movimientos[0].saldo - movimientos[0].importe + total === movimientos[movimientos.length - 1].saldo
-  return { banco, titular: titularDe(banco, pags[0]), iban, movimientos, cuadra }
+  return { banco, titular: titularDe(banco, pags[0]), iban, movimientos, pendientes: banco === 'revolut' ? revolutPendientes(pags).map((f) => ({ banco, ...f })) : [], cuadra }
 }
 
 const PREFIJOS = /^(nyx|sumup|sq|sp|loomisp|paypal|zettle|ea|pp|izettle)\s*\*\s*|^sp\s+(?=\S)/i

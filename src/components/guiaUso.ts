@@ -1010,6 +1010,7 @@ export const GUIA: GrupoGuia[] = [
             titulo: 'Ten en cuenta',
             pasos: [
               'Los PDF se leen en tu dispositivo y no se suben a ningún sitio.',
+              'Los pagos que Revolut marca como pendientes también se proponen, con un aviso. Si luego el banco cobra otro importe, al importar el extracto siguiente te lo dice para que no lo apuntes dos veces.',
               'Si los saldos de un extracto no cuadran (por ejemplo, porque lo filtraste), la app no lo usa y te avisa.',
               'Con los PDF de acciones y de metales de Revolut, la app suma lo que valen tus inversiones. Tú pones el cambio del dólar y lo que tengas en otros sitios, y eliges el mes.',
             ],

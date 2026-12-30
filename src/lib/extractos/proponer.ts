@@ -167,6 +167,16 @@ export interface Propuesta {
   mesesNuevos: string[]
 }
 
+/** Pagos sin confirmar del extracto más reciente de cada banco. */
+function pendientesVigentes(extractos: Extracto[]): Movimiento[] {
+  // Manda hasta dónde llega lo confirmado; a igualdad, el último pendiente
+  const fin = (ms: Movimiento[]) => ms.reduce((f, m) => (m.fecha > f ? m.fecha : f), '')
+  const hasta = (e: Extracto) => `${fin(e.movimientos)}|${fin(e.pendientes)}`
+  const ultimo = new Map<Banco, Extracto>()
+  for (const e of extractos) if (!ultimo.has(e.banco) || hasta(ultimo.get(e.banco)!) < hasta(e)) ultimo.set(e.banco, e)
+  return [...ultimo.values()].flatMap((e) => e.pendientes)
+}
+
 /** `vistos`: movimientos ya importados en este dispositivo. */
 export function proponer(d: Datos, extractos: Extracto[], vistos: ReadonlySet<string> = new Set()): Propuesta {
   const cargados = new Set(extractos.map((e) => e.banco))
@@ -174,6 +184,12 @@ export function proponer(d: Datos, extractos: Extracto[], vistos: ReadonlySet<st
   const titulares = [...new Set(extractos.flatMap((e) => (e.titular ? [claveComercio(e.titular).split(' ').sort().join(' ')] : [])))].map((t) => t.split(' ')).filter((t) => t.length > 1)
   const unicos = new Map<string, Movimiento>()
   for (const e of extractos) for (const m of e.movimientos) unicos.set(idMovimiento(m), m)
+  // Los pendientes, solo del extracto más reciente: en los demás ya se habrán confirmado o anulado
+  const sinConfirmar = new Set<string>()
+  for (const m of pendientesVigentes(extractos)) {
+    unicos.set(idMovimiento(m), m)
+    sinConfirmar.add(idMovimiento(m))
+  }
   const movs = [...unicos].map(([id, m]) => ({ id, m })).sort((a, b) => a.m.fecha.localeCompare(b.m.fecha))
 
   const esPropio = (m: Movimiento) => {
@@ -247,6 +263,7 @@ export function proponer(d: Datos, extractos: Extracto[], vistos: ReadonlySet<st
       const c = concepto(l.nombre)
       l.destino = c ? `c:${c}` : ''
     }
+    if (sinConfirmar.has(id) && l.estado === 'nueva') { l.motivo = 'Pendiente en el banco: el importe aún puede cambiar.'; l.revisar = true }
     lineas.push(l)
   }
 
@@ -319,6 +336,18 @@ function marcarApuntadas(d: Datos, lineas: Linea[], vistos: ReadonlySet<string>)
     const cand = apuntes.filter((o) => o.libre && claveComercio(o.nombre).includes(k) && k && Math.abs(dia(o.a.creado_en) - dia(l.fecha)) <= 1)
     const c = combinacion(cand.map((o) => o.a.importe), -l.importe)
     if (c) { c.forEach((i) => { cand[i].libre = false }); marcar(l) }
+  }
+
+  // Mismo comercio y día con otro importe, y ese apunte no corresponde a ningún otro movimiento: suele
+  // ser un pago que se importó pendiente y se ha confirmado por otra cantidad (gasolineras, propinas)
+  for (const l of gastos) {
+    if (l.estado !== 'nueva') continue
+    const k = claveComercio(l.nombre)
+    const x = k && apuntes.find((o) => o.libre && dia(o.a.creado_en) === dia(l.fecha) && claveComercio(o.nombre) === k)
+    if (!x) continue
+    x.libre = false
+    l.revisar = true
+    l.motivo = `Ya tienes ${texto(x.pagado ?? x.a.importe)} € de ${l.nombre} ese día. Si es el mismo pago con otro importe, elige «No apuntar» y corrige el que tienes.`
   }
 
   // Devoluciones ya restadas de un gasto («te devolvieron…»)
@@ -592,11 +621,13 @@ export function aplicarLineas(d: Datos, lineas: Linea[]): Cambios {
 }
 
 /** Saldo de cada cuenta al final de los extractos cargados. */
+/** Lo que hay en cada banco, ya descontados los pagos pendientes. */
 export function saldosBancos(extractos: Extracto[]): Partial<Record<Banco, Cents>> {
   const r: Partial<Record<Banco, { f: string; s: Cents }>> = {}
   for (const e of extractos) {
     const u = e.movimientos[e.movimientos.length - 1]
     if (!r[e.banco] || r[e.banco]!.f <= u.fecha) r[e.banco] = { f: u.fecha, s: u.saldo }
   }
+  for (const m of pendientesVigentes(extractos)) if (r[m.banco]) r[m.banco]!.s += m.importe
   return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v!.s]))
 }

@@ -198,7 +198,7 @@ export function ImportarExtractos() {
               <FilaLibre key={l.nombre}>
                 <span className="block font-medium text-slate-900 dark:text-white">{l.extracto ? NOMBRE_BANCO[l.extracto.banco] : l.valor ? (l.valor.tipo === 'acciones' ? 'Acciones de Revolut' : 'Metales de Revolut') : l.nombre}</span>
                 <span className={cx('block text-[13px]', l.error ? 'text-amber-700 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400')}>
-                  {l.error ?? (l.valor ? `Valor a ${diaCorto(l.valor.fecha)}/${l.valor.fecha.slice(0, 4)}. Lo tienes abajo.` : `${m!.length} movimientos, del ${diaCorto(m![0].fecha)}/${m![0].fecha.slice(0, 4)} al ${diaCorto(m![m!.length - 1].fecha)}/${m![m!.length - 1].fecha.slice(0, 4)}. Los saldos cuadran.`)}
+                  {l.error ?? (l.valor ? `Valor a ${diaCorto(l.valor.fecha)}/${l.valor.fecha.slice(0, 4)}. Lo tienes abajo.` : `${m!.length} movimientos, del ${diaCorto(m![0].fecha)}/${m![0].fecha.slice(0, 4)} al ${diaCorto(m![m!.length - 1].fecha)}/${m![m!.length - 1].fecha.slice(0, 4)}. Los saldos cuadran.${l.extracto!.pendientes.length > 0 ? ` Además, ${l.extracto!.pendientes.length === 1 ? '1 pago pendiente' : `${l.extracto!.pendientes.length} pagos pendientes`} de confirmar.` : ''}`)}
                 </span>
               </FilaLibre>
             )
