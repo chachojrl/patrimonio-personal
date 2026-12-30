@@ -17,6 +17,26 @@ export const SANTANDER: Trozo[][] = [[
   ...fila(598, [39.4, 'Fecha valor: 10/12/2026'], [143.7, 'Traspaso']),
 ]]
 
+/** Los mismos movimientos en el otro PDF de Santander: el que se imprime desde su web. No pone el nombre del banco. */
+export const SANTANDER_WEB: Trozo[][] = [[
+  ...fila(805.1, [185.9, 'Holder'], [226.5, 'Prueba Garcia Ana']),
+  ...fila(791.6, [185.9, 'Account'], [231.9, 'ES11 0049 1111 1111 1111 1111']),
+  ...fila(779.8, [185.9, 'Available balance'], [278.2, '159,00'], [309.4, '€']),
+  ...fila(743.6, [37.5, 'Your account activity (30 nov 2026–30 dec 2026)']),
+  ...fila(722, [39.9, 'Transaction date'], [143.8, 'Transaction'], [434.3, 'Amount'], [517.9, 'Balance']),
+  ...fila(704.4, [39.9, '13 dec 2026'], [143.8, 'Bizum De Luis Ficticio Soto Concepto Cena'], [444.5, '20,00'], [466.1, '€'], [522.7, '159,00'], [549.1, '€']),
+  ...fila(692.2, [39.9, 'Value date: 13 dec 2026']),
+  ...fila(672.4, [39.9, '14 dec 2026'], [143.8, 'Pago Movil En Mercadona Centro, Madrid Es, Tarj.'], [439, '−'], [444.5, '21,00'], [466.1, '€'], [522.7, '139,00'], [549.1, '€']),
+  ...fila(660.2, [39.9, 'Value date: 12 dec 2026']),
+  ...fila(659.4, [143.4, ':*111111']),
+  ...fila(640.4, [39.9, '13 dec 2026'], [143.8, 'Compra Meson Inventado, Madrid, Tarjeta 1111 , Comision 0,00'], [439, '−'], [444.5, '40,00'], [466.1, '€'], [522.7, '160,00'], [549.1, '€']),
+  ...fila(628.2, [39.9, 'Value date: 12 dec 2026']),
+  ...fila(608.4, [39.9, '10 dec 2026'], [143.8, 'Transferencia Inmediata De Ana Prueba Garcia, Concepto'], [439.7, '200,00'], [466.1, '€'], [522.7, '200,00'], [549.1, '€']),
+  ...fila(596.2, [39.9, 'Value date: 10 dec 2026']),
+  ...fila(595.4, [143.4, 'Traspaso']),
+  ...fila(19.3, [35.1, 'Document on: 30 dec 2026'], [517.3, 'Page 1 of 1']),
+]]
+
 export const REVOLUT: Trozo[][] = [[
   ...fila(756, [409, 'Extracto en EUR']),
   ...fila(731, [415, 'Revolut Bank UAB Sucursal En España']),

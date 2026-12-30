@@ -118,14 +118,18 @@ function revolutAhorro(pags: Linea[][]): Fila[] {
   return r
 }
 
+/** Santander tiene dos PDF: el que se descarga («28/12/2026», «-45,00 EUR») y el que se imprime desde su web («28 dec 2026», y el signo, la cifra y el € en trozos sueltos). */
 function santander(pags: Linea[][]): Fila[] {
+  const cifra = (t: Trozo[], x0: number, x1: number) =>
+    euros(t.filter((i) => i.x >= x0 && i.x < x1).map((i) => i.s.trim()).join('').replace(/[−–]/g, '-'))
+  const fechaDe = (s: string) => fechaBarras(s) ?? fechaTexto(s.replace(/^.*?:\s*/, ''))
   const r: Fila[] = []
   for (const pag of pags) {
     let actual: Fila | null = null
     for (const l of pag) {
-      const saldo = importeEn(l.t, 495, 600)
-      const importe = importeEn(l.t, 400, 495)
-      const op = l.t[0].x < 60 ? fechaBarras(l.t[0].s) : null
+      const saldo = cifra(l.t, 495, 600)
+      const importe = cifra(l.t, 400, 495)
+      const op = l.t[0].x < 60 ? fechaDe(l.t[0].s) : null
       if (op && saldo !== null && importe !== null) {
         actual = { fecha: op, texto: unir(l.t.filter((x) => x.x >= 140 && x.x < 400)), detalle: '', importe, saldo }
         r.push(actual)
@@ -133,7 +137,7 @@ function santander(pags: Linea[][]): Fila[] {
       }
       if (!actual) continue
       const valor = l.t.find((x) => x.x < 60 && /valor|value/i.test(x.s))
-      if (valor) actual.fecha = fechaBarras(valor.s) ?? actual.fecha
+      if (valor) actual.fecha = fechaDe(valor.s) ?? actual.fecha
       const resto = unir(l.t.filter((x) => Math.abs(x.x - 143.8) < 2))
       if (resto && l.t[0].x > 35) actual.texto += ` ${resto}`
     }
@@ -173,7 +177,7 @@ function tradeRepublic(pags: Linea[][]): Fila[] {
 }
 
 function titularDe(banco: Banco, pag: Linea[]): string | null {
-  if (banco === 'santander') return pag.find((l) => /^(INCUMBENT|TITULAR)/i.test(l.texto))?.texto.replace(/^[^:]*:\s*/, '') || null
+  if (banco === 'santander') return pag.find((l) => /^(INCUMBENT|TITULAR|HOLDER)\b/i.test(l.texto))?.texto.replace(/^\S+\s*:?\s*/, '') || null
   if (banco === 'trade-republic') return pag.find((l) => l.t.some((x) => x.s.trim() === 'FECHA') && l.t[0].s.trim() !== 'FECHA')?.t[0].s.trim() ?? null
   if (banco === 'imagin') return null
   // Revolut: la primera línea pegada a la izquierda, encima de la dirección
@@ -251,7 +255,7 @@ export function leerExtracto(paginas: Trozo[][]): Extracto {
   if (/Extracto de Ahorros/i.test(cabecera)) [banco, filas] = ['revolut-ahorro', revolutAhorro(pags)]
   else if (/Revolut/i.test(cabecera) && /Extracto en EUR/i.test(cabecera)) [banco, filas] = ['revolut', revolut(pags)]
   else if (/TRADE REPUBLIC BANK/i.test(cabecera)) [banco, filas] = ['trade-republic', tradeRepublic(pags)]
-  else if (/SANTANDER/i.test(cabecera) && (!entidad || entidad === '0049')) [banco, filas] = ['santander', santander(pags)]
+  else if (entidad === '0049' || (!entidad && /SANTANDER/i.test(cabecera))) [banco, filas] = ['santander', santander(pags)]
   else if (entidad === '2100') [banco, filas] = ['imagin', imagin(pags)]
   else throw new ExtractoError('No reconozco este extracto. Valen los PDF de Revolut, Santander, Imagin y Trade Republic.')
   if (filas.length === 0) throw new ExtractoError(`Es de ${NOMBRE_BANCO[banco]}, pero no encuentro movimientos.`)

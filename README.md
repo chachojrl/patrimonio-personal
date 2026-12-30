@@ -266,7 +266,7 @@ dispositivos).
 - **Apariencia:** tema claro, oscuro o automático; el color de la app (marino, verde, grafito,
   ciruela o teja); céntimos visibles o redondeados; saldos positivos en verde y negativos en rojo.
 - **Recordatorios:** el aviso de Inicio cuando queda un mes pasado sin cerrar.
-- **Importar extractos** (cuenta personal): lee los PDF de Revolut (cuenta y ahorro), Santander, Imagin y
+- **Importar extractos** (cuenta personal): lee los PDF de Revolut (cuenta y ahorro), Santander (el descargado o el impreso desde la web), Imagin y
   Trade Republic en el propio navegador, sin subirlos. Propone el concepto de cada gasto según tus notas
   anteriores, reconoce lo ya apuntado y los traspasos entre tus cuentas, resta los Bizum que te devuelven y
   crea los meses que falten. Con los PDF de acciones y metales de Revolut calcula el valor de las inversiones

@@ -4,7 +4,7 @@ import { anadirGasto, aplicarPlan, planMesNuevo } from '../operaciones'
 import { calcular } from '../calculos'
 import { claveComercio, comercioDe, leerExtracto, leerInversiones, totalInversiones, type Trozo } from './leer'
 import { aplicarLineas, combinacion, conMeses, escribirNota, leerNota, proponer } from './proponer'
-import { ACCIONES, IMAGIN, METALES, REVOLUT, SANTANDER, TRADE_REPUBLIC } from './ejemplos'
+import { ACCIONES, IMAGIN, METALES, REVOLUT, SANTANDER, SANTANDER_WEB, TRADE_REPUBLIC } from './ejemplos'
 
 const TODOS = () => [SANTANDER, REVOLUT, TRADE_REPUBLIC, IMAGIN].map(leerExtracto)
 
@@ -32,6 +32,11 @@ describe('leer extractos', () => {
     expect(t.titular).toBe('ANA PRUEBA GARCIA')
     expect(s.movimientos[1]).toMatchObject({ fecha: '2026-12-12', importe: -4000, saldo: 16000 })
     expect(r.movimientos.some((m) => m.texto.includes('Pendiente'))).toBe(false)
+  })
+
+  it('Santander: el PDF impreso desde la web da lo mismo que el descargado', () => {
+    // Iguales también en fecha, importe y saldo: así no se apunta dos veces al importar los dos
+    expect(leerExtracto(SANTANDER_WEB)).toEqual({ ...leerExtracto(SANTANDER), titular: 'Prueba Garcia Ana' })
   })
 
   it('avisa si falta un movimiento (extracto filtrado)', () => {
