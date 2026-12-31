@@ -35,11 +35,11 @@ export interface Extracto {
 
 export class ExtractoError extends Error {}
 
-interface Linea { y: number; t: Trozo[]; texto: string }
+export interface Linea { y: number; t: Trozo[]; texto: string }
 
 const MES: Record<string, number> = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, sept: 9, oct: 10, nov: 11, dic: 12, jan: 1, apr: 4, aug: 8, dec: 12 }
 
-function lineas(pagina: Trozo[]): Linea[] {
+export function lineas(pagina: Trozo[]): Linea[] {
   const r: Linea[] = []
   for (const t of pagina.filter((x) => x.s.trim()).sort((a, b) => b.y - a.y || a.x - b.x)) {
     const u = r[r.length - 1]
@@ -54,7 +54,7 @@ function lineas(pagina: Trozo[]): Linea[] {
 }
 
 /** "24 sept 2025" → "2025-09-24" */
-function fechaTexto(s: string): string | null {
+export function fechaTexto(s: string): string | null {
   const m = s.trim().match(/^(\d{1,2}) ([a-z]{3,4})\.? (\d{4})\b/i)
   const mes = m && MES[m[2].toLowerCase()]
   return m && mes ? `${m[3]}-${String(mes).padStart(2, '0')}-${m[1].padStart(2, '0')}` : null
@@ -66,9 +66,9 @@ function fechaBarras(s: string): string | null {
   return m ? `${m[3]}-${m[2]}-${m[1]}` : null
 }
 
-const euros = (s: string): Cents | null => (/^-?[\d.]+,\d{2}\s*(€|EUR)?$/.test(s.trim()) ? parseImporte(s.replace(/EUR/, '')) : null)
+export const euros = (s: string): Cents | null => (/^-?[\d.]+,\d{2}\s*(€|EUR)?$/.test(s.trim()) ? parseImporte(s.replace(/EUR/, '')) : null)
 /** Primer importe de los trozos que empiezan entre x0 y x1. */
-function importeEn(t: Trozo[], x0: number, x1: number): Cents | null {
+export function importeEn(t: Trozo[], x0: number, x1: number): Cents | null {
   for (const i of t) if (i.x >= x0 && i.x < x1) { const v = euros(i.s); if (v !== null) return v }
   return null
 }
@@ -221,7 +221,7 @@ export interface ValorInversiones {
 }
 
 /** "US$6,450.58" o "€10,539.65" (formato inglés del extracto de acciones). */
-function dinero(s: string): { divisa: string; c: Cents } | null {
+export function dinero(s: string): { divisa: string; c: Cents } | null {
   const m = s.trim().match(/^(US\$|€|£|[A-Z]{3}\s?)(\d[\d,]*(?:\.\d{1,2})?)$/)
   return m ? { divisa: m[1].trim(), c: Math.round(Number(m[2].replace(/,/g, '')) * 100) } : null
 }

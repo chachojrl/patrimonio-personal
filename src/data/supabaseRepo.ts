@@ -1,13 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { NoAutorizadoError, type Repo } from './repo'
-import type { Ahorro, ApunteGasto, ArticuloCompra, Config, Cuenta, Datos, Deuda, Gasto, GastoViaje, Hucha, Ingreso, Mes, MovimientoHucha, Tabla, Viaje } from '../lib/tipos'
+import type { Ahorro, ApunteGasto, ArticuloCompra, Config, Cuenta, Datos, Deuda, Gasto, GastoViaje, Hucha, Ingreso, Mes, MovimientoHucha, MovimientoInversion, Tabla, Viaje } from '../lib/tipos'
 import { CONFIG_INICIAL } from '../lib/tipos'
 import type { Cambio } from '../lib/actividad'
 import { centsToDecimal, toCents, toCentsOrNull } from '../lib/money'
 
 // Campos que son importes (céntimos en la app, NUMERIC(12,2) en la BD)
 const CAMPOS_DINERO = new Set([
-  'importe', 'presupuesto', 'saldo_real_cuenta', 'valor_real_inversiones', 'intereses_cuenta_rem', 'saldo_real_remunerada', 'objetivo', 'aportacion_mensual',
+  'importe', 'presupuesto', 'saldo_real_cuenta', 'valor_real_inversiones', 'intereses_cuenta_rem', 'saldo_real_remunerada', 'objetivo', 'aportacion_mensual', 'importe_origen', 'retencion',
   'ajuste_cuenta_gastos_inicial', 'inversiones_iniciales', 'aportado_inicial_inversiones', 'cuenta_remunerada_inicial', 'inversion_mensual',
 ])
 // Columnas que la app escribe en cada tabla (lo demás no se envía).
@@ -24,6 +24,7 @@ const COLUMNAS: Record<Tabla, string[]> = {
   viaje_gastos: ['id', 'viaje_id', 'fecha', 'concepto', 'categoria', 'importe', 'moneda', 'cambio'],
   huchas: ['id', 'nombre', 'emoji', 'objetivo', 'fecha_objetivo', 'aportacion_mensual', 'cuenta', 'orden', 'conseguida_en'],
   hucha_movimientos: ['id', 'hucha_id', 'fecha', 'importe', 'nota', 'mes'],
+  inversion_movimientos: ['id', 'fecha', 'clave', 'nombre', 'sitio', 'tipo', 'cantidad', 'importe', 'importe_origen', 'moneda', 'retencion', 'estimado', 'referencia'],
 }
 
 function aBD(tabla: Tabla | 'config', obj: Record<string, unknown>): Record<string, unknown> {
@@ -39,7 +40,7 @@ function aBD(tabla: Tabla | 'config', obj: Record<string, unknown>): Record<stri
 type Fila = Record<string, unknown>
 
 /** Ajustes que añadieron migraciones posteriores a la 0009 (pueden faltar en la BD). */
-const CONFIG_NUEVOS = ['clasificacion', 'tae_cuenta_rem', 'retencion_intereses', 'pago_intereses', 'rentabilidad_inversiones', 'inflacion', 'pct_retirada', 'fire_excluidos', 'no_suscripciones', 'crecimiento_ahorro', 'comision_inversiones', 'impuestos_futuro', 'volatilidad', 'anio_nacimiento', 'eventos_futuro', 'inversion_mensual']
+const CONFIG_NUEVOS = ['clasificacion', 'tae_cuenta_rem', 'retencion_intereses', 'pago_intereses', 'rentabilidad_inversiones', 'inflacion', 'pct_retirada', 'fire_excluidos', 'no_suscripciones', 'crecimiento_ahorro', 'comision_inversiones', 'impuestos_futuro', 'volatilidad', 'anio_nacimiento', 'eventos_futuro', 'inversion_mensual', 'valores_inversion']
 function sinCamposNuevos<T extends object>(patch: T, campos: string[]): Partial<T> {
   return Object.fromEntries(Object.entries(patch).filter(([k]) => !campos.includes(k))) as Partial<T>
 }
@@ -53,7 +54,7 @@ export function faltaEnBD(error: Error_): boolean {
 function lanzar(error: Error_) {
   if (!error) return
   if (error.code === '42501') throw new NoAutorizadoError()
-  if (error.code === 'PGRST204' || error.code === '42703') {
+  if (error.code === 'PGRST204' || error.code === '42703' || error.code === 'PGRST205' || error.code === '42P01') {
     throw new Error('Falta actualizar la base de datos: ejecuta en Supabase las migraciones nuevas de supabase/migrations (ver README).')
   }
   throw new Error(error.message)
@@ -147,6 +148,7 @@ export function mapConfig(cfg: Fila): Config {
     anio_nacimiento: cfg.anio_nacimiento == null ? null : Number(cfg.anio_nacimiento),
     eventos_futuro: Array.isArray(cfg.eventos_futuro) ? (cfg.eventos_futuro as Config['eventos_futuro']) : [],
     inversion_mensual: toCentsOrNull(cfg.inversion_mensual as string),
+    valores_inversion: Array.isArray(cfg.valores_inversion) ? (cfg.valores_inversion as Config['valores_inversion']) : [],
   }
 }
 
@@ -201,6 +203,12 @@ export const MAPEOS: { [T in Tabla]: (x: Fila) => Datos[T][number] } = {
     id: x.id as string, hucha_id: x.hucha_id as string, fecha: x.fecha as string, importe: toCents(x.importe as string),
     nota: (x.nota as string) ?? null, mes: (x.mes as string) ?? null,
   }),
+  inversion_movimientos: (x): MovimientoInversion => ({
+    id: x.id as string, fecha: x.fecha as string, clave: x.clave as string, nombre: (x.nombre as string) ?? '', sitio: (x.sitio as string) ?? '',
+    tipo: x.tipo as MovimientoInversion['tipo'], cantidad: x.cantidad === null || x.cantidad === undefined ? null : Number(x.cantidad),
+    importe: toCents(x.importe as string), importe_origen: toCentsOrNull(x.importe_origen as string), moneda: (x.moneda as string) ?? 'EUR',
+    retencion: toCentsOrNull(x.retencion as string), estimado: Boolean(x.estimado), referencia: (x.referencia as string) ?? null,
+  }),
 }
 
 /**
@@ -224,11 +232,15 @@ export function crearSupabaseRepo(sb: SupabaseClient, cuentaId: string | null): 
   }
 
   /** Tablas de migraciones posteriores: si aún no existen, [] para que la app siga funcionando. */
+  const faltan = new Set<string>()
   async function leerOpcional(tabla: string, orden: string, migracion: string): Promise<Fila[]> {
     try {
-      return await leerTodo(tabla, orden)
+      const filas = await leerTodo(tabla, orden)
+      faltan.delete(tabla)
+      return filas
     } catch (e) {
       if (faltaEnBD(e as Error_)) {
+        faltan.add(tabla)
         console.warn(`Falta la tabla "${tabla}": ejecuta supabase/migrations/${migracion}`)
         return []
       }
@@ -247,9 +259,10 @@ export function crearSupabaseRepo(sb: SupabaseClient, cuentaId: string | null): 
 
   return {
     modo: 'supabase',
+    faltan,
     async cargar() {
       const cfg = await asegurarConfig()
-      const [months, incomes, expenses, entries, savings, debts, compra, viajes, viajeGastos, huchas, huchaMovs] = await Promise.all([
+      const [months, incomes, expenses, entries, savings, debts, compra, viajes, viajeGastos, huchas, huchaMovs, inversiones] = await Promise.all([
         leerTodo('months', 'fecha'),
         leerTodo('incomes', 'orden'),
         leerTodo('expenses', 'orden'),
@@ -261,6 +274,7 @@ export function crearSupabaseRepo(sb: SupabaseClient, cuentaId: string | null): 
         leerOpcional('viaje_gastos', 'fecha', '0009_historial_compra_viajes.sql'),
         leerOpcional('huchas', 'orden', '0014_huchas.sql'),
         leerOpcional('hucha_movimientos', 'fecha', '0014_huchas.sql'),
+        leerOpcional('inversion_movimientos', 'fecha', '0022_inversiones.sql'),
       ])
       return {
         config: mapConfig(cfg),
@@ -275,12 +289,13 @@ export function crearSupabaseRepo(sb: SupabaseClient, cuentaId: string | null): 
         viaje_gastos: viajeGastos.map(MAPEOS.viaje_gastos),
         huchas: huchas.map(MAPEOS.huchas),
         hucha_movimientos: huchaMovs.map(MAPEOS.hucha_movimientos),
+        inversion_movimientos: inversiones.map(MAPEOS.inversion_movimientos),
       }
     },
     async insertar(tabla, filas) {
       if (filas.length === 0) return
       // months y debts llevan la cuenta; el resto la hereda de su mes en el servidor
-      const conC = tabla === 'months' || tabla === 'debts' || tabla === 'lista_compra' || tabla === 'viajes' || tabla === 'huchas'
+      const conC = tabla === 'months' || tabla === 'debts' || tabla === 'lista_compra' || tabla === 'viajes' || tabla === 'huchas' || tabla === 'inversion_movimientos'
       const preparar = (f: object) => {
         const fila = aBD(tabla, f as Fila)
         // Columnas de migraciones nuevas: vacías no se envían (así funciona aunque falte la migración)
@@ -377,7 +392,7 @@ export function crearSupabaseRepo(sb: SupabaseClient, cuentaId: string | null): 
       // 1) borrar todos los meses de ESTA cuenta (en cascada se borra todo lo demás) y sus deudas
       const del = await enCuenta(sb.from('months').delete().not('id', 'is', null))
       lanzar(del.error)
-      for (const t of ['debts', 'lista_compra', 'viajes', 'huchas']) { // viajes y huchas borran lo suyo en cascada
+      for (const t of ['debts', 'lista_compra', 'viajes', 'huchas', 'inversion_movimientos']) { // viajes y huchas borran lo suyo en cascada
         const del2 = await enCuenta(sb.from(t).delete().not('id', 'is', null))
         if (del2.error && !faltaEnBD(del2.error)) lanzar(del2.error)
       }
@@ -397,6 +412,12 @@ export function crearSupabaseRepo(sb: SupabaseClient, cuentaId: string | null): 
         } catch (e) {
           if (!/migraciones nuevas|does not exist|schema cache/i.test((e as Error).message)) throw e
         }
+      }
+      // Inversiones (0022): igual
+      try {
+        for (let i = 0; i < d.inversion_movimientos.length; i += 500) await this.insertar('inversion_movimientos', d.inversion_movimientos.slice(i, i + 500))
+      } catch (e) {
+        if (!/migraciones nuevas|does not exist|schema cache/i.test((e as Error).message)) throw e
       }
       const cerrados = d.months.filter((m) => m.estado === 'Cerrado').map((m) => m.id)
       if (cerrados.length) {

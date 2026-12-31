@@ -132,6 +132,7 @@ export function Layout() {
   const ajustes: EnlaceNav = { to: '/ajustes', txt: 'Ajustes', icono: 'engranaje' }
   const enlaces = [inicio, mes, metricas, resumen, ajustes]
   const extras: EnlaceNav[] = [
+    { to: '/inversiones', txt: 'Inversiones', icono: 'tarta' },
     { to: '/huchas', txt: 'Huchas', icono: 'hucha' },
     { to: '/futuro', txt: 'Futuro', icono: 'cohete' },
     { to: '/logros', txt: 'Logros', icono: 'estrella' },

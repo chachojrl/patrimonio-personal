@@ -9,10 +9,12 @@ import { mesesOrdenados } from '../lib/operaciones'
 import { normalizar } from '../lib/buscar'
 import { NOMBRE_BANCO, claveComercio, leerExtracto, leerInversiones, type Banco, type Extracto, type ValorInversiones } from '../lib/extractos/leer'
 import { aplicarLineas, conMeses, gastosRestables, proponer, saldosBancos, type Linea, type Propuesta } from '../lib/extractos/proponer'
-import { ValorInversionesCard } from './ValorInversionesCard'
+import { ValorInversionesCard, leerCambio, recordado } from './ValorInversionesCard'
+import { ImportarInversiones } from './ImportarInversiones'
+import { leerConversiones, leerOperaciones, type Conversion, type InversionesPdf } from '../lib/inversiones/importar'
 import { anadirVistos, leerVistos, quitarVistos } from '../lib/extractos/vistos'
 
-interface Leido { nombre: string; extracto: Extracto | null; valor?: ValorInversiones; error: string | null }
+interface Leido { nombre: string; extracto: Extracto | null; valor?: ValorInversiones; inversiones?: InversionesPdf | null; error: string | null }
 
 const BANCOS: Banco[] = ['revolut', 'revolut-ahorro', 'santander', 'imagin', 'trade-republic']
 const TRASPASOS: [string, string][] = [
@@ -30,12 +32,18 @@ export function ImportarExtractos() {
   const [ocupado, setOcupado] = useState<string | null>(null)
   const extractos = useMemo(() => leidos.flatMap((l) => (l.extracto ? [l.extracto] : [])), [leidos])
   const valores = useMemo(() => leidos.flatMap((l) => (l.valor ? [l.valor] : [])), [leidos])
+  const pdfsInversion = useMemo(() => leidos.flatMap((l) => (l.inversiones ? [l.inversiones] : [])), [leidos])
+  /** Extractos que se han leído (siguen sirviendo para las inversiones después de guardar los apuntes). */
+  const [vistosAqui, setVistosAqui] = useState<Extracto[]>([])
+  const [conversiones, setConversiones] = useState<Conversion[]>([])
+  const [cambioT, setCambio] = useState(() => recordado().cambio)
   const lineas = propuesta?.lineas ?? []
 
   async function elegir(archivos: File[]) {
     if (archivos.length === 0) return
     setOcupado('Leyendo…')
     const nuevos: Leido[] = []
+    const cambiadas: Conversion[] = []
     try {
       const { textoDePdf } = await import('../lib/extractos/abrirPdf')
       for (const f of archivos) {
@@ -43,10 +51,11 @@ export function ImportarExtractos() {
           const paginas = await textoDePdf(f)
           const valor = leerInversiones(paginas)
           if (valor) {
-            nuevos.push({ nombre: f.name, extracto: null, valor, error: null })
+            nuevos.push({ nombre: f.name, extracto: null, valor, inversiones: leerOperaciones(paginas), error: null })
             continue
           }
           const e = leerExtracto(paginas)
+          if (e.banco === 'revolut') cambiadas.push(...leerConversiones(paginas))
           nuevos.push(e.cuadra
             ? { nombre: f.name, extracto: e, error: null }
             : { nombre: f.name, extracto: null, error: `Es de ${NOMBRE_BANCO[e.banco]}, pero los saldos no cuadran: puede estar filtrado o incompleto. No se usa.` })
@@ -57,6 +66,8 @@ export function ImportarExtractos() {
       const todos = [...leidos.filter((l) => !nuevos.some((n) => n.nombre === l.nombre)), ...nuevos]
       const buenos = todos.flatMap((l) => (l.extracto ? [l.extracto] : []))
       setLeidos(todos)
+      setConversiones((c) => [...c, ...cambiadas])
+      setVistosAqui((v) => [...v, ...nuevos.flatMap((l) => (l.extracto ? [l.extracto] : []))])
       setPropuesta(buenos.length ? proponer(obtener(), buenos, leerVistos()) : null)
     } catch {
       avisar({ texto: 'No se ha podido cargar el lector de PDF. Comprueba la conexión.', tipo: 'error' })
@@ -206,7 +217,8 @@ export function ImportarExtractos() {
         </Grupo>
       )}
 
-      {valores.length > 0 && <ValorInversionesCard valores={valores} />}
+      {valores.length > 0 && <ValorInversionesCard valores={valores} cambioT={cambioT} setCambio={setCambio} />}
+      <ImportarInversiones pdfs={pdfsInversion} extractos={vistosAqui} conversiones={conversiones} cambio={leerCambio(cambioT)} />
 
       {propuesta && nuevas.length === 0 && (
         <Grupo><FilaLibre>No hay nada nuevo que apuntar: todo está ya en la app{cerradas.length > 0 ? ' o es de meses cerrados' : ''}.</FilaLibre></Grupo>

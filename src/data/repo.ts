@@ -6,6 +6,8 @@ import type { PlanMesNuevo } from '../lib/operaciones'
 export interface Repo {
   modo: 'supabase' | 'local'
   cargar(): Promise<Datos>
+  /** Tablas que aún no existen porque falta ejecutar su migración. */
+  faltan?: Set<string>
   insertar(tabla: Tabla, filas: object[]): Promise<void>
   actualizar(tabla: Tabla, id: string, patch: Record<string, unknown>): Promise<void>
   actualizarConfig(patch: Partial<Config>): Promise<void>

@@ -22,6 +22,7 @@ const HuchasPage = perezosa(() => import('./pages/HuchasPage').then((m) => m.Huc
 const HuchaPage = perezosa(() => import('./pages/HuchasPage').then((m) => m.HuchaPage))
 const FuturoPage = perezosa(() => import('./pages/FuturoPage').then((m) => m.FuturoPage))
 const LogrosPage = perezosa(() => import('./pages/LogrosPage').then((m) => m.LogrosPage))
+const InversionesPage = perezosa(() => import('./pages/InversionesPage').then((m) => m.InversionesPage))
 const MetricasPage = perezosa(() => import('./pages/MetricasPage').then((m) => m.MetricasPage))
 const ResumenPage = perezosa(() => import('./pages/ResumenPage').then((m) => m.ResumenPage))
 const AjustesPage = perezosa(() => import('./pages/AjustesPage').then((m) => m.AjustesPage))
@@ -61,6 +62,7 @@ function Paginas() {
         <Route index element={<InicioPage />} />
         <Route path="mes/:ym" element={<MesPage />} />
         <Route path="metricas" element={<MetricasPage />} />
+        <Route path="inversiones" element={<InversionesPage />} />
         <Route path="historial" element={<Navigate to="/metricas" replace />} />
         <Route path="resumen" element={<ResumenPage />} />
         <Route path="resumen/:anio" element={<ResumenPage />} />
