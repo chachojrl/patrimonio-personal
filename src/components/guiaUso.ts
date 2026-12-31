@@ -563,6 +563,34 @@ export const GUIA: GrupoGuia[] = [
         ir: { texto: 'Ir a Métricas', to: '/metricas' },
       },
       {
+        titulo: 'Inversiones',
+        icono: 'tarta',
+        color: COLOR.naranja,
+        resumen: 'Lo que compras, vendes y cobras, guardado para la declaración de la renta.',
+        secciones: [
+          {
+            titulo: 'Rellenarla',
+            pasos: [
+              'En Ajustes → Importar extractos, elige a la vez los PDF de acciones y de metales de Revolut, el de tu cuenta de Revolut y el de Trade Republic. Sácalos desde el día en que empezaste a invertir.',
+              'Pon cuántos dólares vale un euro y pulsa «Guardar en Inversiones». Si vuelves a importar lo mismo, no se repite.',
+              'Con el PDF de tu cuenta de Revolut, las compras en dólares usan los euros que salieron de verdad. Las que llevan ≈ son aproximadas.',
+              'Lo que tengas en otros bancos, apúntalo con «Añadir». Toca un movimiento para cambiarlo o borrarlo.',
+            ],
+          },
+          {
+            titulo: 'Los tres apartados',
+            pasos: [
+              'Cartera: lo que tienes, lo que te costó y lo que ganas o pierdes. Toca una inversión para ver cada compra y cambiar lo que vale.',
+              'Movimientos: todas las compras, ventas y dividendos.',
+              'Renta: lo de cada año. Al vender se cuentan primero las compras más antiguas, como hace Hacienda, y te avisa si has vuelto a comprar lo mismo cerca de una venta con pérdidas. Descárgalo en PDF o Excel.',
+              'Es una ayuda para rellenar y comprobar la declaración, no un documento oficial. Guarda los PDF originales: la app no los conserva.',
+              'Nada de esto cambia tu dinero total.',
+            ],
+          },
+        ],
+        ir: { texto: 'Ir a Inversiones', to: '/inversiones' },
+      },
+      {
         titulo: 'Tu año en cifras',
         icono: 'estrella',
         color: COLOR.rosa,
@@ -1036,7 +1064,7 @@ export const GUIA: GrupoGuia[] = [
         secciones: [
           {
             pasos: [
-              '«Descargar copia completa» guarda un archivo con todo: meses, ingresos, gastos, ahorro, Te deben, viajes, huchas y ajustes. Guárdalo, por ejemplo, en iCloud Drive.',
+              '«Descargar copia completa» guarda un archivo con todo: meses, ingresos, gastos, ahorro, Te deben, viajes, huchas, inversiones y ajustes. Guárdalo, por ejemplo, en iCloud Drive.',
               'Ajustes te recuerda cuándo descargaste la última en ese dispositivo.',
               '«Restaurar una copia» sustituye todos los datos de la cuenta abierta por los del archivo. Antes te pide confirmación.',
               'Si la app está instalada con GitHub, además se guarda una copia automática cada lunes (ver el README).',

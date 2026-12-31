@@ -98,7 +98,7 @@ Debe responder `OK` en todas las tablas: sin sesión no se lee nada y el registr
 ### Moverse por la app
 
 - **Móvil:** barra inferior con **Inicio**, **Mes**, el botón **+** (apuntar un gasto), **Resumen** y
-  **Más** (Métricas, Huchas, Futuro, Logros, Lista de la compra, Buscar, Viajes, Te deben, «¿Me lo puedo permitir?»,
+  **Más** (Métricas, Inversiones, Huchas, Futuro, Logros, Lista de la compra, Buscar, Viajes, Te deben, «¿Me lo puedo permitir?»,
   Actividad y Ajustes). Arriba, la lupa abre Buscar y el ojo, el modo discreto.
 - **Ordenador y tablet:** barra lateral con todas las secciones y el botón **Apuntar gasto**.
 - **Movimiento:** las páginas cambian con una transición corta (iOS 18 o posterior; en versiones anteriores, de golpe),
@@ -175,6 +175,12 @@ Debe responder `OK` en todas las tablas: sin sesión no se lee nada y el registr
   cuenta remunerada e inversiones, con los mismos colores que en Inicio).
 - **Métricas** (antes *Historial*): la nómina mes a mes, de dónde viene el dinero, ingresos y gastos, qué parte se
   guarda y la evolución de cada concepto, en 12 meses o en todos. El «mes normal» es la mediana. Debajo, todos los meses seguidos, con la evolución del dinero total y todas las columnas del Excel.
+- **Inversiones** (en *Más*): cada compra, venta y dividendo, para la declaración de la renta. *Cartera* (lo que
+  tienes, lo que costó y lo que vale), *Movimientos* y *Renta* (por año, con descarga en PDF y Excel). Se rellena al
+  importar los PDF de acciones y metales de Revolut y el de Trade Republic, o a mano. Las ventas usan primero las
+  compras más antiguas (FIFO); las pérdidas se aplazan si se compró lo mismo en los dos meses de antes o de después
+  (un año después en los metales). Las compras en dólares usan los euros que salieron de la cuenta de Revolut; lo aproximado
+  lleva ≈. No cambia el dinero total, es orientativo y necesita la migración `0022_inversiones.sql`.
 - **Calendario de gastos** (en *Resumen*): mapa de calor del mes (cada día, más oscuro cuanto más se gastó;
   al tocarlo se ve qué se apuntó) y gasto medio por día de la semana del año. Solo tienen día los apuntes
   (botón +, «+ € nota», Siri) y los gastos con fecha de vencimiento; lo escrito directamente en la casilla de
@@ -308,6 +314,7 @@ vez** en *Supabase → SQL Editor*, en orden. Se pueden repetir sin problema.
 | `0019_futuro_planes.sql` | Más ajustes de Futuro (subida del ahorro, comisiones, impuestos, altibajos), año de nacimiento y tus planes |
 | `0020_inversion_mensual.sql` | Lo que inviertes al mes, si lo escribes tú en Futuro |
 | `0021_pagado_de_su_bolsillo.sql` | Cuenta compartida: gastos que alguien paga de su bolsillo y su devolución |
+| `0022_inversiones.sql` | Inversiones: compras, ventas y dividendos para la declaración de la renta, y lo que vale cada una |
 
 ## Cuenta compartida (opcional)
 
@@ -471,6 +478,7 @@ src/lib/anioEnCifras.ts    «Tu año en cifras»
 src/lib/preferencias.ts    Preferencias del dispositivo (color, céntimos, recordatorios…)
 src/lib/exportar.ts        Excel / JSON / CSV
 src/lib/extractos/         Importar extractos: leer el PDF, proponer apuntes y aplicarlos
+src/lib/inversiones/       Inversiones: leer compras y ventas, coste de lo vendido e informe de la renta
 src/data/                  Guardado: Supabase o modo local, cola con debounce de 500 ms y reintentos
 src/components/            Navegación, panel de Apuntar, recorrido guiado, piezas estilo iOS
 src/pages/                 Inicio, Mes, Métricas, Resumen, Ajustes y el resto de pantallas

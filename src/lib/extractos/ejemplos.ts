@@ -84,3 +84,39 @@ export const METALES: Trozo[][] = [[
   ...fila(756, [407, 'Extracto en XAU']), ...fila(743, [464, 'Generado el 29 dic 2026']),
   ...fila(467, [42.7, 'Total'], [128, '0,00€'], [170, '500,00€'], [213, '0,000000 XAU'], [299, '0,000000 XAU'], [384, '0,100000 XAU'], [503, '0,100000 XAU']),
 ]]
+
+const CABECERA: [number, string][] = [[60, 'Date'], [178, 'Symbol'], [210, 'Type'], [281, 'Quantity'], [336, 'Price'], [385, 'Side'], [403, 'Value'], [458, 'Fees'], [500, 'Commission']]
+const operacion = (y: number, ...c: string[]) => fila(y, ...c.map((s, i): [number, string] => [CABECERA[i][0], s]))
+
+/** Acciones de Revolut con sus compras, una venta y dividendos (empresas e importes inventados). */
+export const CORRETAJE: Trozo[][] = [
+  [
+    ...fila(773, [396, 'Account Statement']), ...fila(760, [448, 'Generated on the 28 Dec 2026']), ...fila(645, [60, 'USD Account summary']),
+    ...fila(588, [60, 'Total'], [178, 'US$0'], [260, 'US$140']), ...fila(541, [60, 'USD Portfolio breakdown']),
+    ...fila(527, [60, 'Symbol'], [97, 'Company'], [207, 'ISIN'], [285, 'Quantity'], [349, 'Price'], [401, 'Value'], [496, '% of Portfolio']),
+    ...fila(500, [60, 'INVT'], [97, 'Inventada Inc'], [207, 'US0000000001'], [285, '3.5'], [349, 'US$40'], [401, 'US$140'], [514, '100%']),
+    ...fila(429, [60, 'Total'], [401, 'US$140']),
+    ...fila(389, [60, 'USD Transactions']), ...fila(375, ...CABECERA),
+    ...fila(360, [60, '01 Dec 2026 10:00:00 GMT'], [210, 'Cash top-up'], [403, 'US$115'], [458, 'US$0'], [500, 'US$0']),
+    ...operacion(345, '02 Dec 2026 15:00:00 GMT', 'INVT', 'Trade - Market', '2.5', 'US$45.60', 'Buy', 'US$115', 'US$0', 'US$1'),
+    ...operacion(330, '10 Dec 2026 15:00:00 GMT', 'INVT', 'Trade - Market', '1', 'US$50', 'Buy', 'US$50', 'US$0', 'US$0'),
+    ...fila(315, [60, '15 Dec 2026 10:00:00 GMT'], [178, 'INVT'], [210, 'Dividend'], [403, 'US$2.30'], [458, 'US$0'], [500, 'US$0']),
+  ],
+  [
+    ...fila(645, [60, 'EUR Account summary']), ...fila(588, [60, 'Total'], [178, '€0'], [265, '€66']), ...fila(541, [60, 'EUR Portfolio breakdown']),
+    ...fila(500, [60, 'FNDX'], [90, 'Fondo Ficticio ETF'], [280, 'IE0000000002'], [344, '6'], [402, '€11'], [432, '€66'], [514, '100%']),
+    ...fila(429, [60, 'Total'], [432, '€66']),
+    ...fila(389, [60, 'EUR Transactions']), ...fila(375, ...CABECERA),
+    ...operacion(360, '03 Nov 2026 10:00:00 GMT', 'FNDX', 'Trade - Market', '10', '€10', 'Buy', '€101', '€0', '€1'),
+    ...operacion(345, '05 Dec 2026 10:00:00 GMT', 'FNDX', 'Trade - Market', '4', '€9', 'Sell', '€36', '€0', '€0'),
+  ],
+]
+
+export const ORO: Trozo[][] = [[
+  ...fila(756, [407, 'Extracto en XAU']), ...fila(743, [464, 'Generado el 29 dic 2026']),
+  ...fila(467, [42.7, 'Total'], [128, '0,00€'], [170, '180,00€'], [213, '0,000000 XAU'], [299, '0,001000 XAU'], [384, '0,051000 XAU'], [503, '0,050000 XAU']),
+  ...fila(398, [39.7, 'Transacciones de la cuenta desde el 17 de septiembre de 2026 al 29 de diciembre de 2026']),
+  ...fila(353, [42.7, '17 sept 2026'], [124.8, 'Conversión a XAU'], [417.2, '0,050000 XAU'], [503.6, '0,050000 XAU']),
+  ...fila(345, [124.8, 'Comisión: 0,001000 XAU'], [417.2, '0,051000 XAU']),
+  ...fila(340, [417.2, '200,00€']),
+]]

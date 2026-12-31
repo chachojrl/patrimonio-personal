@@ -9,7 +9,7 @@ import { totalInversiones, ultimosValores, type ValorInversiones } from '../lib/
 
 // El cambio y las otras inversiones se recuerdan en este dispositivo para el mes siguiente
 const CLAVE = 'presupuesto-inversiones-importar'
-function recordado(): { cambio: string; otras: string } {
+export function recordado(): { cambio: string; otras: string } {
   try {
     return { cambio: '', otras: '', ...(JSON.parse(localStorage.getItem(CLAVE) ?? '{}') as object) }
   } catch {
@@ -17,11 +17,16 @@ function recordado(): { cambio: string; otras: string } {
   }
 }
 
+/** Dólares por euro; null si está vacío o no es creíble. */
+export function leerCambio(s: string): number | null {
+  const n = /^\d+([.,]\d+)?$/.test(s.trim()) ? Number(s.trim().replace(',', '.')) : null
+  return n !== null && n >= 0.7 && n <= 1.7 ? n : null
+}
+
 /** Suma lo que valen tus inversiones según los PDF y lo escribe en el mes que elijas. */
-export function ValorInversionesCard({ valores }: { valores: ValorInversiones[] }) {
+export function ValorInversionesCard({ valores, cambioT, setCambio }: { valores: ValorInversiones[]; cambioT: string; setCambio: (v: string) => void }) {
   const { datos, actualizar, avisar } = useStore()
   const eur = useEur()
-  const [cambioT, setCambio] = useState(() => recordado().cambio)
   const [otrasT, setOtras] = useState(() => recordado().otras)
   const [elegido, setElegido] = useState<string | null>(null)
 
@@ -33,10 +38,9 @@ export function ValorInversionesCard({ valores }: { valores: ValorInversiones[] 
   const mes = abiertos.find((m) => m.id === elegido) ?? abiertos.find((m) => m.fecha.slice(0, 7) === fecha.slice(0, 7)) ?? abiertos[0]
 
   const hayDolares = !!acciones && acciones.usd > 0
-  const cambio = /^\d+([.,]\d+)?$/.test(cambioT.trim()) ? Number(cambioT.trim().replace(',', '.')) : null
-  const cambioRaro = cambio !== null && (cambio < 0.7 || cambio > 1.7)
+  const cambio = leerCambio(cambioT)
   const otras = otrasT.trim() === '' ? 0 : parseImporte(otrasT)
-  const total = otras === null || otras < 0 || (hayDolares && cambioRaro) ? null : totalInversiones(valores, cambio, otras)
+  const total = otras === null || otras < 0 || (hayDolares && cambio === null) ? null : totalInversiones(valores, cambio, otras)
 
   function guardar() {
     if (total === null || !mes) return
@@ -78,7 +82,7 @@ export function ValorInversionesCard({ valores }: { valores: ValorInversiones[] 
         {mes && <Fila titulo="Ahora tienes puesto" valor={mes.valor_real_inversiones === null ? 'Sin poner' : eur(mes.valor_real_inversiones, { dash: false })} />}
       </Grupo>
       <BotonGrande onClick={guardar} disabled={total === null || !mes}>
-        {!mes ? 'No hay ningún mes abierto' : total !== null ? `Guardar ${eur(total, { dash: false })}` : hayDolares && (cambio === null || cambioRaro) ? 'Pon el cambio del dólar' : 'Revisa «Otras inversiones»'}
+        {!mes ? 'No hay ningún mes abierto' : total !== null ? `Guardar ${eur(total, { dash: false })}` : hayDolares && cambio === null ? 'Pon el cambio del dólar' : 'Revisa «Otras inversiones»'}
       </BotonGrande>
     </>
   )

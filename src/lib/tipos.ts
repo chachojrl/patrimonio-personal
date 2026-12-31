@@ -51,6 +51,16 @@ export interface Config {
   eventos_futuro: EventoFuturo[]
   /** Futuro: lo que inviertes al mes (céntimos), si lo escribes tú; null = la media de los últimos meses. */
   inversion_mensual: Cents | null
+  /** Inversiones: lo que vale cada una según el último extracto (o lo que escribas tú). */
+  valores_inversion: ValorInversion[]
+}
+
+export interface ValorInversion {
+  clave: string
+  nombre: string
+  sitio: string
+  fecha: string
+  valor: Cents
 }
 
 export interface EventoFuturo {
@@ -209,6 +219,33 @@ export interface MovimientoHucha {
   mes: string | null
 }
 
+export type TipoMovInversion = 'compra' | 'venta' | 'dividendo' | 'split'
+
+/** Compra, venta o dividendo de una inversión. Solo sirve para tenerlo documentado: no cambia el dinero total. */
+export interface MovimientoInversion {
+  id: string
+  fecha: string
+  /** Identifica la inversión: el ISIN si se sabe, «XAU» para el oro, u «otro:nombre». */
+  clave: string
+  nombre: string
+  /** Dónde la tienes: Revolut, Trade Republic… */
+  sitio: string
+  tipo: TipoMovInversion
+  /** Participaciones (null = no se sabe). En un split, las que se suman. */
+  cantidad: number | null
+  /** En euros: lo pagado con comisiones, lo recibido al vender o lo cobrado. */
+  importe: Cents
+  /** Importe en su moneda, si no era en euros. */
+  importe_origen: Cents | null
+  moneda: string
+  /** Impuesto ya descontado de un dividendo (null = no se sabe). */
+  retencion: Cents | null
+  /** El cambio a euros es aproximado. */
+  estimado: boolean
+  /** Identifica el movimiento en el extracto, para no importarlo dos veces. */
+  referencia: string | null
+}
+
 export type TipoCuenta = 'personal' | 'compartida'
 
 export interface MiembroCuenta {
@@ -241,9 +278,10 @@ export interface Datos {
   viaje_gastos: GastoViaje[]
   huchas: Hucha[]
   hucha_movimientos: MovimientoHucha[]
+  inversion_movimientos: MovimientoInversion[]
 }
 
-export type Tabla = 'months' | 'incomes' | 'expenses' | 'expense_entries' | 'savings' | 'debts' | 'lista_compra' | 'viajes' | 'viaje_gastos' | 'huchas' | 'hucha_movimientos'
+export type Tabla = 'months' | 'incomes' | 'expenses' | 'expense_entries' | 'savings' | 'debts' | 'lista_compra' | 'viajes' | 'viaje_gastos' | 'huchas' | 'hucha_movimientos' | 'inversion_movimientos'
 
 /** Un cambio hecho desde otro dispositivo (o por el servidor), recibido en tiempo real. */
 export type CambioRemoto =
@@ -282,10 +320,11 @@ export const CONFIG_INICIAL: Config = {
   anio_nacimiento: null,
   eventos_futuro: [],
   inversion_mensual: null,
+  valores_inversion: [],
 }
 
 export function datosVacios(): Datos {
-  return { config: { ...CONFIG_INICIAL }, months: [], incomes: [], expenses: [], expense_entries: [], savings: [], debts: [], lista_compra: [], viajes: [], viaje_gastos: [], huchas: [], hucha_movimientos: [] }
+  return { config: { ...CONFIG_INICIAL }, months: [], incomes: [], expenses: [], expense_entries: [], savings: [], debts: [], lista_compra: [], viajes: [], viaje_gastos: [], huchas: [], hucha_movimientos: [], inversion_movimientos: [] }
 }
 
 /** Completa campos que pueden faltar en datos antiguos (copias JSON o modo local de versiones previas). */
@@ -310,6 +349,7 @@ export function normalizarDatos(d: Datos): Datos {
       anio_nacimiento: d.config?.anio_nacimiento ?? null,
       eventos_futuro: d.config?.eventos_futuro ?? [],
       inversion_mensual: d.config?.inversion_mensual ?? null,
+      valores_inversion: d.config?.valores_inversion ?? [],
     },
     months: d.months.map((m) => ({ ...m, intereses_cuenta_rem: m.intereses_cuenta_rem ?? null, saldo_real_remunerada: m.saldo_real_remunerada ?? null })),
     expenses: d.expenses.map((g) => ({ ...g, fijo: g.fijo ?? false, presupuesto: g.presupuesto ?? null })),
@@ -320,5 +360,6 @@ export function normalizarDatos(d: Datos): Datos {
     viaje_gastos: d.viaje_gastos ?? [],
     huchas: d.huchas ?? [],
     hucha_movimientos: d.hucha_movimientos ?? [],
+    inversion_movimientos: d.inversion_movimientos ?? [],
   }
 }

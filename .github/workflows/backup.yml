@@ -57,7 +57,7 @@ jobs:
           rm -f respuesta.json
           mkdir -p copia
           # Supabase devuelve como máximo 1.000 filas por petición: se descarga por páginas
-          for t in config months incomes expenses expense_entries savings debts cuentas cuenta_miembros lista_compra viajes viaje_gastos huchas hucha_movimientos cambios; do
+          for t in config months incomes expenses expense_entries savings debts cuentas cuenta_miembros lista_compra viajes viaje_gastos huchas hucha_movimientos cambios inversion_movimientos; do
             echo "[]" > "copia/$t.json"
             offset=0
             clave=id; [ "$t" = config ] && clave=user_id
@@ -66,7 +66,7 @@ jobs:
                 -H "apikey: $KEY" -H "Authorization: Bearer $KEY" || echo 000)
               if [ "$codigo" != 200 ]; then
                 # Las tablas que llegan con migraciones posteriores pueden no existir aún: se sigue sin ellas
-                case "$t" in debts|cuentas|cuenta_miembros|lista_compra|viajes|viaje_gastos|huchas|hucha_movimientos|cambios) ;;
+                case "$t" in debts|cuentas|cuenta_miembros|lista_compra|viajes|viaje_gastos|huchas|hucha_movimientos|cambios|inversion_movimientos) ;;
                   *) echo "::error::No se pudo leer la tabla $t ($codigo): $(jq -r '.message // empty' pagina.json 2>/dev/null || true)"; exit 1 ;;
                 esac
                 echo "::warning::No se pudo leer la tabla $t ($codigo); ¿falta ejecutar la migración que la crea?"
