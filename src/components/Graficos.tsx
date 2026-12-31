@@ -77,19 +77,63 @@ export function BarrasDineroAnual({ datos }: { datos: PuntoDinero[] }) {
   )
 }
 
+const lineaNormal = { stroke: 'var(--text-secondary)', strokeWidth: 1.5, strokeDasharray: '6 4' }
+
 /** Columnas de un solo dato por mes (un concepto de gasto). */
-export function BarrasMeses({ nombre, datos }: { nombre: string; datos: { mes: string; valor: number | null }[] }) {
+export function BarrasMeses({ nombre, datos, referencia, alto = 'h-44' }: { nombre: string; datos: { mes: string; valor: number | null }[]; referencia?: number; alto?: string }) {
   const f = useFormatos()
   return (
-    <div className="h-44 w-full">
+    <div className={cx(alto, 'w-full')}>
       <ResponsiveContainer>
         <BarChart data={datos} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke="var(--grid)" />
-          <XAxis dataKey="mes" tick={eje} axisLine={false} tickLine={false} interval={0} />
+          <XAxis dataKey="mes" tick={eje} axisLine={false} tickLine={false} interval={datos.length > 12 || referencia !== undefined ? 'preserveEnd' : 0} minTickGap={12} />
           <YAxis tickFormatter={f.corto} tick={eje} axisLine={false} tickLine={false} width={48} tickCount={4} />
           <Tooltip {...estiloTooltip} cursor={{ fill: 'var(--grid)', opacity: 0.4 }} formatter={(v) => [f.largo(v), nombre]} />
           <Bar dataKey="valor" fill={COL.saldo} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
+          {referencia !== undefined && <ReferenceLine y={referencia} {...lineaNormal} />}
         </BarChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
+/** Ingresos y gastos de cada mes, lado a lado. */
+export function BarrasEntraGasta({ datos }: { datos: { mes: string; Entra: number; Gastas: number }[] }) {
+  const f = useFormatos()
+  return (
+    <div className="h-60 w-full">
+      <ResponsiveContainer>
+        <BarChart data={datos} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barGap={2}>
+          <CartesianGrid vertical={false} stroke="var(--grid)" />
+          <XAxis dataKey="mes" tick={eje} axisLine={false} tickLine={false} interval="preserveEnd" minTickGap={12} />
+          <YAxis tickFormatter={f.corto} tick={eje} axisLine={false} tickLine={false} width={56} tickCount={4} />
+          <Tooltip {...estiloTooltip} cursor={{ fill: 'var(--grid)', opacity: 0.4 }} formatter={f.largo} />
+          <Legend content={() => <LeyendaSeries series={[{ nombre: 'Entra', color: 'var(--series-1)' }, { nombre: 'Gastas', color: 'var(--series-2)' }]} />} />
+          <Bar dataKey="Entra" fill="var(--series-1)" radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
+          <Bar dataKey="Gastas" fill="var(--series-2)" radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
+/** Línea: parte de lo que entra que no se gasta. Un mes casi sin ingresos no aplasta el resto: el eje acaba en −100 %. */
+export function LineaGuardado({ datos, referencia }: { datos: { mes: string; valor: number | null }[]; referencia: number }) {
+  const primera = usePrimeraVez('guardado')
+  const pct = (v: unknown) => `${Math.round(Number(v) * 100)} %`
+  const negativo = datos.some((d) => d.valor !== null && d.valor < 0)
+  return (
+    <div className={cx('h-52 w-full', primera && 'trazar-linea')}>
+      <ResponsiveContainer>
+        <LineChart data={datos} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <CartesianGrid vertical={false} stroke="var(--grid)" />
+          <XAxis dataKey="mes" tick={eje} axisLine={false} tickLine={false} interval="preserveEnd" minTickGap={12} />
+          <YAxis tickFormatter={pct} tick={eje} axisLine={false} tickLine={false} width={48} domain={[negativo ? -1 : 0, 1]} ticks={negativo ? [-1, -0.5, 0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]} allowDataOverflow />
+          <Tooltip {...estiloTooltip} cursor={{ stroke: 'var(--grid)', strokeWidth: 1 }} formatter={(v) => [pct(v), 'No gastado']} />
+          <ReferenceLine y={referencia} {...lineaNormal} />
+          <Line type="linear" dataKey="valor" stroke="var(--series-1)" strokeWidth={2} dot={datos.length === 1} activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--surface)' }} isAnimationActive={false} />
+        </LineChart>
       </ResponsiveContainer>
     </div>
   )

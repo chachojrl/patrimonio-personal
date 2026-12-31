@@ -127,10 +127,10 @@ export function Layout() {
   const anio = u ? u.fecha.slice(0, 4) : String(new Date().getFullYear())
   const inicio: EnlaceNav = { to: '/', txt: 'Inicio', icono: 'casa', end: true }
   const mes: EnlaceNav = { to: u ? `/mes/${u.fecha.slice(0, 7)}` : '/', txt: 'Mes actual', icono: 'calendario', activo: '/mes', guia: 'nav-mes' }
-  const historial: EnlaceNav = { to: '/historial', txt: 'Historial', icono: 'tendencia' }
+  const metricas: EnlaceNav = { to: '/metricas', txt: 'Métricas', icono: 'tendencia' }
   const resumen: EnlaceNav = { to: `/resumen/${anio}`, txt: 'Resumen', icono: 'grafica', activo: '/resumen', guia: 'nav-resumen' }
   const ajustes: EnlaceNav = { to: '/ajustes', txt: 'Ajustes', icono: 'engranaje' }
-  const enlaces = [inicio, mes, historial, resumen, ajustes]
+  const enlaces = [inicio, mes, metricas, resumen, ajustes]
   const extras: EnlaceNav[] = [
     { to: '/huchas', txt: 'Huchas', icono: 'hucha' },
     { to: '/futuro', txt: 'Futuro', icono: 'cohete' },
@@ -143,7 +143,7 @@ export function Layout() {
     { to: '/actividad', txt: 'Actividad', icono: 'reloj' },
   ]
   // Móvil: Inicio, Mes, Apuntar, Resumen y «Más» (el resto, en una hoja que sube desde abajo)
-  const enMas = [historial, ajustes, ...extras]
+  const enMas = [metricas, ajustes, ...extras]
   const masActivo = enMas.some((e) => pathname.startsWith(e.to))
   // Posición de la marca de la barra inferior (la 2 es el botón +)
   const pestana = masAbierto || masActivo ? 4 : pathname === '/' ? 0 : pathname.startsWith('/mes') ? 1 : pathname.startsWith('/resumen') || pathname.startsWith('/anio') ? 3 : -1

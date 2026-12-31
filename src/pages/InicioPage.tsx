@@ -27,7 +27,7 @@ import type { EstadoMes } from '../lib/tipos'
 interface FilaIndice {
   clave: string
   hoja: string
-  tipo: 'Resumen anual' | 'Mes' | 'Historial'
+  tipo: 'Resumen anual' | 'Mes' | 'Métricas'
   to: string
   estado?: EstadoMes
   ingresos?: number
@@ -79,7 +79,7 @@ export function InicioPage() {
       filas.push({ clave: m.mes.id, hoja: m.nombre, tipo: 'Mes', to: `/mes/${m.mes.fecha.slice(0, 7)}`, estado: m.mes.estado, ingresos: m.ingresosTotales, gastos: m.gastosTotales, saldo: m.saldoDisponible })
     }
   }
-  if (calc.meses.length > 0) filas.push({ clave: 'hist', hoja: 'Historial', tipo: 'Historial', to: '/historial' })
+  if (calc.meses.length > 0) filas.push({ clave: 'hist', hoja: 'Métricas', tipo: 'Métricas', to: '/metricas' })
 
   const k = calc.kpis
   const pendientes = datos.debts.filter((x) => !x.devuelto_en)
@@ -293,7 +293,7 @@ export function InicioPage() {
                       {f.estado && <BadgeEstado estado={f.estado} />}
                     </div>
                   </div>
-                  {f.tipo !== 'Historial' && (
+                  {f.tipo !== 'Métricas' && (
                     <div className="text-right text-xs">
                       <div className="text-sm font-semibold"><Dinero c={f.saldo} /></div>
                       <div className="text-slate-500">
@@ -345,7 +345,7 @@ function CifraGrande({ c }: { c: Cents }) {
   )
 }
 
-/** Línea con la evolución del patrimonio (sin ejes: el detalle está en Historial). */
+/** Línea con la evolución del patrimonio (sin ejes: el detalle está en Métricas). */
 function Evolucion({ valores, meses }: { valores: number[]; meses: number }) {
   const min = Math.min(...valores)
   const max = Math.max(...valores)
@@ -356,7 +356,7 @@ function Evolucion({ valores, meses }: { valores: number[]; meses: number }) {
   const primera = usePrimeraVez('evolucion')
   const sube = valores[valores.length - 1] >= valores[0]
   return (
-    <Link to="/historial" className="mt-3 block" aria-label={`Evolución en los últimos ${meses} meses: ${sube ? 'al alza' : 'a la baja'}. Ver el historial.`}>
+    <Link to="/metricas" className="mt-3 block" aria-label={`Evolución en los últimos ${meses} meses: ${sube ? 'al alza' : 'a la baja'}. Ver las métricas.`}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={cx('h-16 w-full overflow-visible text-marino dark:text-sky-300', primera && 'anim-trazar')} aria-hidden>
         <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>

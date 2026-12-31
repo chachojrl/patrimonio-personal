@@ -45,7 +45,7 @@ export function useEur() {
   const d = useDiscreto()
   const { redondear } = usePreferencias()
   return useCallback(
-    (c: Cents, opts?: { dash?: boolean }) => (d ? OCULTO : formatEUR(c, { ...opts, redondear })),
+    (c: Cents, opts?: { dash?: boolean; redondear?: boolean }) => (d ? OCULTO : formatEUR(c, { redondear, ...opts })),
     [d, redondear],
   )
 }

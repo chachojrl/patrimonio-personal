@@ -1,7 +1,7 @@
 import { test, expect, guardado, esMovil } from './datos'
 
 test('todas las pantallas se abren sin errores', async ({ app }) => {
-  for (const ruta of ['/', '/mes/2026-11', '/historial', '/resumen/2026', '/ajustes', '/ajustes/apariencia', '/ajustes/guia', '/ajustes/informe', '/ajustes/extractos', '/buscar', '/te-deben', '/compra', '/viajes', '/actividad', '/permitir', '/huchas', '/futuro', '/logros']) {
+  for (const ruta of ['/', '/mes/2026-11', '/metricas', '/resumen/2026', '/ajustes', '/ajustes/apariencia', '/ajustes/guia', '/ajustes/informe', '/ajustes/extractos', '/buscar', '/te-deben', '/compra', '/viajes', '/actividad', '/permitir', '/huchas', '/futuro', '/logros']) {
     await app.goto(`/#${ruta}`)
     // Que la pantalla tenga contenido (y, gracias al fixture, que no haya errores de JavaScript)
     await expect(app.locator('main h1, main h2, main input[aria-label="Título del mes"]').filter({ visible: true }).first()).toBeVisible()
@@ -512,4 +512,20 @@ test('con «Reducir movimiento» las páginas cambian sin animación', async ({ 
   await app.getByRole('link', { name: 'Resumen', exact: true }).filter({ visible: true }).first().click()
   await expect(app.getByRole('heading', { name: 'Resumen 2026' })).toBeVisible()
   expect(await app.evaluate(() => (window as unknown as { veces: number }).veces)).toBe(0)
+})
+
+test('Métricas: frases, concepto, modo discreto y la dirección antigua', async ({ app }) => {
+  await app.goto('/#/historial')
+  await expect(app).toHaveURL(/#\/metricas$/)
+  await expect(app.getByRole('heading', { name: 'Métricas' })).toBeVisible()
+  await expect(app.getByText('En un mes normal cobras 2.850 €')).toBeVisible()
+  await expect(app.getByRole('heading', { name: 'Año a año' })).toBeVisible()
+  const concepto = app.getByLabel('Concepto')
+  const segundo = await concepto.locator('option').nth(1).innerText()
+  await concepto.selectOption(segundo)
+  await expect(app.getByRole('table', { name: `${segundo} mes a mes` })).toBeAttached()
+  await app.evaluate(() => localStorage.setItem('presupuesto-discreto', '1'))
+  await app.reload()
+  await expect(app.getByText(/En un mes normal cobras/)).toBeVisible()
+  await expect(app.getByText('2.850 €')).toHaveCount(0)
 })
