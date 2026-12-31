@@ -42,7 +42,7 @@ export const GUIA: GrupoGuia[] = [
             titulo: 'En el móvil',
             pasos: [
               'Abajo tienes la barra con Inicio, Mes (el mes en curso), el botón + para apuntar un gasto, Resumen y Más.',
-              'Más abre el resto de secciones: Historial, Huchas, Futuro, Logros, Lista de la compra, Buscar, Viajes, Te deben, «¿Me lo puedo permitir?», Actividad y Ajustes.',
+              'Más abre el resto de secciones: Métricas, Huchas, Futuro, Logros, Lista de la compra, Buscar, Viajes, Te deben, «¿Me lo puedo permitir?», Actividad y Ajustes.',
               'Arriba, la lupa abre Buscar y el ojo oculta o muestra las cifras (modo discreto).',
             ],
           },
@@ -153,7 +153,7 @@ export const GUIA: GrupoGuia[] = [
             titulo: 'Patrimonio',
             pasos: [
               'Arriba ves todo tu dinero sumado (disponible + cuenta remunerada + inversiones) y cuánto ha cambiado desde el mes anterior.',
-              'Toca la línea para ir al Historial con la evolución mes a mes.',
+              'Toca la línea para ir a Métricas con la evolución mes a mes.',
             ],
           },
           {
@@ -371,7 +371,7 @@ export const GUIA: GrupoGuia[] = [
             titulo: 'Dónde se ven',
             pasos: [
               'En la hoja del mes, en «Cuadrar con el banco»: debajo de «Cuenta remunerada» pone lo cobrado ese mes o lo que llegará el día 1.',
-              'En Inicio, bajo la cuenta remunerada; como columna en el Historial y en el Excel.',
+              'En Inicio, bajo la cuenta remunerada; como columna en Métricas y en el Excel.',
             ],
           },
         ],
@@ -537,12 +537,21 @@ export const GUIA: GrupoGuia[] = [
         ir: { texto: 'Ver mis suscripciones', to: '/resumen' },
       },
       {
-        titulo: 'Historial',
+        titulo: 'Métricas',
         icono: 'tendencia',
         color: COLOR.turquesa,
-        resumen: 'Todos tus meses seguidos, con todas las columnas.',
+        resumen: 'Cómo cambian con el tiempo tu nómina, lo que gastas y lo que guardas.',
         secciones: [
           {
+            pasos: [
+              'Arriba eliges si quieres ver los últimos 12 meses o todos.',
+              'La nómina mes a mes, de dónde viene el dinero, lo que entra y lo que gastas, qué parte guardas y la evolución del concepto de gasto que elijas. Toca una gráfica para ver la cifra de cada mes.',
+              'El «mes normal» es el valor de en medio: la mitad de los meses están por encima y la otra mitad por debajo. Así una paga extra no lo cambia. El mes en curso no cuenta para los gastos ni para lo que guardas, porque está a medias.',
+              'La nómina son los ingresos cuyo concepto se llama nómina, sueldo o salario.',
+            ],
+          },
+          {
+            titulo: 'Tu patrimonio y la tabla mes a mes',
             pasos: [
               'La gráfica del dinero total mes a mes y las cifras generales: dinero total, saldo inicial, último mes, colchón, inversiones (valor, aportado y ganancia) y cuenta remunerada (con los intereses generados).',
               'La tabla tiene una fila por mes con todas las columnas del Excel: ingresos, gastos, ahorro, saldo, inversiones, cuenta remunerada, intereses, acumulados y dinero total.',
@@ -551,7 +560,7 @@ export const GUIA: GrupoGuia[] = [
             ],
           },
         ],
-        ir: { texto: 'Ir al Historial', to: '/historial' },
+        ir: { texto: 'Ir a Métricas', to: '/metricas' },
       },
       {
         titulo: 'Tu año en cifras',
@@ -579,7 +588,7 @@ export const GUIA: GrupoGuia[] = [
             pasos: [
               'Se calcula con tu saldo disponible más la cuenta remunerada, dividido entre lo que gastas de media (hasta 6 meses). Las inversiones no cuentan porque no son dinero inmediato.',
               'Lo recomendable es tener entre 3 y 6 meses; la barra se pone verde al llegar a 6.',
-              'Lo ves en Inicio y en el Historial.',
+              'Lo ves en Inicio y en Métricas.',
             ],
           },
         ],

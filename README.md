@@ -98,7 +98,7 @@ Debe responder `OK` en todas las tablas: sin sesión no se lee nada y el registr
 ### Moverse por la app
 
 - **Móvil:** barra inferior con **Inicio**, **Mes**, el botón **+** (apuntar un gasto), **Resumen** y
-  **Más** (Historial, Huchas, Futuro, Logros, Lista de la compra, Buscar, Viajes, Te deben, «¿Me lo puedo permitir?»,
+  **Más** (Métricas, Huchas, Futuro, Logros, Lista de la compra, Buscar, Viajes, Te deben, «¿Me lo puedo permitir?»,
   Actividad y Ajustes). Arriba, la lupa abre Buscar y el ojo, el modo discreto.
 - **Ordenador y tablet:** barra lateral con todas las secciones y el botón **Apuntar gasto**.
 - **Movimiento:** las páginas cambian con una transición corta (iOS 18 o posterior; en versiones anteriores, de golpe),
@@ -173,7 +173,8 @@ Debe responder `OK` en todas las tablas: sin sesión no se lee nada y el registr
   comparación con los mismos meses del año anterior. Al tocar uno, su evolución mes a mes.
 - **Resumen:** el año mes a mes, con la gráfica de dónde está el dinero cada mes (saldo disponible,
   cuenta remunerada e inversiones, con los mismos colores que en Inicio).
-- **Historial:** todos los meses seguidos, con la evolución del dinero total y todas las columnas del Excel.
+- **Métricas** (antes *Historial*): la nómina mes a mes, de dónde viene el dinero, ingresos y gastos, qué parte se
+  guarda y la evolución de cada concepto, en 12 meses o en todos. El «mes normal» es la mediana. Debajo, todos los meses seguidos, con la evolución del dinero total y todas las columnas del Excel.
 - **Calendario de gastos** (en *Resumen*): mapa de calor del mes (cada día, más oscuro cuanto más se gastó;
   al tocarlo se ve qué se apuntó) y gasto medio por día de la semana del año. Solo tienen día los apuntes
   (botón +, «+ € nota», Siri) y los gastos con fecha de vencimiento; lo escrito directamente en la casilla de
@@ -213,7 +214,7 @@ Debe responder `OK` en todas las tablas: sin sesión no se lee nada y el registr
   colchón de 3 y 6 meses, cifras de patrimonio, primera hucha conseguida, 100 € de intereses, 1.000 €
   ganados invirtiendo… Los pendientes muestran su progreso. Avisa al conseguir uno nuevo (una vez por
   dispositivo) y en Inicio se ve la racha de ahorro. Se calculan con los meses: no necesitan migración.
-- **Colchón de emergencia** (Inicio e Historial): cuántos meses podrías vivir sin ingresos con tu saldo
+- **Colchón de emergencia** (Inicio y Métricas): cuántos meses podrías vivir sin ingresos con tu saldo
   y tu cuenta remunerada, según lo que gastas de media (las inversiones no cuentan).
 - **¿Me lo puedo permitir?** (en *Más*): escribe lo que cuesta algo y si lo pagarías de una vez o a
   plazos (6, 12, 24 meses u «Otro», hasta 480). A plazos puedes poner la **entrada** y la **TAE**: la
@@ -472,7 +473,7 @@ src/lib/exportar.ts        Excel / JSON / CSV
 src/lib/extractos/         Importar extractos: leer el PDF, proponer apuntes y aplicarlos
 src/data/                  Guardado: Supabase o modo local, cola con debounce de 500 ms y reintentos
 src/components/            Navegación, panel de Apuntar, recorrido guiado, piezas estilo iOS
-src/pages/                 Inicio, Mes, Historial, Resumen, Ajustes y el resto de pantallas
+src/pages/                 Inicio, Mes, Métricas, Resumen, Ajustes y el resto de pantallas
 e2e/                       Pruebas en el navegador (Playwright)
 supabase/migrations/       Tablas, RLS, triggers (mes cerrado, último cambio) y función insertar_mes
 .github/workflows/         Pruebas, despliegue en Pages y copia semanal cifrada

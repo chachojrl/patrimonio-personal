@@ -22,7 +22,7 @@ const HuchasPage = perezosa(() => import('./pages/HuchasPage').then((m) => m.Huc
 const HuchaPage = perezosa(() => import('./pages/HuchasPage').then((m) => m.HuchaPage))
 const FuturoPage = perezosa(() => import('./pages/FuturoPage').then((m) => m.FuturoPage))
 const LogrosPage = perezosa(() => import('./pages/LogrosPage').then((m) => m.LogrosPage))
-const HistorialPage = perezosa(() => import('./pages/HistorialPage').then((m) => m.HistorialPage))
+const MetricasPage = perezosa(() => import('./pages/MetricasPage').then((m) => m.MetricasPage))
 const ResumenPage = perezosa(() => import('./pages/ResumenPage').then((m) => m.ResumenPage))
 const AjustesPage = perezosa(() => import('./pages/AjustesPage').then((m) => m.AjustesPage))
 const BuscarPage = perezosa(() => import('./pages/BuscarPage').then((m) => m.BuscarPage))
@@ -60,7 +60,8 @@ function Paginas() {
       <Route element={<Layout />}>
         <Route index element={<InicioPage />} />
         <Route path="mes/:ym" element={<MesPage />} />
-        <Route path="historial" element={<HistorialPage />} />
+        <Route path="metricas" element={<MetricasPage />} />
+        <Route path="historial" element={<Navigate to="/metricas" replace />} />
         <Route path="resumen" element={<ResumenPage />} />
         <Route path="resumen/:anio" element={<ResumenPage />} />
         <Route path="buscar" element={<BuscarPage />} />

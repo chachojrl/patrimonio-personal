@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../data/store'
 import { BadgeEstado, Card, CeldaImporte, Dinero, Info, Kpi, cx } from '../components/ui'
 import { LineaDineroTotal } from '../components/Graficos'
 import { InversionesKpi } from '../components/InversionesKpi'
+import { MetricasEvolucion } from '../components/MetricasEvolucion'
+import { Segmentos } from '../components/movimiento'
 import { ColchonCard } from '../components/ColchonCard'
 import { MESES_CORTOS, formatFecha, partes } from '../lib/fechas'
 import { formatTae } from '../lib/money'
@@ -12,9 +15,10 @@ const TOOLTIP_INTERESES =
 const TOOLTIP_VALOR =
   'Escribe el valor total de la cartera ese mes, no la ganancia. En blanco se conserva la última valoración más aportaciones posteriores.'
 
-export function HistorialPage() {
+export function MetricasPage() {
   const { calc, actualizar } = useStore()
   const k = calc.kpis
+  const [periodo, setPeriodo] = useState<'12' | 'todo'>('12')
   const lineas = calc.meses.map((m) => {
     const { anio, mes } = partes(m.mes.fecha)
     return { mes: `${MESES_CORTOS[mes - 1]} ${String(anio).slice(2)}`, valor: m.dineroTotal }
@@ -29,7 +33,16 @@ export function HistorialPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Historial</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Métricas</h1>
+        {calc.meses.length > 12 && (
+          <Segmentos etiqueta="Periodo" opciones={['12', 'todo'] as const} valor={periodo} onCambio={setPeriodo} texto={(p) => (p === '12' ? '12 meses' : 'Todo')} fondo="bg-[#dfe4eb] dark:bg-[#1c1c1e]" />
+        )}
+      </div>
+
+      <MetricasEvolucion ultimos={periodo === '12' ? 12 : null} />
+
+      <h2 className="pt-2 text-xl font-semibold text-slate-900 dark:text-white">Tu patrimonio</h2>
 
       {lineas.length > 1 && (
         <Card titulo="Dinero total por mes">
@@ -62,6 +75,7 @@ export function HistorialPage() {
         </Card>
       </div>
 
+      <h2 className="pt-2 text-xl font-semibold text-slate-900 dark:text-white">Mes a mes</h2>
       <Card className="p-0 sm:p-0">
         <div className="max-h-[70vh] overflow-auto rounded-xl">
           <table className="w-full min-w-[110rem] border-separate border-spacing-0 text-sm">
