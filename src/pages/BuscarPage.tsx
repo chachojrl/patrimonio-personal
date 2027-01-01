@@ -131,8 +131,8 @@ export function BuscarPage() {
 function Bloque({ titulo, bloque }: { titulo: string; bloque: ResultadoBloque }) {
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-3 gap-3">
-        <Kpi titulo={titulo} valor={bloque.total} grande />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="col-span-2 sm:col-span-1"><Kpi titulo={titulo} valor={bloque.total} grande /></div>
         <Kpi titulo="Meses" valor={String(bloque.meses)} />
         <Kpi titulo="Media al mes" valor={bloque.meses ? Math.round(bloque.total / bloque.meses) : 0} />
       </div>

@@ -4,7 +4,10 @@ import type { Cents } from '../money'
 import type { Ahorro, ApunteGasto, Datos, Gasto, Ingreso, OrigenAhorro, TipoAhorro } from '../tipos'
 import { normalizar } from '../buscar'
 import { aplicarPlan, mesesOrdenados, planMesNuevo, uid } from '../operaciones'
+import { escribirNota, esPrevisto, leerNota, textoImporte } from '../notas'
 import { claveComercio, comercioDe, type Banco, type Extracto, type Movimiento } from './leer'
+
+export { escribirNota, leerNota }
 
 export type Cuenta = 'gastos' | 'remunerada' | 'inversiones'
 
@@ -31,6 +34,7 @@ export interface Linea {
 }
 
 const dia = (f: string) => Date.parse(f.slice(0, 10)) / 86400000
+const texto = textoImporte
 const mesDe = (f: string) => `${f.slice(0, 7)}-01`
 
 export function idMovimiento(m: Pick<Movimiento, 'banco' | 'fecha' | 'importe' | 'saldo'>): string {
@@ -43,19 +47,6 @@ export function idMovimiento(m: Pick<Movimiento, 'banco' | 'fecha' | 'importe' |
   }
   return `${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`
 }
-
-// ---------- Notas de los gastos con devoluciones ----------
-
-const RE_NOTA = / · pagaste ([\d.]+,\d{2}) €, te devolvieron ([\d.]+,\d{2}) €$/
-const aCents = (s: string) => Math.round(Number(s.replace(/\./g, '').replace(',', '.')) * 100)
-const texto = (c: Cents) => (c / 100).toFixed(2).replace('.', ',')
-
-export function leerNota(nota: string | null): { nombre: string; pagado: Cents | null; devuelto: Cents } {
-  const m = nota?.match(RE_NOTA)
-  return m ? { nombre: nota!.replace(RE_NOTA, ''), pagado: aCents(m[1]), devuelto: aCents(m[2]) } : { nombre: nota ?? '', pagado: null, devuelto: 0 }
-}
-export const escribirNota = (nombre: string, pagado: Cents, devuelto: Cents) =>
-  devuelto > 0 ? `${nombre} · pagaste ${texto(pagado)} €, te devolvieron ${texto(devuelto)} €` : nombre
 
 // ---------- Conceptos ----------
 
@@ -317,7 +308,8 @@ function marcarApuntadas(d: Datos, lineas: Linea[], vistos: ReadonlySet<string>)
   }
 
   // Gastos: primero la misma fecha y luego hasta 4 días de diferencia
-  const apuntes = d.expense_entries.map((a) => ({ a, ...leerNota(a.nota), libre: true }))
+  // (los previstos no cuentan: el cobro los sustituye al guardar)
+  const apuntes = d.expense_entries.filter((a) => !esPrevisto(a)).map((a) => ({ a, ...leerNota(a.nota), libre: true }))
   const porImporte = new Map<Cents, typeof apuntes>()
   for (const x of apuntes) for (const c of new Set([x.a.importe, x.pagado ?? x.a.importe])) porImporte.set(c, [...(porImporte.get(c) ?? []), x])
   const gastos = lineas.filter((l) => l.importe < 0 && l.estado === 'nueva' && !l.destino.startsWith('t:'))
@@ -414,7 +406,7 @@ export function gastosRestables(d: Datos, lineas: Linea[]): GastoRestable[] {
   const g = new Map(d.expenses.filter((x) => abiertos.has(x.month_id)).map((x) => [x.id, x]))
   return [
     ...lineas.filter((l) => l.importe < 0 && l.estado === 'nueva' && (l.destino === '' || l.destino.startsWith('c:'))).map((l) => ({ id: `l:${l.id}`, nombre: l.nombre, concepto: l.destino.slice(2), fecha: l.fecha, total: -l.importe, pagado: -l.importe })),
-    ...d.expense_entries.filter((a) => g.has(a.expense_id)).map((a) => {
+    ...d.expense_entries.filter((a) => g.has(a.expense_id) && !esPrevisto(a)).map((a) => {
       const concepto = g.get(a.expense_id)!.concepto
       const n = leerNota(a.nota)
       return { id: `a:${a.id}`, nombre: n.nombre || concepto, concepto, fecha: a.creado_en.slice(0, 10), total: a.importe, pagado: n.pagado ?? a.importe }
@@ -512,6 +504,32 @@ export function conMeses(d: Datos, fechas: string[]): Datos {
   return fechas.reduce((x) => aplicarPlan(x, planMesNuevo(x, false)), d)
 }
 
+/** Qué apunte previsto corresponde a cada cobro: el mismo importe o el mismo comercio, en su mes. */
+function emparejarPrevistos(d: Datos, gastos: Linea[]): Map<string, ApunteGasto> {
+  const r = new Map<string, ApunteGasto>()
+  const gasto = new Map(d.expenses.map((g) => [g.id, g]))
+  const mes = new Map(d.months.map((m) => [m.id, m.fecha]))
+  const libres = new Set(d.expense_entries.filter(esPrevisto))
+  const comercio = (l: Linea, a: ApunteGasto) => {
+    const [x, y] = [claveComercio(l.nombre), claveComercio(leerNota(a.nota).nombre)]
+    return !!x && !!y && (x === y || x.includes(y) || y.includes(x))
+  }
+  const concepto = (l: Linea, a: ApunteGasto) => normalizar(gasto.get(a.expense_id)?.concepto ?? '') === normalizar(l.destino.slice(2))
+  const pasadas: ((l: Linea, a: ApunteGasto) => boolean)[] = [
+    (l, a) => -l.importe === a.importe && comercio(l, a),
+    (l, a) => -l.importe === a.importe && concepto(l, a),
+    // Ha cambiado de precio
+    (l, a) => comercio(l, a) && concepto(l, a) && -l.importe <= a.importe * 2 && -l.importe >= a.importe / 2,
+  ]
+  for (const vale of pasadas) for (const l of gastos) {
+    if (r.has(l.id)) continue
+    const a = [...libres].filter((x) => mes.get(gasto.get(x.expense_id)?.month_id ?? '') === mesDe(l.fecha) && vale(l, x))
+      .sort((x, y) => Math.abs(dia(x.creado_en) - dia(l.fecha)) - Math.abs(dia(y.creado_en) - dia(l.fecha)))[0]
+    if (a) { libres.delete(a); r.set(l.id, a) }
+  }
+  return r
+}
+
 /** Aplica las líneas nuevas. Los meses que faltan tienen que existir ya en `d`. */
 export function aplicarLineas(d: Datos, lineas: Linea[]): Cambios {
   const mes = new Map(d.months.filter((m) => m.estado === 'Abierto').map((m) => [m.fecha, m]))
@@ -524,6 +542,7 @@ export function aplicarLineas(d: Datos, lineas: Linea[]): Cambios {
   const resumen = { gastos: 0, ingresos: 0, traspasos: 0, restados: 0 }
   const activas = lineas.filter((l) => l.destino && l.destino !== 'x' && l.estado === 'nueva' && mes.has(mesDe(l.fecha)))
   const porId = new Map(activas.map((l) => [l.id, l]))
+  const previstos = emparejarPrevistos(d, activas.filter((l) => l.destino.startsWith('c:')))
 
   const filaGasto = (monthId: string, concepto: string): Gasto => {
     const del = [...expenses.values()].filter((g) => g.month_id === monthId)
@@ -577,12 +596,20 @@ export function aplicarLineas(d: Datos, lineas: Linea[]): Cambios {
       const devuelto = restar.get(`l:${l.id}`) ?? 0
       const importe = -l.importe - devuelto
       if (importe <= 0) continue
-      const g = filaGasto(m.id, l.destino.slice(2))
+      const previsto = previstos.get(l.id)
+      if (previsto) {
+        const antes = expenses.get(previsto.expense_id)!
+        expenses.set(antes.id, { ...antes, importe: Math.max(0, antes.importe - previsto.importe) })
+      }
+      const g0 = filaGasto(m.id, l.destino.slice(2))
+      const g = expenses.get(g0.id)!
       // Un gasto fijo sin apuntes es la previsión copiada del mes anterior: manda lo que dice el banco
       const base = g.fijo && !conApuntes.has(g.id) ? 0 : g.importe
       conApuntes.add(g.id)
       expenses.set(g.id, { ...g, importe: base + importe })
-      n.expense_entries.push({ id: uid(), expense_id: g.id, importe, creado_en: `${l.fecha}T12:00:00.000Z`, nota: escribirNota(l.nombre, -l.importe, devuelto) })
+      const apunte = { expense_id: g.id, importe, creado_en: `${l.fecha}T12:00:00.000Z`, nota: escribirNota((previsto && leerNota(previsto.nota).nombre) || l.nombre, -l.importe, devuelto) }
+      if (previsto) entries.set(previsto.id, { ...previsto, ...apunte })
+      else n.expense_entries.push({ id: uid(), ...apunte })
       resumen.gastos++
     } else if (l.destino.startsWith('i:')) {
       sumarIngreso(l, l.destino.slice(2), l.importe)
@@ -606,7 +633,7 @@ export function aplicarLineas(d: Datos, lineas: Linea[]): Cambios {
   }
   comparar('incomes', d.incomes, incomes, ['importe'])
   comparar('expenses', d.expenses, expenses, ['importe'])
-  comparar('expense_entries', d.expense_entries, entries, ['importe', 'nota'])
+  comparar('expense_entries', d.expense_entries, entries, ['importe', 'nota', 'creado_en', 'expense_id'])
   comparar('months', d.months, months, ['intereses_cuenta_rem'])
   // Las filas nuevas se guardan ya con su importe final
   n.incomes = n.incomes.map((x) => incomes.get(x.id)!)

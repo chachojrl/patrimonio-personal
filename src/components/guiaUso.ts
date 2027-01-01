@@ -261,7 +261,8 @@ export const GUIA: GrupoGuia[] = [
           {
             titulo: 'Los tres puntos de cada gasto',
             pasos: [
-              'Gasto fijo: al crear el mes siguiente se copia con el mismo importe y el vencimiento un mes después. Lleva la marca «Fijo».',
+              'Gasto fijo: al crear el mes siguiente se copia con el mismo importe, sus apuntes y el vencimiento un mes después. Lleva la marca «Fijo».',
+              'Si cancelas una suscripción, abre los apuntes del gasto fijo y borra el suyo: se resta del importe y ya no pasa a los meses siguientes. Si importas el extracto, el cobro del banco sustituye al apunte previsto.',
               'Presupuesto mensual: un límite para ese concepto. Debajo sale una barra (verde, ámbar desde el 90 % y roja si te pasas) y arriba de la tabla un resumen. Se mantiene en los meses siguientes.',
               'Borrar esta fila.',
               'En la cuenta compartida, además, «Cómo se reparte» (mira la ficha de Cuentas compartidas).',
@@ -418,7 +419,7 @@ export const GUIA: GrupoGuia[] = [
           {
             pasos: [
               '«Crear mes nuevo» (en Inicio o al final del último mes) crea el mes siguiente.',
-              'Copia los conceptos del mes anterior con importe 0, y los gastos fijos con su importe y su vencimiento un mes después.',
+              'Copia los conceptos del mes anterior con importe 0, y los gastos fijos con su importe, sus apuntes y su vencimiento un mes después.',
               'Te pregunta si quieres cerrar el mes anterior; si dices que sí, antes verás el repaso para comprobar que está todo.',
               'En enero aparece también el resumen del año nuevo.',
             ],

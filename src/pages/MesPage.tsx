@@ -12,9 +12,10 @@ import { GastosRaros } from '../components/GastosRaros'
 import { CierreMes } from '../components/CierreMes'
 import { RepartoCompartidaCard } from '../components/RepartoCompartidaCard'
 import { AdelantosCard } from '../components/AdelantosCard'
-import { MESES, MESES_CORTOS, formatFechaHora, indiceMes, nombreMes, hoyISO, partes } from '../lib/fechas'
+import { MESES, MESES_CORTOS, formatFecha, formatFechaHora, indiceMes, nombreMes, hoyISO, partes } from '../lib/fechas'
 import { cuentaDestino, cuentaOrigen, type MesCalculado } from '../lib/calculos'
-import { anadirGasto, borrarCreaHueco, deshacerApunte, estadoPresupuesto, mesesOrdenados, reordenar, separarImporteNota, uid } from '../lib/operaciones'
+import { esPrevisto } from '../lib/notas'
+import { anadirGasto, apuntesQueFaltan, borrarCreaHueco, deshacerApunte, estadoPresupuesto, mesesOrdenados, reordenar, separarImporteNota, uid } from '../lib/operaciones'
 import { Asa, useOrdenable } from '../components/Ordenable'
 import type { Ahorro, Gasto, Ingreso, Mes, OrigenAhorro, TipoAhorro } from '../lib/tipos'
 import { formatTae } from '../lib/money'
@@ -389,6 +390,13 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
     actualizar('expenses', r.gasto.id, { importe: r.gasto.importe })
   }
 
+  /** Un gasto fijo creado sin sus apuntes: los copia del mes anterior (el importe no cambia). */
+  function traerApuntes(g: Gasto) {
+    const d = obtener()
+    const nuevos = apuntesQueFaltan(d, g)
+    if (nuevos.length) aplicar({ ...d, expense_entries: [...d.expense_entries, ...nuevos] }, [() => repo.insertar('expense_entries', nuevos)], mes.id)
+  }
+
   /** Macro SumarGasto: suma el importe escrito al gasto y vacía la casilla. */
   function sumar(g: Gasto, texto: string, silencioso = false): boolean {
     if (texto.trim() === '') return false
@@ -481,7 +489,7 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
               {auto && <EtiquetaAuto texto="Tu aportación a la cuenta compartida: se recalcula sola al cambiar tus ingresos." />}
               {(g.fijo || apuntes.length > 0 || g.reparto) && (
                 <div className="flex flex-wrap gap-2 px-2">
-                  {g.fijo && <span className="rounded bg-sky-100 px-2 text-[11px] font-semibold text-sky-800 dark:bg-sky-900/50 dark:text-sky-300" title="Se copia con el mismo importe al crear el mes siguiente">Fijo</span>}
+                  {g.fijo && <span className="rounded bg-sky-100 px-2 text-[11px] font-semibold text-sky-800 dark:bg-sky-900/50 dark:text-sky-300" title="Se copia con el mismo importe y sus apuntes al crear el mes siguiente">Fijo</span>}
                   {g.reparto && (
                     <span className="rounded bg-violet-100 px-2 text-[11px] font-semibold text-violet-800 dark:bg-violet-900/50 dark:text-violet-300" title="Cómo se reparte este gasto">
                       {g.reparto === 'mitad' ? 'A medias' : `Lo paga ${nombreDe(g.reparto.slice(2))}`}
@@ -491,6 +499,9 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
                     <span className="rounded bg-amber-100 px-2 text-[11px] font-semibold text-amber-800 dark:bg-amber-900/50 dark:text-amber-300" title="Parte de este gasto la pagó alguien de su bolsillo: no salió de la cuenta común">
                       {eur(bolsillo, { dash: false })} de su bolsillo
                     </span>
+                  )}
+                  {g.fijo && !bloqueada && apuntes.length === 0 && apuntesQueFaltan(datos, g).length > 0 && (
+                    <button type="button" onClick={() => traerApuntes(g)} title="Del mes anterior" className="text-[13px] font-medium text-marino hover:underline dark:text-sky-300">Traer apuntes</button>
                   )}
                   {apuntes.length > 0 && (
                     <button type="button" onClick={() => setDesglose(g)} className="text-[13px] font-medium text-marino hover:underline dark:text-sky-300">
@@ -626,7 +637,8 @@ function TablaGastos({ mes, cerrado }: { mes: Mes; cerrado: boolean }) {
                 <li key={a.id} className="flex items-center gap-2 py-1.5">
                   <span className="min-w-0 flex-1">
                     <span className="block text-xs text-slate-500">
-                      {formatFechaHora(a.creado_en)}
+                      {esPrevisto(a) ? formatFecha(a.creado_en) : formatFechaHora(a.creado_en)}
+                      {esPrevisto(a) && a.creado_en.slice(0, 10) > hoyISO() && ', previsto'}
                       {a.pagado_por && (
                         <span className="ml-2 font-semibold text-amber-700 dark:text-amber-400">
                           · {a.pagado_por === userId ? 'lo pagaste tú' : `lo pagó ${nombreDe(a.pagado_por)}`}

@@ -127,7 +127,8 @@ Debe responder `OK` en todas las tablas: sin sesión no se lee nada y el registr
 - **Notas en los apuntes:** en «+ € nota» escribe el importe y, detrás, una nota: `12,50 Mercadona`. Se ve
   (y se edita) en «N apuntes» y el buscador la encuentra.
 - **Gastos fijos:** en los tres puntos de cada gasto, marca «Gasto fijo». Al crear el mes siguiente se copia con
-  el mismo importe y el vencimiento un mes después.
+  el mismo importe, sus apuntes (como previstos) y el vencimiento un mes después. Al importar el extracto, cada
+  cobro sustituye a su apunte previsto, aunque haya cambiado de precio. Para dar de baja una suscripción, borra su apunte.
 - **Presupuesto por concepto:** en los tres puntos pon un límite. Debajo del concepto aparece una barra (verde,
   ámbar desde el 90 %, roja si te pasas) y un resumen arriba de la tabla. Se mantiene en los meses siguientes.
 - **Reordenar filas:** arrastra el asa ⋮⋮ (con el ratón o con el dedo). Con el teclado: enfoca el asa

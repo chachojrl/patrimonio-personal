@@ -346,6 +346,13 @@ export function crearSupabaseRepo(sb: SupabaseClient, cuentaId: string | null): 
       }
       const { error } = await sb.rpc('insertar_mes', cuentaId ? { p_cuenta: cuentaId, ...args } : args)
       lanzar(error)
+      if (plan.expense_entries.length === 0) return
+      try {
+        await this.insertar('expense_entries', plan.expense_entries)
+      } catch (e) {
+        // El mes ya está creado con sus importes: los apuntes se pueden traer después desde el propio mes
+        console.warn('No se han podido copiar los apuntes de los gastos fijos:', (e as Error).message)
+      }
     },
     suscribir(alCambiar) {
       if (!cuentaId) return () => undefined
