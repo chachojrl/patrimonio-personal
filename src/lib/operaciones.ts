@@ -1,4 +1,5 @@
 // Operaciones puras que transforman los datos (sin red). Las usan la UI y los tests.
+import { horaPrevista, leerNota } from './notas'
 import type { Cents } from './money'
 import { parseImporte } from './money'
 import type { Ahorro, ApunteGasto, CambioRemoto, Datos, Gasto, Ingreso, Mes } from './tipos'
@@ -27,6 +28,8 @@ export interface PlanMesNuevo {
   mes: Mes
   incomes: Ingreso[]
   expenses: Gasto[]
+  /** Los apuntes de los gastos fijos, como previstos. */
+  expense_entries: ApunteGasto[]
   cerrarMesId: string | null
   nuevoResumen: number | null // año del resumen que aparece por primera vez
 }
@@ -48,7 +51,7 @@ export function planMesNuevo(d: Datos, cerrarAnterior: boolean): PlanMesNuevo {
     saldo_real_remunerada: null,
   }
   let conceptosIng: string[]
-  let gastosBase: Pick<Gasto, 'concepto' | 'fijo' | 'presupuesto' | 'importe' | 'fecha_vencimiento' | 'reparto'>[]
+  let gastosBase: (Pick<Gasto, 'concepto' | 'fijo' | 'presupuesto' | 'importe' | 'fecha_vencimiento' | 'reparto'> & { de?: string })[]
   if (anterior) {
     // Las aportaciones automáticas no se copian: las vuelve a crear el servidor
     conceptosIng = d.incomes.filter((x) => x.month_id === anterior.id && !x.aportacion_de).sort((a, b) => a.orden - b.orden).map((x) => x.concepto)
@@ -56,6 +59,7 @@ export function planMesNuevo(d: Datos, cerrarAnterior: boolean): PlanMesNuevo {
       .filter((x) => x.month_id === anterior.id && !x.aportacion_cuenta)
       .sort((a, b) => a.orden - b.orden)
       .map((x) => ({
+        de: x.id,
         concepto: x.concepto,
         fijo: x.fijo,
         presupuesto: x.presupuesto,
@@ -68,15 +72,40 @@ export function planMesNuevo(d: Datos, cerrarAnterior: boolean): PlanMesNuevo {
     conceptosIng = d.config.plantilla_ingresos
     gastosBase = d.config.plantilla_gastos.map((concepto) => ({ concepto, fijo: false, presupuesto: null, importe: 0, fecha_vencimiento: null, reparto: null }))
   }
+  const expenses: Gasto[] = gastosBase.map(({ de: _, ...g }, i) => ({ id: uid(), month_id: mes.id, ...g, orden: i }))
+  const expense_entries = gastosBase.flatMap((g, i) => (g.fijo && g.de ? copiarApuntes(d, g.de, expenses[i].id, fecha) : []))
   const anio = Number(fecha.slice(0, 4))
   const yaHabiaAnio = d.months.some((m) => m.fecha.startsWith(`${anio}-`))
   return {
     mes,
     incomes: conceptosIng.map((concepto, i) => ({ id: uid(), month_id: mes.id, concepto, importe: 0, orden: i })),
-    expenses: gastosBase.map((g, i) => ({ id: uid(), month_id: mes.id, ...g, orden: i })),
+    expenses,
+    expense_entries,
     cerrarMesId: cerrarAnterior && anterior && anterior.estado === 'Abierto' ? anterior.id : null,
     nuevoResumen: yaHabiaAnio ? null : anio,
   }
+}
+
+/** Copia los apuntes de un gasto fijo al mes `fecha`, el mismo día, como previstos. */
+function copiarApuntes(d: Datos, deGasto: string, aGasto: string, fecha: string): ApunteGasto[] {
+  const [a, m] = fecha.split('-').map(Number)
+  const ultimo = new Date(Date.UTC(a, m, 0)).getUTCDate()
+  return d.expense_entries
+    .filter((x) => x.expense_id === deGasto)
+    .map((x) => {
+      const dia = Math.min(Number(x.creado_en.slice(8, 10)), ultimo)
+      return { id: uid(), expense_id: aGasto, importe: x.importe, creado_en: horaPrevista(`${fecha.slice(0, 7)}-${String(dia).padStart(2, '0')}`), nota: leerNota(x.nota).nombre || null }
+    })
+}
+
+/** Apuntes del mes anterior que le faltan a un gasto fijo sin apuntes y con el mismo importe ([] si no hay). */
+export function apuntesQueFaltan(d: Datos, g: Gasto): ApunteGasto[] {
+  const mes = d.months.find((m) => m.id === g.month_id)
+  if (!g.fijo || g.importe <= 0 || mes?.estado !== 'Abierto' || d.expense_entries.some((a) => a.expense_id === g.id)) return []
+  const anterior = mesesOrdenados(d).filter((m) => m.fecha < mes.fecha).pop()
+  const de = anterior && d.expenses.find((x) => x.month_id === anterior.id && !x.aportacion_cuenta && x.concepto.trim().toLowerCase() === g.concepto.trim().toLowerCase())
+  const r = de ? copiarApuntes(d, de.id, g.id, mes.fecha) : []
+  return r.reduce((t, a) => t + a.importe, 0) === g.importe ? r : []
 }
 
 export function aplicarPlan(d: Datos, p: PlanMesNuevo): Datos {
@@ -85,6 +114,7 @@ export function aplicarPlan(d: Datos, p: PlanMesNuevo): Datos {
     months: [...d.months.map((m) => (m.id === p.cerrarMesId ? { ...m, estado: 'Cerrado' as const } : m)), p.mes],
     incomes: [...d.incomes, ...p.incomes],
     expenses: [...d.expenses, ...p.expenses],
+    expense_entries: [...d.expense_entries, ...p.expense_entries],
   }
 }
 
